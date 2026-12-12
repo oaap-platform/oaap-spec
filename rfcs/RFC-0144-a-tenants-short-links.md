@@ -34,6 +34,11 @@
   **Stage 2 complete, built 2026-12-04 (§18)** — reference 0.1.427: the
   twin mirror (§11) and the campaigns in the picture of the situation;
   **measured on oaap-test the same day** — stage 2's „done when“ holds.
+  **Amended 2026-12-12 (§19), contract 0.3:** a label of the creator's
+  own (`ref`, with upsert), „valid from“ and a page before the start and
+  after the end for redirects — asked for by hbsha (sponsor advertising),
+  decided by Jörg the same day; Wegweiser 0.10.0, measured on oaap-test
+  through the door; hbvp has its service (`hbvp-kurzlinks` on oaapx01).
 - **Date:** 2026-11-28
 - **Authors:** Jörg (the need: „apps shortlinks erzeugen können und wir
   dadurch eine messbarkeit und den Erfolg von kampagnen … messen, informiert
@@ -116,6 +121,7 @@ platform, scoped to one area of the provider reserved for it):
 | `PATCH links/<id>` | pause, resume, new target |
 | `GET follow`, `PUT follow` | the hosts follow-through goes to (D5, contract 0.2, §17); the platform's key only |
 | `GET links?updated_since=` | the area's links |
+| `GET links/ref/<ref>`, `PUT links/ref/<ref>`, `DELETE links/ref/<ref>`; `GET links?ref=` | the asking instance's link by its own label; `PUT` creates or changes (contract 0.3, §19) |
 | `GET stats?day=` | per link and day, with the link's campaign key: clicks, unique-per-day estimate, referrer host, device class — **counts only**; clicks and visitors without automated fetchers, which count apart as `bots` (W5, §15) |
 
 The Wegweiser 0.7 adds the fields, the platform's area and `stats`; its own
@@ -856,6 +862,64 @@ the plan). Green in the Linux runner with `test_situation.py`,
   (it needs a person's sign-in), a live `campaign.up` (the test covers
   it), the night's run itself.
 
+## 19. Labels, „valid from“, a page before and after (amendment 2026-12-12, contract 0.3, Wegweiser 0.10.0)
+
+**Why.** hbsha (letter of 2026-12-12) wants sponsor advertising with a
+running time: one link per sponsor and channel, made by its board when an
+advert is released, counted for the sponsor. Three things were missing:
+a start date for redirects (`valid_from` was silently dropped), a way to
+find a link again by the app's own key without keeping our id, and a page
+of the tenant's choosing once the advert is over (a 404 on a printed QR
+code is a bad last word). Jörg decided the same day („5 und 6 sind
+genehmigt“).
+
+**What the contract adds (0.3).**
+
+- **`ref`** on a link: 1–100 characters `A-Z a-z 0-9 : . _ -`, unique per
+  creator among the living links — per **instance** when the platform asks
+  through the door (`owner`), per person otherwise. A taken label answers
+  `409` with `error.code = ref_taken` and the link that holds it.
+  `GET links?ref=`, `GET/PUT/DELETE links/ref/<ref>`; `PUT` creates (`201`,
+  with the QR code for the platform) or changes (`200`), so an app can
+  write „this advert, now so“ without remembering anything. A deleted link
+  frees its label. Another instance's label is invisible (404).
+- **`valid_from`** for redirects (downloads had it). It must lie before
+  `expires_at`.
+- **`fallback_url`** for redirects: where the link leads **before the start
+  and after the end** (`302`, `http(s)` only); empty keeps the neutral 404.
+  A link switched off always shows the neutral page — switching off is
+  „gone“, not „over“. Calls before the start count as `not_yet`, after the
+  end as `expired`; neither is a call in `stats`.
+- `about` says `contract_version: 0.3`. The platform checks only the
+  contract's name, so a provider on 0.2 stays usable; an app that needs
+  0.3 reads the version from `about`.
+
+**Measured on oaap-test** (Wegweiser 0.10.0, data archived first, through
+`slprobe`'s door):
+
+| Step | Result |
+|---|---|
+| `about` | 200, contract 0.3, 151 ms |
+| `PUT links/ref/sponsor:1:display` (new, start in 2 days, end in 30, page) | 201 in 185 ms, owner `slprobe`, QR code |
+| the same `PUT` with a new title | 200, same id |
+| `POST` with the same label | 409 `ref_taken`, the existing id |
+| `?ref=`, `GET links/ref/…` | 1 link; start and page as set |
+| click before the start | 302 to the page, 23 ms; stored `not_yet` |
+| start cleared, click | 302 to the target |
+| end in the past, click | 302 to the page; stored `expired` |
+| switched off, click | 404 |
+| the stored rows | no address, no User-Agent, no language (level `anonymous`) |
+
+**hbvp's service.** `hbvp-kurzlinks` (Wegweiser 0.10.0, production) on
+oaapx01, named with `oaap tenant shortlinks hbvp hbvp-kurzlinks`; area `k`,
+links under `https://kurzlinks.hbvp.oaap.joomp.de`. A domain of the
+tenant's own is an alias of that instance, set when hbvp has one.
+
+**Tests.** The Wegweiser: 335 checks (27 new) — label per instance and per
+person, 409 with the holder, upsert both ways, a third instance sees
+nothing, the page before and after, switched off stays 404, `not_yet` and
+`expired` not counted as calls, `javascript:` refused.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Die Seitenstatistik zeigt, *dass* Besucher kommen, ein
@@ -1091,3 +1155,15 @@ nichts doppelt. Das Lagebild zeigt `sonde-fest` mit 9 Aufrufen in 7 Tagen,
 keine Abweichung (unter 50). Die zwei Links vom 4.12. kommen mit dem
 nächtlichen Abruf. Nicht gemessen: die REST-Tür mit einem Schlüssel, der
 Handy-Reiter im Browser, eine echte Abweichung.
+
+### Nachtrag §19 — Etikett, gültig ab, Seite davor und danach (2026-12-12)
+
+Für die Sponsorenwerbung des Handballportals: Vertrag 0.3 im Wegweiser
+0.10.0. Ein Link trägt ein eigenes **Etikett** (`ref`, z. B.
+`sponsor:17:display`), eindeutig je App bzw. Person; doppelt gibt `409`.
+`PUT links/ref/<ref>` legt an oder ändert, die App muss sich keine Id
+merken. Weiterleitungen kennen **gültig ab** und eine **Seite vor Beginn und
+nach Ablauf** (302 dorthin statt 404); abgeschaltet bleibt 404. Auf
+oaap-test über die Tür von `slprobe` gemessen, alle Schritte wie erwartet,
+keine Adresse gespeichert. hbvp hat seinen Kurzlinkdienst:
+`hbvp-kurzlinks` auf oaapx01 (`https://kurzlinks.hbvp.oaap.joomp.de`).
