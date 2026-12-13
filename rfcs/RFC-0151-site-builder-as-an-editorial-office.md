@@ -352,7 +352,8 @@ bait `s0-koeder` (tenant `probe6`), office `s0-redaktion` (tenant `zzz-probe`).
 Redeeming the outlet's ticket into a destination of the office's tenant, the outlet's `status`
 with the key (which `X-OAAP-*` headers the outlet sees for an app client), revocation (removing
 the app client refuses the office's next call). The app client `api:mess7-s0-ausgabe.redaktion`
-exists; the ticket needs an issuer who holds `user` (F8).
+exists; the ticket needs an issuer who holds `user` (F8). On `oaap-test` the only server_admin holding `user` (`klicktest`) is
+inactive, and `mess7` has no tenant administrator: the ticket needs a person (§6 step 1).
 
 ### 13.3 Open after stage 0
 
