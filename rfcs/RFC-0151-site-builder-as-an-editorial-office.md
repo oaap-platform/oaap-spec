@@ -1,7 +1,8 @@
 # RFC-0151: The Site Builder as an Editorial Office — Edit in One Place, Publish to Test and Production Elsewhere
 
 - **Status:** **Accepted (2026-12-13)**. D1–D10 decided by Jörg as recommended („Wie empfohlen,
-  dann Stufe 0 messen“, §10). Stage 0 measured 2026-12-13 except redemption, key and revocation (§13).
+  dann Stufe 0 messen“, §10). Stage 0 measured 2026-12-13 (§13); redemption, key and revocation moved to stage 1. Stage 1 built
+  as `webbau` 0.10.0 and measured on `oaap-test` without a real key (§14); the keyed chain waits for a person.
 - **Date:** 2026-12-13
 - **Authors:**
   - Jörg: the idea, 2026-12-13: „Wäre es denkbar, mit dem Baukasten mehrere entfernte
@@ -355,10 +356,70 @@ the app client refuses the office's next call). The app client `api:mess7-s0-aus
 exists; the ticket needs an issuer who holds `user` (F8). On `oaap-test` the only server_admin holding `user` (`klicktest`) is
 inactive, and `mess7` has no tenant administrator: the ticket needs a person (§6 step 1).
 
+Jörg, 2026-12-13: „In Stufe 1 verschieben, dann Stufe 1 bauen“. Redemption, the key's status
+and revocation are measured in stage 1, with a person as the outlet tenant's issuer.
+
 ### 13.3 Open after stage 0
 
 - F6: an internal path for a target on the same node, or accept the detour.
 - F4: the outlet's own limits, measured in stage 1.
+
+## 14. Stage 1 (2026-12-13, `webbau` 0.10.0)
+
+### 14.1 Built
+
+- `WEBBAU_MODE` = `single` | `office` | `outlet` (config, default `single`; manifest 0.30).
+- **Outlet** (`webbau/outlet.py`): route `/_ausgabe` with `roles: [user]`, `apis` entry `ausgabe`
+  with an OpenAPI file; the app answers only `X-OAAP-User = api:…` (F8 of stage 0: the app
+  client's principal). `status`, `plan`, `PUT blob/<sha256>`, `activate`, `voices`,
+  `voices/<id>/take`, `voices/put-back`. Checks of §5 and D9 in the app (F4); D10 by an HTML
+  parser: `<script>` only as `type="application/ld+json"` (the structured data the pages carry,
+  never executed), no `on…` attribute, no `javascript:`/`vbscript:` URL, no
+  iframe/object/embed/base; images by content; the app's own slugs (`edit`, `img`, `healthz`,
+  `mcp`) refused. Any refusal leaves the live site. A test outlet (role from the plan) answers
+  forms and voices with the thank-you page and „Testseite: Es wurde nichts verschickt.“ and
+  creates nothing (D4).
+- **Office** (`webbau/office.py`): tab *Ziele* (bound destinations, test and production, each
+  with the outlet's own `status`); „Auf Test veröffentlichen“ / „Auf Produktiv übernehmen“
+  (D5: the version live on test, read from `history/`, never the draft); a version live on a
+  target is kept beyond the last 20; transfer by hash (D8); IndexNow for production from the
+  office, against the last shipped folder; voices read and decided at the production outlet
+  through the same interface as the local store (§8); `/` a `noindex` note, robots `Disallow`.
+- **Leaving** (§3): a `single` instance without a draft takes its `published.json` as the
+  draft.
+- Every public answer carries `Content-Security-Policy: script-src 'none'; object-src 'none';
+  base-uri 'none'`, in `single` mode too (the published pages never had a script).
+- Not built in stage 1: joining (§3, stage 2), the MCP door's `site` argument (stage 2).
+
+### 14.2 Tested
+
+`test_webbau.py` 419/419 (`single` unchanged). `test_redaktion.py` 64/64: three real processes
+(office, test outlet, production outlet) with a stand-in of the gateway in front of each outlet
+that sets the app client's user, the office reaching them only through
+`OAAP_DESTINATION_<NAME>_URL`. Covered: refusal of a person and of a missing app-client user,
+targets (unbound, twice the same), publish to test (band, `noindex`, robots, no sitemap, the
+outlet's own address as canonical), the test form sends nothing, promotion (no band, indexable,
+sitemap, `published.json` not served), only changed files travel, promotion never takes the
+draft, D10 and path and hash refusals with the old site kept, too many files, voices accepted
+into the draft and taken at the outlet, a failed acceptance puts the voice back, rejection,
+revocation (stand-in) refuses with a sentence, leaving. In the browser (locally): the tab
+*Ziele*, „Auf Test veröffentlichen“, „Auf Produktiv übernehmen“, the band on the test site.
+Found and fixed on the way: the outlet took `edit/index.html`; version times were shown in UTC.
+
+### 14.3 Measured on `oaap-test` (reference 0.1.506)
+
+`vuebung-web` (single), `s0-ausgabe` (mess7) and `s0-koeder` (probe6) as outlets,
+`s0-redaktion` (zzz-probe) as office, all 0.10.0. Through the gate: every public answer carries
+the CSP header; `/_ausgabe/v1/status` without a key `401` on all four. In the office: the bound
+destination `ausgabe-plain` (no key) is offered as a target, its status and a publication
+answer „Ausgabe Test: nimmt den Schlüssel nicht an (Abo entfernt oder abgelaufen?) (401).“;
+nothing is published.
+
+### 14.4 Waiting for a person
+
+The chain with a real key (§13.2): the outlet tenant's administrator issues the app client as a
+coupling, the office tenant redeems it into a destination, publish, promote, revoke. It needs an
+issuer who holds `user` (F8), i.e. a person signed in to the portal.
 
 ## Non-goals
 
