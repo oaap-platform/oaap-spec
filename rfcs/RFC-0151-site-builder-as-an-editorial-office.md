@@ -1,6 +1,7 @@
 # RFC-0151: The Site Builder as an Editorial Office — Edit in One Place, Publish to Test and Production Elsewhere
 
-- **Status:** **Draft (2026-12-13)**. D1–D10 open (§10). Nothing built.
+- **Status:** **Accepted (2026-12-13)**. D1–D10 decided by Jörg as recommended („Wie empfohlen,
+  dann Stufe 0 messen“, §10). Stage 0 measured 2026-12-13 except redemption, key and revocation (§13).
 - **Date:** 2026-12-13
 - **Authors:**
   - Jörg: the idea, 2026-12-13: „Wäre es denkbar, mit dem Baukasten mehrere entfernte
@@ -224,32 +225,54 @@ the test outlet is public.
 | the node builds an image | nothing is built; the outlet swaps a folder |
 | target node shown with its source | outlet's own `status` tells address, version and office |
 
-## 10. Decisions (open)
+## 10. Decisions (decided 2026-12-13 as recommended)
+
+Jörg, 2026-12-13: „Wie empfohlen, dann Stufe 0 messen“. Every D below took its option (a).
+
 
 - **D1 Names.** (a) *Redaktion* / *Ausgabe* (recommended: says what each does); (b) *Zentrale* /
   *Ziel*; (c) *Studio* / *Seite*.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D2 Direction.** (a) push: the office sends on a click (recommended: the person's click is
   the trigger, the outlet needs no outbound access); (b) pull: the outlet fetches from the
   office.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D3 The key.** (a) a destination from a coupling, the platform holds it (recommended, §6);
   (b) as in the Studio: typed per publication.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D4 Forms on a test outlet.** (a) work, create nothing, say so (recommended); (b) switched
   off with a line; (c) work as in production.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D5 Promotion.** (a) with a test target, production takes only the version live on test
   (recommended); (b) also directly from the draft, with a warning.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D6 Who edits in an office.** (a) stage 1: the office tenant's administrators, as today
   (recommended); later a role per site; (b) a role per site from the start.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D7 Cases.** (a) with the outlet's tenant (recommended, §8); (b) forwarded to the office's
   tenant.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D8 Transfer.** (a) by file hash, only what is missing (recommended, §5); (b) the whole folder
   as one archive per publication.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D9 Limits per publication.** (a) 300 files, 60 MB, single file 4 MB (as images today)
   (recommended; measured in stage 0); (b) other values.
+  → **Decided 2026-12-13: (a)** (Jörg).
+
 - **D10 Script ban at the outlet.** (a) the outlet serves its pages with
   `Content-Security-Policy: script-src 'none'; object-src 'none'; base-uri 'none'` and refuses
   an HTML file that contains `<script`, `javascript:` or an `on…=` attribute (recommended: the
   published HTML never has them, fact 2; a stolen key then lets someone change text, not run
   code in visitors' browsers); (b) only the header; (c) neither.
+  → **Decided 2026-12-13: (a)** (Jörg).
 
 ## 11. Security requirements (proposed)
 
@@ -281,6 +304,60 @@ the test outlet is public.
   clubs' tenants.
 - **Later, not in this RFC:** an outlet without OAAP (plain web space, SFTP, a Git pages host).
   The folder is static and would fit; forms would have to post back to an OAAP door.
+
+## 13. Stage 0 (2026-12-13, `oaap-test`, reference 0.1.506)
+
+**Set-up.** A measurement copy of `webbau` 0.9.0 (never committed): manifest 0.30, a route
+`/_ausgabe` with `roles: [user]`, `apis: [{name: ausgabe, path: /_ausgabe/v1, writes: true}]`,
+`destinations: [{name: ausgabe, kind: http, any: true}]`, a stub `GET /_ausgabe/v1/status` and
+`POST …/echo` (bytes and SHA-256 of the body), the header `Content-Security-Policy:
+script-src 'none'; object-src 'none'; base-uri 'none'` on every non-editor answer, and for the
+size test a public `POST /_s0echo`. Installed three times: outlet `s0-ausgabe` (tenant `mess7`),
+bait `s0-koeder` (tenant `probe6`), office `s0-redaktion` (tenant `zzz-probe`).
+
+### 13.1 Measured
+
+- **F1 The API needs its own route.** `apis` refuses a path under a public route (read in
+  `app_apis.declaration_errors`). The outlet therefore declares `/_ausgabe` with `roles: [user]`
+  next to the public `/`; the install accepted it and the registry records `apis`.
+- **F2 D10 works with the app's header.** The outlet's page came through the gate with the
+  app's CSP unchanged; the gate added `Strict-Transport-Security` and `Referrer-Policy`.
+- **F3 Without a key** `/_ausgabe/v1/status` answers `401` with
+  `WWW-Authenticate: Bearer … "a subscription key is required"`; a made-up bearer `401`.
+- **F4 Size is not the platform's limit.** 1–128 MB reached the outlet whole (SHA-256 equal),
+  through the public gate (128 MB in 7.9 s) and through the destination proxy from the office
+  (128 MB in 10.3 s). D9's limits (300 files, 60 MB, 4 MB per file) must therefore be enforced
+  by the outlet itself, before it reads a body. (That a public route takes 128 MB is a question
+  for RFC-0140, not for this RFC.)
+- **F5 Binding restarts the office.** `destination bind` restarted the office container (start
+  time changed, a few seconds) and the variable `OAAP_DESTINATION_<NAME>_URL` was there after.
+  Adding a target is therefore a short restart of the office; the editor must say so and keep
+  no unsaved state in memory (it keeps none today: every change is written at once).
+- **F6 A same-node target goes out and back in.** The proxy reached the outlet's public name
+  over the node's public IPv4 (`X-Forwarded-For` showed the router's address). It works, and the
+  IPv6 detour of the duckdns names (CS 1135) did not bite, but it depends on the router. For a
+  target on the same node an internal path would be better: open (§13.3).
+- **F7 Bait.** From the office, a destination of its own tenant that is **not bound** answers
+  `403` „No destination is bound under this name for the calling instance“. From the bait
+  instance in another tenant, every name (the office's bound one included) answers the same
+  `403`. A plain destination (no key) reaches the outlet's public pages, and its API answers
+  `401` (F3).
+- **F8 Who may issue.** Identity's app-client door takes the tenant's id from internal callers
+  (the portal passes it). The coupling is refused when the issuer does not hold the role it
+  grants (`user`): a `server_admin` without `user` cannot issue an app-client ticket. For the
+  outlet's own tenant administrator (the intended issuer, §6) this is no obstacle.
+
+### 13.2 Waiting
+
+Redeeming the outlet's ticket into a destination of the office's tenant, the outlet's `status`
+with the key (which `X-OAAP-*` headers the outlet sees for an app client), revocation (removing
+the app client refuses the office's next call). The app client `api:mess7-s0-ausgabe.redaktion`
+exists; the ticket needs an issuer who holds `user` (F8).
+
+### 13.3 Open after stage 0
+
+- F6: an internal path for a target on the same node, or accept the detour.
+- F4: the outlet's own limits, measured in stage 1.
 
 ## Non-goals
 
