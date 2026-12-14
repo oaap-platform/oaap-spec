@@ -1,6 +1,7 @@
 # RFC-0152: Processes in Cases — a Model as Guardrail, a Context That Grows, Roles Resolved by Organisational Unit, Forms Defined by the Process
 
-- **Status:** **Draft (2026-12-14)**. Nothing built. D1–D12 proposed (§12).
+- **Status:** **Accepted (2026-12-14)**. D1–D12 decided by Jörg one by one, all as
+  recommended („Lass uns die Punkte einzeln durchgehen“, §12). Nothing built; next is stage 0.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
@@ -264,9 +265,9 @@ and the first step resolved. Honeypot, rate limit, outbox and consent stay as in
   content, and writing tools stay behind confirmation (RFC-0074 D6).
 - A role assignment is explained by its path; no step is assigned silently.
 
-## 12. Decisions (proposed)
+## 12. Decisions (decided 2026-12-14, each as recommended)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | **D1** | Guardrail in `vorgaenge` or an external engine (Flowable, Operaton)? | **Guardrail in `vorgaenge`**: a small subset, the lead decides where the model has no rule; an engine would own the state that the case already owns |
 | **D2** | Stored format: BPMN XML only, or our own YAML with BPMN as import? | **BPMN XML only** with `oaap:` attributes — one format, three readers (modeller, guardrail, view) |
@@ -343,7 +344,7 @@ Jeder Schritt ist ein Ereignis.
 kommt zurück. Nur der Leiter des Eltern-Vorgangs spricht nach außen. Das nutzt auch RFC-0153
 (Postfach).
 
-**Vorgeschlagene Entscheidungen:** D1 Leitplanke in `vorgaenge` statt fremder Engine; D2 nur
+**Entscheidungen (14.12., einzeln, alle wie empfohlen):** D1 Leitplanke in `vorgaenge` statt fremder Engine; D2 nur
 BPMN-XML mit `oaap:`-Attributen; D3 Modellierer `bpmn-js`, wenn die Lizenz passt; D4 Typen aus
 der Torliste; D5 Einheiten und Rollen im Zwilling; D6 Suchreihenfolge Einheit → darüber →
 Bereich → warten; D7 Regel oder Leiter mit Begründung; D8 Kind-Vorgänge; D9 Startformular im

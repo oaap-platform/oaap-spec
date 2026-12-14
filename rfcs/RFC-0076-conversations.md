@@ -330,7 +330,7 @@ another node without Jörg's word.
 | **D9** | Embeddings **opt-in**, local model by default, never for a closed tenant through a cloud model | yes |
 | **D10** | A reply leaves through the channel account and address of the last inbound message; switching channel is explicit | yes |
 | **D11** | Second channel **Telegram**, WhatsApp only after a cost/data decision | yes |
-| **D12** | App id and title: `konversationen` / "Konversationen" (the portal menu "Nachrichten" stays the place for channel settings of the platform) | open — name to be chosen by Jörg |
+| **D12** | App id and title: `konversationen` / "Konversationen" (the portal menu "Nachrichten" stays the place for channel settings of the platform) | **decided (Jörg, 2026-12-14, through RFC-0153 D2)** |
 
 ## Deutsche Zusammenfassung
 

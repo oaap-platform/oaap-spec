@@ -1,6 +1,8 @@
 # RFC-0153: Mail Into Cases — a Mailbox Watched by a First-Level Agent, Child Cases per Area, One Voice to the Sender
 
-- **Status:** **Draft (2026-12-14)**. Nothing built. D1–D10 proposed (§11).
+- **Status:** **Accepted (2026-12-14)**. D1–D10 decided by Jörg one by one, all as
+  recommended (§11); D2 also settles RFC-0076 D12 (the app is `konversationen`). Nothing built;
+  next is stage 0.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-79, 2026-11-26 (a mailbox fetched periodically into its own area; a
@@ -172,12 +174,12 @@ The queue "Posteingang" shows: new, sorting, waiting for children, waiting for t
 draft to send, overdue promise. Per mailbox: messages per day, share sorted by rule / by
 agent / by people, re-sortings, time to answer.
 
-## 11. Decisions (proposed)
+## 11. Decisions (decided 2026-12-14, each as recommended)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | **D1** | Mail adapter in a conversations app (RFC-0076, reduced) or as a gate kind in `vorgaenge`? | **RFC-0076 stage 1 reduced** (§3): one adapter, the hard parts already specified |
-| **D2** | App name (RFC-0076 D12, open) | `konversationen` / „Konversationen“ — Jörg's call |
+| **D2** | App name (RFC-0076 D12, open until now) | `konversationen` / „Konversationen“ |
 | **D3** | One incoming case per new message, replies threaded into it | **yes** |
 | **D4** | Split or children? | **children** (RFC-0152 §7); the incoming case stays with the first-level agent |
 | **D5** | What leaves automatically? | per mailbox; **default: every answer is a draft a person sends** |
@@ -237,5 +239,7 @@ nie automatisch geantwortet. Standard: Jede Antwort ist ein Entwurf, den ein Men
 Faden; 2 Regeln und Agent sortieren; 3 Kind-Vorgänge mit Ergebnis zurück; 4 Zwischenstand,
 Antwortarten, Übersicht, Löschen nach Backup.
 
-**Für dich offen:** D2, der Name der App (in RFC-0076 noch offen), und ob der Standard „jede
-Antwort ist ein Entwurf“ passt.
+**Entschieden (14.12., einzeln, alle wie empfohlen):** verkleinerte Stufe 1 von RFC-0076, die App
+heißt „Konversationen“, ein Vorgang je Mail-Faden mit Kind-Vorgängen, jede Antwort standardmäßig ein
+Entwurf, Regeln vor dem Agenten, Anhänge standardmäßig nicht lesen, Schwelle 0,7, Rohmail 6 Jahre und
+Personendaten im Vorgang 12 Monate, Leitfall mit fünf Mails auf oaap-test.
