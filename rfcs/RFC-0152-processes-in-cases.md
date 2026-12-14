@@ -2,7 +2,8 @@
 
 - **Status:** **Accepted (2026-12-14)**. D1–D12 decided by Jörg one by one, all as
   recommended („Lass uns die Punkte einzeln durchgehen“, §12). Stage 0 measured (§13.1);
-  stage 1 built as `vorgaenge` 0.26.0 and measured on `oaap-test` (§13.2), 2026-12-14.
+  stage 1 built as `vorgaenge` 0.26.0, the form in the chat as 0.27.0, both measured on
+  `oaap-test` (§13.2), 2026-12-14.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
@@ -408,8 +409,36 @@ uploaded through a browser.
 - **S1-F2** — a case with a process kept the status „neu“ while people worked on it; now the
   first completed step sets „in Arbeit“.
 
-**Open in stage 1:** the same form in the chat (`step_form`, `step_complete` at the MCP door,
-§8); a test by Jörg in the browser.
+**The form in the chat (§8), `vorgaenge` 0.27.0, 2026-12-14** (order: „Erst pushen, dann
+das Formular im Chat bauen“). The case's MCP door has two more tools:
+
+- `step_form` (read): the current step with its fields (type, required, help text, the value
+  so far), for a decision its question and options, the context, the steps done, and whether
+  this person may act. It carries the view `ui://vorgaenge/step`, a form that submits through
+  `step_complete` (the chat asks for consent before each write). Only for the handlers: the
+  reporter as such gets a refusal, as the page shows the reporter no process card.
+- `step_complete` (write): for a task `values` (field → value; a JSON number or `true`/`false`
+  is taken as the form takes it) and `complete` (default true, false only saves); for a
+  decision of the lead `option` and `reason`. Same rights and same check as the page, the
+  same refusals („inzwischen weiter“, a missing required field keeps what was typed).
+- **Only the named fields are written** (`partial` in the store): a yes/no field the person
+  did not mention stays open, where the page's empty checkbox counts as „nein“. Otherwise a
+  chat that names only the amount would answer „urgent: no“ for the person.
+- `get_case` tells the handlers that a process runs, at which step, and that `step_form`
+  has the form.
+
+Test: `test_prozess.py` 87 checks (18 new for the chat); `test_mcp.py` counts nine tools; the
+other files of the app unchanged green. Measured on `oaap-test` in `vuebung-vorgaenge`
+(0.27.0, test channel) at the MCP door inside the container: the door reports 0.27.0 and
+lists both tools and the view (N1–N2); a case with `messung-angebot` from the first step to
+the end through `step_complete` only, a missing required field named and what was typed kept
+(N3–N9); a case with `messung-leitung` through the lead's decision in the chat, refused without
+a reason, the reason internal in the history (N10–N13). Cases V-2026-0035..0038 left closed.
+The tenant's MCP gateway read both tools into its catalogue by itself; the view `vg` that the
+chat uses does not offer them yet: the tenant admin adds `step_form`, `step_complete` and
+`ui://vorgaenge/step` to it (a choice per view, not done by this stage).
+
+**Open in stage 1:** a test by Jörg in the browser and in the chat.
 
 ## 14. Non-goals
 
@@ -490,4 +519,15 @@ Stufe 1 für alle Bearbeitenden des Bereichs. Was erst später läuft (parallele
 Aufruf, Service-Aufgabe), lehnt das Hochladen vorerst ab, damit kein Vorgang hängen bleibt.
 Auf oaap-test im Mandanten vuebung liefen drei Vorgänge Ende zu Ende (13 Messpunkte
 grün); das im Modellierer verbastelte Modell wird mit denselben zwei Gründen abgelehnt wie
-in Stufe 0. Offen: dasselbe Formular im Chat und Jörgs Test im Browser.
+in Stufe 0.
+
+**Formular im Chat (14.12., `vorgaenge` 0.27.0):** Die MCP-Tür hat `step_form` (Schritt,
+Felder mit Typ, Pflicht, Hilfetext und bisherigem Wert, bei einer Entscheidung Frage und
+Optionen, dazu der Kontext, mit einer Formular-Ansicht im Chat) und `step_complete`
+(abschließen oder nur speichern; bei einer Entscheidung Option und Begründung). Rechte und
+Prüfung wie im Vorgang. Geschrieben werden nur die genannten Felder: Ein Ja/Nein-Feld, das
+die Person nicht erwähnt, bleibt offen und gilt nicht als „nein“. Auf oaap-test liefen zwei
+Vorgänge nur über die Chat-Tür bis zum Ende, einer davon mit Entscheidung der Leitung (13
+Messpunkte grün). Damit es im Chat erscheint, nimmt der Mandanten-Administrator die zwei
+Werkzeuge und die Ansicht in die Sicht `vg` des MCP-Gateways auf. Offen: Jörgs Test in
+Browser und Chat.
