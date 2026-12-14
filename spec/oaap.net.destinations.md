@@ -1,7 +1,9 @@
 # oaap.net.destinations — Reaching Outward Without Holding the Key
 
 - **ID:** `oaap.net.destinations`
-- **Version:** 0.16 (**a destination from a coupling** -- the node redeems an
+- **Version:** 0.17 (**another app of the same tenant as target** -- `app:<instance>`, only the
+  path its manifest declares (`services.<s>.calls`, manifest 0.31), without a person, without a
+  credential, the source set by the gateway -- §2.13, RFC-0146 §15, reference 0.1.508). 0.16 (**a destination from a coupling** -- the node redeems an
   `OAAP-COUPLE1` ticket of another tenant or node itself and keeps the key as
   the destination's bearer secret, never shown; renewed with a ticket of the
   same issuer; a certificate the ticket carries is the only one trusted --
@@ -699,6 +701,35 @@ reference: `tls_trust_pool` with the certificate as a file next to the
 listener). A renewed certificate breaks the call loudly; a new ticket brings
 the new one.
 
+### 2.13 Another app of the same tenant, called without a person (0.17, RFC-0146 §15)
+
+A destination MAY point at another instance of the **same tenant**:
+target `app:<instance>`. The instance's app declares the one path it takes
+such calls on, `services.<s>.calls` (manifest 0.31, `oaap.apps.runtime`
+2.52). Rules:
+
+1. `http` only, auth `none` only: the gateway is the only caller that reaches
+   the container, so there is no credential to keep. An instance of another
+   tenant is answered as one that is not there.
+2. The listener drops every identity header (2.3) and the caller's own
+   `Authorization` and `Cookie`, and sets `X-OAAP-Source-Instance`,
+   `X-OAAP-Source-App` and `X-OAAP-Source-Tenant` itself. Every instance site
+   strips these from a client, so the called app MAY believe them.
+3. It strips `/destinations/<need>`, refuses a path with a `..` segment
+   (400), prefixes the declared path and passes the call to the container on
+   its instance network. The listener's matcher sees the cleaned path: a path
+   that would leave `/destinations/<need>` gets the fallback's 403.
+4. The target is asked at every write of the listener: an instance that is
+   gone, asleep (standby), a rehearsal, or whose record holds no valid `calls`
+   gets 502 with a sentence and no forwarding.
+5. A closed instance (2.10) is refused an `app` target, and it cannot be
+   allowed: the called app's own way out is not visible from the caller.
+6. The calling app sees the same `OAAP_DESTINATION_<NEED>_URL` as for
+   `direct`.
+
+A `direct` target naming a container stays refused (2.1): `app:` is the one
+way to an instance, and only to the path it declared.
+
 ## 3. Configuration
 
 None beyond the objects. The listener port (8098 in the reference) is
@@ -1146,3 +1177,17 @@ Destination mit Bearer-Schlüssel an.
   Schlüssel; die Zuordnungen bleiben.
 - Lagebild und Wochenbericht warnen 14 Tage vor dem Ablauf.
 - Trägt das Ticket ein Zertifikat, vertraut die Plattform nur diesem.
+
+## Deutsche Zusammenfassung (0.17 — eine andere App des Mandanten als Ziel, RFC-0146 §15)
+
+Eine Destination kann auf eine andere Instanz desselben Mandanten zeigen:
+Ziel `app:<instanz>`. Erreichbar ist nur der Pfad, den deren Manifest mit
+`calls` freigibt (Node-RED: `/dienst`).
+
+- Es geht keine Person mit, auch kein Schlüssel des Aufrufers.
+- Das Gateway setzt selbst, wer ruft (`X-OAAP-Source-Instance`, `-App`,
+  `-Tenant`); darauf kann sich die gerufene App verlassen.
+- Pfade mit `..` werden abgelehnt.
+- Fehlt die Instanz, schläft sie oder ist sie eine Generalprobe, kommt 502
+  mit einem Satz.
+- Eine geschlossene Instanz ruft keine andere App.

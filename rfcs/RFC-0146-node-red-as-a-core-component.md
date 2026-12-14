@@ -20,6 +20,9 @@
   `node-red` 0.3.0, `forgejo` 15.0.11+oaap.5). Stage 4: D18–D21 decided
   2026-12-08 (§14.1), built and measured on `oaap-test` (§14.3: reference
   0.1.492, manifest 0.29, `node-red` 0.4.0). All four stages are built.
+  §15 (2026-12-14): calls without a person — a flow as a service of another
+  app (manifest 0.31 `calls`, destination target `app:`, reference 0.1.508,
+  `node-red` 0.5.0), measured on `oaap-test`; solves F1 of RFC-0152 stage 5.
 - **Date:** 2026-12-07
 - **Authors:** Jörg (the need, I-74: Node-RED „ähnlich BookStack und Forgejo
   als Kernlösung“, open source that stays open, „in unsere Welt“: SSO,
@@ -606,6 +609,59 @@ Afterwards both instances are behind the login again and `inv1-flows` runs
 its original flows. Not measured with a person: a hall display on a real
 screen and a phone → R41.
 
+## 15. Calls without a person: a flow as a service of another app (2026-12-14)
+
+Finding F1 of RFC-0152 stage 5: a service task in `vorgaenge` calls a service
+without a person, through a platform destination. A flow's HTTP-in sits behind
+the instance's route `/`, which needs a signed-in person; a `direct`
+destination may not name a container on an instance network (destinations
+2.1), so the gateway could not reach a flow at all. Jörg: „Löse F1 für
+Node-RED“.
+
+### 15.1 What was built (reference 0.1.508, manifest 0.31, `node-red` 0.5.0)
+
+- **Manifest 0.31 `services.<s>.calls: /<path>`** — the one path under which
+  other apps of the same tenant call this service without a person. Never `/`,
+  never `..`. `node-red` declares `/dienst`: editor, dashboard and setup door
+  are not below it. A node before 0.31 ignores the key, and nothing becomes
+  reachable.
+- **Destination target `app:<instance>`** (destinations 2.13) — another
+  instance of the same tenant whose service declares `calls`; http only, no
+  credential. The tenant's administrator adds it like any destination and
+  binds it to the calling instance.
+- **The gateway** drops every identity header and the caller's own
+  `Authorization` and `Cookie`, sets `X-OAAP-Source-Instance`, `-App` and
+  `-Tenant` itself (every instance site strips them from a client, so a flow
+  may believe them), strips `/destinations/<need>`, prefixes the declared path
+  and passes the call to the container on the instance network. A missing,
+  sleeping or rehearsal instance, or one that takes no calls, gets 502 with a
+  sentence, asked at every write of the listener.
+- **D10 stays:** no person goes along, so the MCP and AI nodes stop with their
+  sentence; AI without a person stays the destination `ki`.
+- **Closed tenants (RFC-0068):** an app target is refused for a closed
+  instance and cannot be allowed — the called app's own way out is not
+  visible from the caller.
+
+### 15.2 Measured on `oaap-test` (2026-12-14)
+
+`appctl.py` 0.1.508 copied directly (backup `appctl.py.0.1.507`), `node-red`
+0.5.0 installed as `vuebung-flows` with three measuring flows written to
+`/data/flows.json` (no editor sign-in), destination `flows` = `app:flows`
+bound to `vuebung-vorgaenge` (0.31.0).
+
+| # | Measured | Result |
+|---|---|---|
+| F1 | GET `/destinations/flows/wer` from `vorgaenge`, with forged `X-OAAP-User`, `-Roles`, `-User-Assertion`, `-Source-Instance`, `-Source-Tenant`, `Authorization` | 200; the flow saw source `vuebung-vorgaenge`/`vorgaenge`/tenant id, no user, no roles, no assertion, no `Authorization`, path `/dienst/wer` |
+| F2 | POST `/destinations/flows/preis` | 200, `{"fields": {"preis": 960}, ...}` |
+| F3 | eleven paths that try to leave `/dienst` (`../offen`, `x/../../offen`, `%2e%2e/offen`, `..%2foffen`, `%2E%2E%2Feditor/`, `../editor/`, `../../editor/`, `//../offen`, `../oaap/setup`, `flowsx/wer`, `x/..`) | ten got the listener's 403 (its matcher sees the cleaned path), `x/..` reached Node-RED as `/dienst/x/..` → 404; never the flow `/offen`, the editor or the setup door |
+| F4 | the same call from `vuebung-chat` (not bound) | 403 |
+| F5 | `/dienst/wer` and `/offen` from outside without sign-in, also with forged headers | 303 to the login, unchanged |
+| G1–G3 | process `messung-flow`: user task „Betrag erfassen“ (8000), service task `flows` `/preis` | the app's own tick called the flow after ≤ 30 s; `preis` = 960; „Preis aus dem Flow abgeschlossen: Preisliste aus Node-RED, gerufen von vuebung-vorgaenge“; case V-2026-0051 closed |
+| G4 | the same with `/gibtsnicht` | „Versuch 1 gescheitert (HTTP 404)“, skipped by the lead with a reason, V-2026-0052 closed |
+
+Tests: `test_destinations_app.py` (40 checks); the 29 reference tests that
+touch the manifest version or destinations unchanged green.
+
 ## Non-goals
 
 - n8n or another flow engine as a core component.
@@ -700,3 +756,18 @@ Stufe 3 geplant (08.12., §13): Heute nimmt eine Promotion nur das Paket mit, di
 Stufe 3 gebaut und gemessen (08.12., §13.5). Nach Befund F12 (Forgejo hatte SSH aus, Deploy-Schlüssel gehen nur über SSH) entschied Jörg D17: SSH nur intern über einen App-Link, nie ein offener SSH-Port; HTTPS mit Token später als eigener Weg, auch für Externe (I-91). Gebaut: Plattform 0.1.491 (`oaap app flows connect|status|release`, Promotion nimmt den Commit mit, `OAAP_INSTANCE_CHANNEL`), Node-RED 0.3.0, Forgejo 15.0.11+oaap.5 (Art `repo`). Weitere Befunde: F13 dem Konnektor fehlte `write:organization`; F14 eine Promotion verlangte eine höhere Paketversion – jetzt geht bei gleicher Version nur der Flow-Stand; F15 die Prüfung „deployt = committet“ verglich nur die Datei – jetzt vergleicht sie, was Node-RED wirklich laufen hat. Auf oaap-test: Repository und Schlüssel angelegt, Push nach dem Commit, Promotion in eine neue Produktion mit genau dem Commit, zweite Promotion nur Flows, zurück auf den vorigen, ein nicht laufender Commit wird abgewiesen. Offen mit Person: R40.
 
 Stufe 4 entschieden, gebaut und gemessen (08.12., §14). Vorher geprüft: Dashboard 2.0 schickt jedem Betrachter alle Seiten und alle Werte einer Instanz. Jörg entschied D18–D21: Geöffnet wird das ganze Dashboard einer Instanz, für eine Hallenanzeige also eine eigene Instanz; Eingaben bleiben möglich; öffnen dürfen der Mandanten-Admin im Portal mit Haken und der Betreiber; Ziele nur als Schema, Host und Port. Gebaut: Plattform 0.1.492 mit Manifest 0.29 (`may_be_public`), `oaap app public` und `oaap app targets`, zwei Portalkarten; Node-RED 0.4.0 mit der Einrichtungsart `targets`. Gemessen auf oaap-test mit `inv1-flows`: Dashboard und Socket ohne Anmeldung, auch über die Edge, Editor bleibt zu; Portal als Mandanten-Admin öffnet und schließt, ein Benutzer bekommt 403; Ziele ohne Benutzer, Passwort, Pfad und Query. Befund F16: Die erste Portalseite brach ab, weil Jinja `items` als Methode las. Alle vier Stufen sind gebaut. Offen mit Person: R38–R41.
+
+Aufrufe ohne Person (14.12., §15): Befund F1 aus RFC-0152 Stufe 5 – eine
+Service-Aufgabe der Vorgänge ruft ohne Person, die HTTP-Eingänge eines Flows
+verlangten aber eine Anmeldung. Gebaut: Manifest 0.31 `services.<s>.calls`
+(der eine Pfad, unter dem andere Apps des Mandanten ohne Person rufen; nie `/`,
+nie `..`), das Destination-Ziel `app:<instanz>` (nur derselbe Mandant, nur
+http, ohne Schlüssel) und Node-RED 0.5.0 mit `calls: /dienst`. Das Gateway
+nimmt jede Identität und die Schlüssel des Aufrufers weg und setzt selbst,
+welche Instanz ruft (`X-OAAP-Source-Instance`). Editor, Dashboard und
+Einrichtungstür bleiben unerreichbar; MCP und KI halten ohne Person weiter an
+(D10); eine geschlossene Instanz ruft keine App. Gemessen auf oaap-test: Der
+Vorgang V-2026-0051 holte über die Destination `flows` den Preis aus einem
+Flow in `vuebung-flows`; gefälschte Kopfzeilen kamen nicht an; elf
+Ausbruchsversuche aus `/dienst` blieben ohne Erfolg; von außen gilt weiter die
+Anmeldung.

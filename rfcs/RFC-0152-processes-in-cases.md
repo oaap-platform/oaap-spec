@@ -754,7 +754,9 @@ What stage 5 had to settle, as decided while building:
   Node-RED flow is not yet reachable as a destination target; it needs a route of the instance
   for calls without a person (a machine key the platform adds), RFC-0146 follow-up. The
   service task itself is target-neutral and was measured with a throwaway target behind a real
-  destination.
+  destination. **Solved the same day** in RFC-0146 §15: manifest 0.31 `calls`, the destination
+  target `app:<instance>`, `node-red` 0.5.0 with `/dienst`; case V-2026-0051 took its price from a
+  Node-RED flow on `oaap-test`.
 
 Test: `test_stufe5.py`, 79 checks (reader with every refusal, diagram marks, the parent with a
 child with process, a service and a child without process through page, chat and tick; the
@@ -794,7 +796,7 @@ stopped and deleted.
 Cases V-2026-0044..0050 left closed; the processes `messung-bestellung`, `messung-pruefung`,
 `messung-dienst`, `messung-dienst-fehlt`, `messung-zeitgeber`, `messung-meldung` stay.
 
-**Open in stage 5:** a test by Jörg; a Node-RED flow as a service target (F1, RFC-0146); a
+**Open in stage 5:** a test by Jörg; a
 gate delivery through a real gate (only the headers were set inside the container; the gate's
 path itself is unchanged since RFC-0135); RFC-0153 using child cases.
 
@@ -934,4 +936,4 @@ mit echten Fristen von ein und zwei Minuten (S1–S23 grün), der Leitfall V-202
 der Erfassung über beide Wege, Eskalation, Warten und Regel bis zur Freigabe am Standort VU;
 der Bus hat alle 17 Ereignisse angenommen. Offen: dein Test.
 
-**Stufe 5 gebaut und gemessen (vorgaenge 0.31.0).** Damit läuft die ganze Teilmenge. Ein **Aufruf** legt einen **Kind-Vorgang** in einem anderen Bereich an, mit eigenem Prozess oder ohne, und gibt ihm Felder mit; der Eltern-Vorgang wartet. Ist das Kind beantwortet (es schließt sich dann selbst) oder geschlossen, kommen sein Abschlusstext und die vereinbarten Felder zurück, und es geht weiter. Nach außen spricht nur die Leitung der Eltern; höchstens fünf Ebenen. Eine **Service-Aufgabe** ruft einen Dienst über eine **Destination** der Plattform (die App sieht nie einen Schlüssel); der Takt ruft, wiederholt nach 1, 5 und 30 Minuten, danach entscheidet die Leitung: erneut versuchen oder mit Grund ohne den Dienst weiter. Ein Prozess startet auch **per Zeitgeber** (täglich o. ä., höchstens stündlich) oder **durch ein Tor** (eine Lieferung startet den Prozess gleichen Namens, die Felder stehen im Kontext). Gemessen auf oaap-test mit dem echten Takt (T1–T10, U1–U9 grün): Bestellung V-2026-0044 mit Prüfung als Kind V-2026-0045 beim Prüfer HH, Preis über eine echte Destination vom Wegwerf-Ziel (Schlüssel nur bei der Plattform), zweites Kind ohne Prozess beantwortet, Vorgang zu; ein Dienst mit Fehlversuch und Wiederholung, einer ohne Destination übersprungen, ein Start vom Zeitgeber, ein Start durch ein Tor; alle 24 Ereignisse gesendet. Befund F1: Ein Node-RED-Flow ist noch kein Ziel für Dienste, weil seine HTTP-Eingänge eine angemeldete Person verlangen – das braucht einen Weg ohne Person in RFC-0146. Offen: dein Test.
+**Stufe 5 gebaut und gemessen (vorgaenge 0.31.0).** Damit läuft die ganze Teilmenge. Ein **Aufruf** legt einen **Kind-Vorgang** in einem anderen Bereich an, mit eigenem Prozess oder ohne, und gibt ihm Felder mit; der Eltern-Vorgang wartet. Ist das Kind beantwortet (es schließt sich dann selbst) oder geschlossen, kommen sein Abschlusstext und die vereinbarten Felder zurück, und es geht weiter. Nach außen spricht nur die Leitung der Eltern; höchstens fünf Ebenen. Eine **Service-Aufgabe** ruft einen Dienst über eine **Destination** der Plattform (die App sieht nie einen Schlüssel); der Takt ruft, wiederholt nach 1, 5 und 30 Minuten, danach entscheidet die Leitung: erneut versuchen oder mit Grund ohne den Dienst weiter. Ein Prozess startet auch **per Zeitgeber** (täglich o. ä., höchstens stündlich) oder **durch ein Tor** (eine Lieferung startet den Prozess gleichen Namens, die Felder stehen im Kontext). Gemessen auf oaap-test mit dem echten Takt (T1–T10, U1–U9 grün): Bestellung V-2026-0044 mit Prüfung als Kind V-2026-0045 beim Prüfer HH, Preis über eine echte Destination vom Wegwerf-Ziel (Schlüssel nur bei der Plattform), zweites Kind ohne Prozess beantwortet, Vorgang zu; ein Dienst mit Fehlversuch und Wiederholung, einer ohne Destination übersprungen, ein Start vom Zeitgeber, ein Start durch ein Tor; alle 24 Ereignisse gesendet. Befund F1: Ein Node-RED-Flow ist noch kein Ziel für Dienste, weil seine HTTP-Eingänge eine angemeldete Person verlangen. Noch am selben Tag gelöst (RFC-0146 §15): Ziel `app:<instanz>`, Node-RED ruft man unter `/dienst`; V-2026-0051 holte den Preis aus einem Flow. Offen: dein Test.
