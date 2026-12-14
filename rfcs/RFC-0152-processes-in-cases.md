@@ -1,7 +1,8 @@
 # RFC-0152: Processes in Cases — a Model as Guardrail, a Context That Grows, Roles Resolved by Organisational Unit, Forms Defined by the Process
 
 - **Status:** **Accepted (2026-12-14)**. D1–D12 decided by Jörg one by one, all as
-  recommended („Lass uns die Punkte einzeln durchgehen“, §12). Nothing built; next is stage 0.
+  recommended („Lass uns die Punkte einzeln durchgehen“, §12). Stage 0 measured (§13.1);
+  stage 1 built as `vorgaenge` 0.26.0 and measured on `oaap-test` (§13.2), 2026-12-14.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
@@ -348,6 +349,68 @@ Size: the modeller bundle is 572 KB (162 KB gzip), the navigated viewer 195 KB (
 
 Stage 0 is done; stage 1 can start.
 
+### 13.2 Stage 1 — built and measured 2026-12-14
+
+Built in `vorgaenge` 0.26.0 (order: „Ja, mach mit Stufe 1 weiter“): `prozess.py` (reader,
+rule, walk through the model; stdlib), table `processes` (key, version, XML, the read model,
+SHA-256), `tech.process` and `tech.context` in a case, the page **Prozesse** (list, upload,
+a process with its fields, steps and versions, download of each version), the choice of a
+process under **Neuer Vorgang**, and in the case's overview the current step, its form and
+the context. Values are checked by `gates.validate` (D4). Test: `test_prozess.py`, 69 checks;
+the 12 earlier test files of the app unchanged green (589 checks).
+
+What the stage does, as decided or as stage 1 needed to settle:
+
+- **Upload** = check and freeze the next version (D10). The same file again is no new
+  version. Only `tenant_admin`/`admin`. Refused with every reason, the graph included (F3).
+- **What runs later is refused now:** parallel gateway, call activity, service task, a start
+  with timer or message. A case could otherwise wait at a step nobody executes. Boundary
+  timers and `oaap:deadline` are accepted and shown; they act from stage 4.
+- **Rule and options:** a decision with `oaap:rule` has exactly the ways out `ja` and `nein`
+  (true → `ja`); the upload checks it. `and` binds tighter than `or`; two numbers compare
+  as numbers, everything else as text; an empty field is the empty text. A sequence flow
+  with a `conditionExpression` is refused (the rule belongs to the decision).
+- **Roles by queue only:** any role resolves to the handlers of the case's queue and the
+  person assigned to it. The role is the task's, else its lane's (F5, adopted).
+- **The lead** (decisions without a rule, correcting a field with a reason): the case's
+  responsible person if one is set, otherwise the handlers of the queue; the tenant admin
+  always.
+- **Status:** completing or deciding the first step moves a new case to „in Arbeit“; the end
+  of the process closes the case (`by: process` in the entry).
+- **History:** every step (started, completed, ended), every decision (rule or lead, with the
+  reason) and every field change (old → new) is an entry, internal: the reporter sees the
+  case and its status, not the process card.
+
+**Measured on `oaap-test`** in the synthetic tenant `vuebung` (`vuebung-vorgaenge`, test
+channel, installed 0.26.0), as a marked measuring person inside the container (the gateway's
+headers set by the script), cases V-2026-0032..0034 left closed:
+
+| # | Measured | Result |
+|---|---|---|
+| M1 | the stage-0 model written by `bpmn-moddle` uploaded | version 1 |
+| M2 | the model edited in the real modeller (stage 0, M3) uploaded | refused: `erfassen` two ways out without a gateway, the new task leads nowhere |
+| M3–M4 | a model with a decision for the lead; the page Prozesse | both listed |
+| M5 | complete the first task without a required field | 400, what was typed kept |
+| M6–M8 | amount 8000 → rule `ja` → review → end | case closed |
+| M9 | amount 900 → rule `nein` → end at once | case closed |
+| M10–M12 | the lead sends the case back with a reason; amount 100 → end | back at the first task, then closed |
+| M13 | the case's history | rule decision, lead decision with reason, field change 9000 → 100 |
+
+The gateway's block of the instance has no body limit on the app's own route (the platform
+routes keep theirs), so an upload up to the app's 1 MB passes; read from the block, not
+uploaded through a browser.
+
+**Findings:**
+
+- **S1-F1** — refusing a required field must not roll back what was typed: the first build
+  raised inside the transaction and lost the saved values; the test found it, the refusal
+  now comes after the commit.
+- **S1-F2** — a case with a process kept the status „neu“ while people worked on it; now the
+  first completed step sets „in Arbeit“.
+
+**Open in stage 1:** the same form in the chat (`step_form`, `step_complete` at the MCP door,
+§8); a test by Jörg in the browser.
+
 ## 14. Non-goals
 
 - A complete BPMN engine; compensation, event sub-processes, inclusive gateways, scripts.
@@ -416,3 +479,15 @@ eine `oaap:`-Angabe verloren geht; im Modellierer geänderte Dinge kommen genau 
 die Feldliste als `<oaap:field>`-Elemente statt als JSON-Attribut (F2); der Hochlade-Check muss
 den Graphen prüfen, weil der Modellierer auch Sackgassen und Verzweigungen ohne Gateway
 zulässt (F3); Rolle der Aufgabe, sonst der Bahn (F5, Vorschlag). Stufe 1 kann beginnen.
+
+**Stufe 1 gebaut und gemessen (14.12., §13.2):** `vorgaenge` 0.26.0. Auf der Seite
+„Prozesse“ lädt der Mandanten-Administrator ein BPMN-Modell hoch; es wird geprüft und als
+unveränderliche Version abgelegt. Unter „Neuer Vorgang“ wählt man einen Prozess, und der
+Vorgang zeigt im Überblick den Schritt, sein Formular (Pflichtfelder mit Stern) und den
+Kontext. Eine Entscheidung mit Regel trifft sich selbst (wahr = Ausgang „ja“), eine ohne
+Regel trifft die Leitung mit Begründung; am Ende schließt sich der Vorgang. Rollen gelten in
+Stufe 1 für alle Bearbeitenden des Bereichs. Was erst später läuft (paralleles Gateway,
+Aufruf, Service-Aufgabe), lehnt das Hochladen vorerst ab, damit kein Vorgang hängen bleibt.
+Auf oaap-test im Mandanten vuebung liefen drei Vorgänge Ende zu Ende (13 Messpunkte
+grün); das im Modellierer verbastelte Modell wird mit denselben zwei Gründen abgelehnt wie
+in Stufe 0. Offen: dasselbe Formular im Chat und Jörgs Test im Browser.
