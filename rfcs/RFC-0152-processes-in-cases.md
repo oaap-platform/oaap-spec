@@ -9,7 +9,9 @@
   the chain from a site to the first step measured on `oaap-test` (§13.4). Stage 4 built as
   `vorgaenge` 0.30.0 (parallel paths, deadlines, boundary and wait timers on a tick,
   resubmission, status notes, the process view with a diagram drawn from BPMNDI, events),
-  measured on `oaap-test` with real timers (§13.5).
+  measured on `oaap-test` with real timers (§13.5) Stage 5 built as `vorgaenge` 0.31.0 (call activity and child cases,
+  service tasks through platform destinations, start with timer or gate message), measured
+  on `oaap-test` with real timers and a real destination (§13.6); all stages built.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
@@ -704,6 +706,98 @@ stays for Jörg's test.
 
 **Open in stage 4:** a test by Jörg; a start with timer or message (stage 5).
 
+### 13.6 Stage 5 — built and measured 2026-12-14
+
+Built in `vorgaenge` 0.31.0 (order: „weiter mit Stufe 5“). With it every element of the subset
+in §3 runs; the upload refuses no element of the subset any more.
+
+What stage 5 had to settle, as decided while building:
+
+- **Call activity → child case (§7, D8).** `calledElement` names the child's process (empty: a
+  child without process), `oaap:queue` its queue (empty: the parent's), `oaap:title` its
+  subject, `oaap:passes` the parent's fields handed over (into the child's context where the
+  child's process has a field of that name, and always as lines in the child's text),
+  `oaap:returns` the fields that come back (only with a process). The table `cases` has
+  `parent`. The child's reporter is `case:<number>` (no person, so no status notes and no
+  acceptance), the parent's queue observes the child, the child's page says „Teil von
+  Vorgang …; nach außen spricht nur dessen Leitung“. At most five levels; a model calling
+  itself is refused at the sixth with the whole step rolled back.
+- **Return.** A child **answered** closes itself (mark `returned`, „an den übergeordneten
+  Vorgang zurückgegeben“): it has no reporter who could accept the answer. Answered, closed
+  or rejected, its closing text and the `returns` fields come back as an internal entry
+  („Kind-Vorgang V-… abgeschlossen: …“), the fields as a context entry „Ergebnis von V-…“,
+  the event `stepcompleted` names `child`, and the parent goes on. A child that ends at once
+  (a process without a task) returns inside the same transaction. A parent that ends first
+  writes a note into its open children; their later end changes nothing.
+- **Service task (§6.5)** through a **platform destination**, not an address in the model:
+  `oaap:destination` (a destination name), `oaap:path`, `oaap:reads`, `oaap:writes`. The
+  manifest declares `destinations: dienst, kind http, any: true`, so a tenant binds any number,
+  each under its own name; the app reads `OAAP_DESTINATION_<NAME>_URL` and never sees the
+  credential. The tick calls outside the lock (POST JSON `case, process, version, step, name,
+  fields`; 20 s; answer at most 64 KB, `{"fields": {...}, "text": "..."}`); the answer must set
+  every `writes` field, checked like a form. A failure retries after 1, 5 and 30 minutes, then
+  the step is „gescheitert“ (event `stepfailed`, the seventh process type) and the lead decides:
+  retry, or go on without the service with a reason. An unbound destination is a failure with
+  one sentence, no address.
+- **Start with a timer.** `timeCycle` as `R/<duration>` or `R/<start UTC>/<duration>`, at least
+  `PT1H`; `timeDate` once. Table `process_starts` (key, version, next); publishing plans the
+  newest version, a newer version without timer stops it, a single date in the past is not
+  planned. The tick starts at most one case per process and tick; missed runs are skipped,
+  not caught up. The case goes to `oaap:queue`, reported by „Zeitgeber“ (`app:vorgaenge`).
+- **Start with a message** = a delivery through a gate (RFC-0135): if the gate's process name
+  is the key of a process whose start has a `messageEventDefinition`, the delivery starts it,
+  the gate's fields named in the start's `oaap:writes` go into the context (checked again;
+  a missing `requires` field refuses the delivery with 422). A gate without such a process
+  creates a case without process, as before.
+- **Node-RED (finding F1 of stage 5).** A flow's HTTP-in sits behind the gateway route `/`
+  of the instance, which needs a signed-in person (RFC-0146 D10); a service call has none. So a
+  Node-RED flow is not yet reachable as a destination target; it needs a route of the instance
+  for calls without a person (a machine key the platform adds), RFC-0146 follow-up. The
+  service task itself is target-neutral and was measured with a throwaway target behind a real
+  destination.
+
+Test: `test_stufe5.py`, 79 checks (reader with every refusal, diagram marks, the parent with a
+child with process, a service and a child without process through page, chat and tick; the
+service failing, retried, refused answers, skipped; unbound destination; a child ending at
+once; recursion limit; a parent rejected before its child; timer start planned, fired once,
+missed runs skipped, stopped by a new version; gate start with and without process);
+`test_prozess.py` and `test_stufe4.py` updated where the start timer changed (now
+`timeCycle`/`timeDate`); the 15 other test files unchanged green; the manifest checked with the
+platform's `validate_manifest`, `normalized_dest_needs` (`dienst`, any) and
+`bus_model.declaration` (eight event types); `check-store`, `check-design` OK.
+
+**Measured on `oaap-test`** in `vuebung` (`vuebung-vorgaenge` 0.31.0, test channel), as the
+marked measuring persons `messung-claude` and `messung-pruefer-hh` inside the container,
+**with the app's own tick on real time**. A throwaway destination `preise` (bearer, the secret
+only on the platform) pointed to a small target on the host that checked the bearer and
+answered like a flow (price = 10 % of the amount); afterwards unbound, removed, the target
+stopped and deleted.
+
+| # | Measured | Result |
+|---|---|---|
+| T1–T2 | door; models `messung-pruefung` (child) and `messung-bestellung` (parent, with BPMNDI) | 0.31.0; published |
+| T3 | case V-2026-0044, record 8000 | at „Prüfen lassen“; child V-2026-0045 in `messung-hh`, parent set, reporter `case:V-2026-0044`, process at „pruefen“, context kunde/betrag, observed by `eingang` |
+| T4 | both pages | parent: „Wartet auf den Kind-Vorgang“ with link, call marked in the diagram; child: „Teil von Vorgang“, the form for the reviewer HH |
+| T5 | chat `step_form` | kind `call`, the child named, `may_act` false |
+| T6 | reviewer HH completes the child | child closed; `ergebnis`, `geprueft` in the parent's context; entry „Kind-Vorgang V-2026-0045 abgeschlossen“; parent at „Preis holen“ |
+| T7 | the tick | called after 55 s through the destination; `preis` = 800.0; „Preis holen abgeschlossen: Preisliste“; second child V-2026-0046 without process |
+| T8 | the target's log | path `/preis`, bearer correct (added by the platform), only `betrag` sent, no `X-OAAP-*` header |
+| T9 | the second child answered | closed itself (`returned`); parent with „Liefertermin KW 3 bestätigt.“, process ended, case closed |
+| T10 | events | `stepcompleted` with `child` for both calls |
+| U1–U2 | four more models | timer start planned for a date 150 s ahead, shown on the process page |
+| U3–U5 | service with the target failing once | „Versuch 1 gescheitert (HTTP 503)“, retried by the tick after 60 s, done, case closed |
+| U6 | service with the unbound destination `fehlt` | „nicht zugeordnet“, both ways of the lead on the page; skipped with reason, closed |
+| U7 | the timer start | after 120 s case V-2026-0049 in `messung-hh`, reported by „Zeitgeber“; plan removed (once); completed |
+| U8–U9 | a gate delivery (gate headers inside the container) | process `messung-meldung` started, `system` in the context; without `system`: 422 „System fehlt“ |
+| — | event outbox; `oaap app events list`; log | 24 events since stage 4, all sent; seven process types `[tenant]`; only tick lines, no error |
+
+Cases V-2026-0044..0050 left closed; the processes `messung-bestellung`, `messung-pruefung`,
+`messung-dienst`, `messung-dienst-fehlt`, `messung-zeitgeber`, `messung-meldung` stay.
+
+**Open in stage 5:** a test by Jörg; a Node-RED flow as a service target (F1, RFC-0146); a
+gate delivery through a real gate (only the headers were set inside the container; the gate's
+path itself is unchanged since RFC-0135); RFC-0153 using child cases.
+
 ## 14. Non-goals
 
 - A complete BPMN engine; compensation, event sub-processes, inclusive gateways, scripts.
@@ -838,5 +932,6 @@ sie (nur die, die man sehen darf). Der Vorgang zeigt dasselbe Bild mit seinen Sc
 markiert. Jeder Schritt meldet sich als **Ereignis** an den Mandanten. Gemessen auf oaap-test
 mit echten Fristen von ein und zwei Minuten (S1–S23 grün), der Leitfall V-2026-0043 lief von
 der Erfassung über beide Wege, Eskalation, Warten und Regel bis zur Freigabe am Standort VU;
-der Bus hat alle 17 Ereignisse angenommen. Noch nicht: ein Start mit Zeitgeber oder Nachricht
-(Stufe 5). Offen: dein Test.
+der Bus hat alle 17 Ereignisse angenommen. Offen: dein Test.
+
+**Stufe 5 gebaut und gemessen (vorgaenge 0.31.0).** Damit läuft die ganze Teilmenge. Ein **Aufruf** legt einen **Kind-Vorgang** in einem anderen Bereich an, mit eigenem Prozess oder ohne, und gibt ihm Felder mit; der Eltern-Vorgang wartet. Ist das Kind beantwortet (es schließt sich dann selbst) oder geschlossen, kommen sein Abschlusstext und die vereinbarten Felder zurück, und es geht weiter. Nach außen spricht nur die Leitung der Eltern; höchstens fünf Ebenen. Eine **Service-Aufgabe** ruft einen Dienst über eine **Destination** der Plattform (die App sieht nie einen Schlüssel); der Takt ruft, wiederholt nach 1, 5 und 30 Minuten, danach entscheidet die Leitung: erneut versuchen oder mit Grund ohne den Dienst weiter. Ein Prozess startet auch **per Zeitgeber** (täglich o. ä., höchstens stündlich) oder **durch ein Tor** (eine Lieferung startet den Prozess gleichen Namens, die Felder stehen im Kontext). Gemessen auf oaap-test mit dem echten Takt (T1–T10, U1–U9 grün): Bestellung V-2026-0044 mit Prüfung als Kind V-2026-0045 beim Prüfer HH, Preis über eine echte Destination vom Wegwerf-Ziel (Schlüssel nur bei der Plattform), zweites Kind ohne Prozess beantwortet, Vorgang zu; ein Dienst mit Fehlversuch und Wiederholung, einer ohne Destination übersprungen, ein Start vom Zeitgeber, ein Start durch ein Tor; alle 24 Ereignisse gesendet. Befund F1: Ein Node-RED-Flow ist noch kein Ziel für Dienste, weil seine HTTP-Eingänge eine angemeldete Person verlangen – das braucht einen Weg ohne Person in RFC-0146. Offen: dein Test.
