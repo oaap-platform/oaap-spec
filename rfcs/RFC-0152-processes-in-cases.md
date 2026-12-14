@@ -6,7 +6,10 @@
   `oaap-test` (§13.2), 2026-12-14. Stage 2 built as `vorgaenge` 0.28.0 with the holders in
   the app instead of the twin (way 1, Jörg 2026-12-14), the leading case D12 measured (§13.3).
   Stage 3 built as `vorgaenge` 0.29.0 and `webbau` 0.11.0 (the block „Prozessformular“),
-  the chain from a site to the first step measured on `oaap-test` (§13.4).
+  the chain from a site to the first step measured on `oaap-test` (§13.4). Stage 4 built as
+  `vorgaenge` 0.30.0 (parallel paths, deadlines, boundary and wait timers on a tick,
+  resubmission, status notes, the process view with a diagram drawn from BPMNDI, events),
+  measured on `oaap-test` with real timers (§13.5).
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
@@ -604,6 +607,103 @@ HTTP) on `oaap-test` — it needs the site republished, which waits for Jörg's 
 his draft; a test by Jörg; answering the visitor from the case (as for the contact form, by
 the e-mail field today).
 
+### 13.5 Stage 4 — built and measured 2026-12-14
+
+Built in `vorgaenge` 0.30.0 (order: „baue stufe 4“).
+
+What stage 4 had to settle, as decided while building:
+
+- **Several steps at once.** A case keeps `tech.process.active` (per waiting step: since,
+  its assignment, its deadline and boundary timers) and `joins` (per parallel gateway the
+  flows that have arrived). `at`, `since` and `assign` still name the first active step, so
+  pages, tests and the door from 0.26–0.29 read one step as before; a case started before
+  0.30.0 gets its one step on first read. A step completes only while it is active („inzwischen
+  weiter“ otherwise).
+- **Parallel gateway.** It fires when a token has arrived over every incoming flow, then
+  opens all its outgoing flows; its outgoing flows carry no `oaap:option` (refused at upload).
+  A merge without a gateway is a task with several incoming flows. The process ends when no
+  step is active any more; an end reached while others are open ends only that path. A join
+  still waiting when the last step ends is named in the history (the guardrail cannot see a
+  join inside an exclusive branch at upload).
+- **The tick.** A thread of the app looks every minute (`process_tick`); each case in its own
+  transaction. `oaap:deadline` at a task: once overdue, one internal entry, the event
+  `stepoverdue`, red in the case and counted in the view; the step stays. A boundary timer:
+  interrupting removes the task and follows its flow (an escalation in the leading case);
+  non-interrupting opens its flow as another path and fires once. An intermediate timer
+  event (`intermediateCatchEvent` with a timer) waits. Deadlines are fixed when a step
+  starts; steps begun before 0.30.0 have none.
+- **Not yet:** a start with timer or message — a case needs a reporter and a queue, the
+  starter of a timed process has to be named first; stage 5 with the call activity.
+- **Resubmission (§6.3)** for every case, not only those with a process: the lead sets a day
+  and a note; on that day the tick writes „Wiedervorlage fällig“ once (internal), the list
+  has the view „Wiedervorlage fällig“ with a quick link and a badge, and the process view
+  lists them.
+- **Status notes (§6.3).** `oaap:statusEvery` (an ISO duration, at least `PT1H`) and
+  `oaap:statusText` on the process; `{schritt}` becomes the names of the active steps. The
+  lead may set the text per case. A note is a public comment by „Statusnotiz“, so the
+  reporter reads it in the case. No note to an app as reporter (`app:<instance>`, e.g. a
+  site's start form): nobody would read it; answering a visitor stays open (§13.4).
+- **The diagram (§9, D3).** Our own read-only view, as D3 allows: the server draws SVG from
+  the model's BPMNDI shapes and edges (`prozess.diagram`, `prozess.svg`), no script, no
+  `bpmn-js` in the page, so no watermark question and no CSP change. In the case: the active
+  steps marked, the completed ones pale, an overdue one red. A model without BPMNDI (written
+  by hand) has no picture; the table says the same.
+- **The process view (§9)** on the page of a process, per version (`?v=`): the diagram with
+  the number of open cases per step as a badge, linked; a table per step with open, overdue
+  and without holder; a click lists the cases at that step — only those the person may
+  read, the others counted („weitere in Bereichen, die du nicht siehst“); the resubmissions
+  due. Seen by whoever sees the processes (§10 unchanged).
+- **Events (§9, RFC-0127).** `app.vorgaenge.process.stepstarted|stepcompleted|decisiontaken|
+  roleunresolved|stepoverdue|processended.v1`, audience `tenant`, one schema
+  (`events/process-step.json`: case, process, version, step, name; option and by for a
+  decision, role when unresolved). Written into the existing event outbox in the same
+  transaction, sent by the existing loop; only with `OAAP_EVENTS_KEY`, as before.
+- **Chat.** `step_form` names `open_steps` when several are active and takes `step` to pick
+  one; `step_complete` checks the rights of the step it names.
+
+Test: `test_stufe4.py`, 68 checks (reader, paths, diagram, a parallel case through page and
+chat, deadline, both boundary timers, waiting, status notes, resubmission, process view with
+hidden cases, events against the manifest and its schema, a case from 0.29); `test_prozess.py`
+updated where stage 4 changed the expectation (a parallel gateway runs, a start timer is
+stage 5); the 15 other test files of the app unchanged green; the manifest's `events` block
+checked with the platform's own `bus_model.declaration` and one event with `check_publish`
+(202); `check-store`, `check-design` OK.
+
+**Measured on `oaap-test`** in `vuebung` (`vuebung-vorgaenge` 0.30.0, test channel), as the
+marked measuring person `messung-claude` inside the container, **with the app's own tick on
+real time** (deadlines of one and two minutes). Model `messung-auftrag`: record (customer,
+amount, location), split into legal (deadline PT1M, interrupting boundary PT2M → escalation
+→ legal again) and technical (non-interrupting boundary PT1M → reminder → own end), join,
+wait PT1M, rule `betrag > 5000`, release by the role `freigabe` for the location; status
+note every hour; BPMNDI written for the diagram.
+
+| # | Measured | Result |
+|---|---|---|
+| S1–S2 | door; the model published | 0.30.0; version 1 |
+| S3–S4 | case V-2026-0043, record HH-VT 12000 | in progress, active `recht` and `technik`, deadline and boundary timers set |
+| S5 | the case page | two forms, the diagram with both steps marked and „erfassen“ done |
+| S6 | the process view | diagram with the count and its link, „1 offene Vorgänge“ |
+| S7 | after one minute (tick) | „Frist überschritten: Rechtlich prüfen“; the technical boundary fired: „läuft weiter“, `erinnern` opened |
+| S8 | after two minutes (tick) | „Rechtlich prüfen“ interrupted, `eskalieren` open |
+| S9–S10 | page; the view's click on the escalation | overdue red, boundary „abgelaufen“, the form of the escalation; the case listed |
+| S11–S12 | chat `step_form`, `step=technik`, `step_complete` | three open steps named, the technical form, done; the join holds `f6` |
+| S13–S15 | escalation, legal, reminder done | legal again with a new deadline; joined; the reminder's path ended alone |
+| S16 | after the wait (tick) | „Wartezeit vorbei“, rule `ja`, release: „HH-VT: nicht besetzt → HH: nicht besetzt → VU: Messung Freigabe“ |
+| S17 | the process view | the leading case at „Freigeben“ |
+| S18 | the tick for this case one hour later | status note „Stand Ihres Auftrags: Freigeben“, public |
+| S19 | resubmission today | due after the next tick (60 s), in the list view with badge, removed again |
+| S20 | release | case closed, process at „fertig“ |
+| S21 | event outbox of the case | 17 events, all accepted by the bus (202): stepstarted 8, stepcompleted 6, stepoverdue 1, decisiontaken 1, processended 1 |
+| S22 | `oaap app events list` | the six types listed `[tenant]` beside the addressed status type |
+| S23 | the app's log | only the five tick lines, no error |
+
+S18 ran the tick for this one case with the time one hour ahead (a second process on the same
+store, nothing else touched); every other timer ran on the app's own tick. No other case of
+`vuebung` had an open process. Case V-2026-0043 left closed; the process `messung-auftrag`
+stays for Jörg's test.
+
+**Open in stage 4:** a test by Jörg; a start with timer or message (stage 5).
+
 ## 14. Non-goals
 
 - A complete BPMN engine; compensation, event sub-processes, inclusive gateways, scripts.
@@ -722,3 +822,21 @@ webbau-Container heraus mit dem echten Schlüssel durchs Gateway bis zum geschlo
 Vorgang. Deine Seite `vuebung-web` habe ich **nicht** neu veröffentlicht, weil dein Entwurf
 darin liegt. Offen: der Weg eines Besuchers über die veröffentlichte Seite (braucht
 Veröffentlichen, auf dein Wort) und dein Test.
+
+**Stufe 4 gebaut und gemessen (14.12., §13.5):** `vorgaenge` 0.30.0 (Jörg: „baue stufe 4“).
+Ein Vorgang kann jetzt an **mehreren Schritten zugleich** stehen: ein paralleles Gateway teilt,
+ein zweites führt zusammen, sobald jeder Weg angekommen ist. Ein **Takt** in der App (jede
+Minute) lässt Zeit wirken: eine Frist (`oaap:deadline`) wird einmal als überschritten gemeldet,
+der Schritt bleibt; ein Grenzereignis bricht die Aufgabe ab (z. B. Eskalation) oder öffnet,
+nicht unterbrechend, einen Weg dazu; ein Zwischenereignis wartet. Die Leitung setzt eine
+**Wiedervorlage** (für jeden Vorgang; die Liste hat „Wiedervorlage fällig“). Mit
+`oaap:statusEvery` bekommt die meldende Person regelmäßig eine **Statusnotiz**, `{schritt}`
+wird der jetzige Schritt. Die Seite eines Prozesses hat die **Prozessansicht**: der Ablauf als
+Bild – vom Server aus den Diagramm-Angaben des Modellierers gezeichnet, ohne Skript und ohne
+bpmn-js –, je Schritt die Zahl offener, überfälliger und unbesetzter Vorgänge, ein Klick listet
+sie (nur die, die man sehen darf). Der Vorgang zeigt dasselbe Bild mit seinen Schritten
+markiert. Jeder Schritt meldet sich als **Ereignis** an den Mandanten. Gemessen auf oaap-test
+mit echten Fristen von ein und zwei Minuten (S1–S23 grün), der Leitfall V-2026-0043 lief von
+der Erfassung über beide Wege, Eskalation, Warten und Regel bis zur Freigabe am Standort VU;
+der Bus hat alle 17 Ereignisse angenommen. Noch nicht: ein Start mit Zeitgeber oder Nachricht
+(Stufe 5). Offen: dein Test.
