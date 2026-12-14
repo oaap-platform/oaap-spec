@@ -3,7 +3,8 @@
 - **Status:** **Accepted (2026-12-14)**. D1–D12 decided by Jörg one by one, all as
   recommended („Lass uns die Punkte einzeln durchgehen“, §12). Stage 0 measured (§13.1);
   stage 1 built as `vorgaenge` 0.26.0, the form in the chat as 0.27.0, both measured on
-  `oaap-test` (§13.2), 2026-12-14.
+  `oaap-test` (§13.2), 2026-12-14. Stage 2 built as `vorgaenge` 0.28.0 with the holders in
+  the app instead of the twin (way 1, Jörg 2026-12-14), the leading case D12 measured (§13.3).
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
@@ -441,6 +442,88 @@ chat uses offered them only once approved there (a choice per view): on Jörg's 
 
 **Open in stage 1:** a test by Jörg in the browser and in the chat.
 
+### 13.3 Stage 2 — built and measured 2026-12-14
+
+**A gap found before building:** §5 names teams (realm groups) as holders and a tab on the
+portal page "Organisation". Apps cannot learn who is in a team: the gateway removes the
+groups header (`NOT_PLATFORM_HEADERS` in `appctl.py`, deployment contract), and no door
+lists a team's members. Two ways were put to Jörg; he chose **way 1** („Ja, Weg 1“): stage 2
+entirely in `vorgaenge`, without touching the platform.
+
+What way 1 changes against §5 and D5:
+
+- **Units in the twin, as decided.** `vorgaenge` owns the object type `Organisationseinheit`
+  (attribute `Kuerzel`, relation `teilVonEinheit` to the unit above, group
+  `vorgaenge.einheit`) through its manifest (`data_model`, `contributes … role: owner`); the
+  node issues the instance its twin key at install. Any app can read the type with
+  `consumes`.
+- **Holders in the app, not in the twin.** A holder is a person (who has opened the app) or a
+  queue of `vorgaenge` (its handlers stand for the team). Neither is an object in the twin, so
+  a `holds-role` relation would have no source; the table `role_holders` (unit id, role, kind,
+  ref) sits in the app's store. Realm teams as holders, the relation in the twin and the tab in
+  the portal follow once apps can read teams.
+- **The page "Rollen"** is in `vorgaenge` (`/rollen`): the unit tree with its holders, a form
+  for a new unit (written to the twin) and one for a holder. Seen by whoever sees the
+  processes; changed only by `tenant_admin`/`admin` (§10).
+
+What the stage does:
+
+- **When it resolves.** A task with a role *and* `oaap:unitField` resolves when the case
+  reaches it, in the order of §5 (D6): the unit from the field, then upwards to the root,
+  then the case's queue if it has handlers, otherwise the step waits, shown in red. A task
+  without `oaap:unitField` keeps the stage-1 rule.
+- **The path** is written into the case (`tech.process.assign`) and into the history entry of
+  the step, e.g. „angebotspruefung für HH-VT: HH-VT: nicht besetzt → HH: Bereich Messung
+  Vertrieb HH“; the case page and `step_form` (`step.assignment`) show it.
+- **Who may act.** Resolved to a unit: the holders (a person, or anyone who may work in the
+  holding queue), the person the case is assigned to, and the tenant admin; no longer every
+  handler of the case's queue. Resolved to the queue or to no one: the stage-1 rule.
+- **Who may read.** A holding queue becomes an observer of the case, a holding person a
+  participant (`involved`, role `holder`); both find the case in their lists. This reuses
+  the existing read rules instead of a second one.
+- **A pool** is every holder at the unit where the search stops; the first who completes the
+  step does it (the store's lock, as in stage 1).
+- **A snapshot, not a live lookup.** The resolution is kept with the step, so the rights do
+  not change while someone works and no permission check calls the twin. After a change of
+  units or holders the lead presses „Zuordnung neu prüfen“ (an entry with the new path);
+  correcting the unit field of the current step resolves again by itself.
+- **A field of type `unit`** holds the unit's code; the form offers the codes as a choice
+  (page and chat), and an unknown code is refused. When the twin cannot be read, the field is
+  text as in stage 1 and the role falls back to the queue, the path naming the reason
+  („Einheiten nicht lesbar (…)“). The units are cached for 30 seconds.
+- **Twin reads** go through `twin.py`, the same client file as in `raci` and the other apps
+  with a twin.
+
+Test: `test_einheiten.py`, 46 checks (resolution alone, the page, the leading case, nobody
+holding the role, a new resolution by the lead and after correcting the field, the chat,
+the twin unreadable, no twin at all); the 13 other test files of the app unchanged green
+(676 checks); `check-store`, `check-design` OK.
+
+**Measured on `oaap-test`** in `vuebung` (`vuebung-vorgaenge` 0.28.0, test channel; the
+install issued the instance its twin key), as the marked measuring persons `messung-claude`
+(tenant admin), `messung-pruefer-hh`, `messung-pruefer-m`, `messung-freigabe`, inside the
+container. The leading case D12 with the model `messung-standort` (record, review by the
+location's role, rule `betrag > 5000`, release by the role `freigabe`):
+
+| # | Measured | Result |
+|---|---|---|
+| M1–M2 | the door; the page Rollen | 0.28.0; the twin readable |
+| M3 | four units written to the twin through the page: VU › HH › HH-VT, VU › M | read back with code and parent |
+| M4 | holders: `angebotspruefung` at HH = queue `messung-hh`, at M = a person; `freigabe` at VU = a person | shown at their units |
+| M5–M6 | the model published; the first form | the location is a choice of the units |
+| M7 | the location `XX` | refused: the unit does not exist |
+| M8 | HH-VT, 8000 → review | „HH-VT: nicht besetzt → HH: Bereich Messung Vertrieb HH“ |
+| M9–M10 | the reviewer of M; the handler of `messung-hh` | refused; sees the case with the form |
+| M11 | review done → rule `ja` → release | „HH-VT: nicht besetzt → HH: nicht besetzt → VU: Messung Freigabe“ |
+| M12–M13 | the reviewer of HH; the releasing person in the chat (`step_complete`) | refused; released, the case closed |
+| M14–M15 | M, 900 → review by the person at M; rule `nein` | she may act; the process ended |
+
+Cases V-2026-0039 and V-2026-0040 left closed; the four units and the queue `messung-hh` stay
+in `vuebung` for Jörg's test.
+
+**Open in stage 2:** a test by Jörg; realm teams as holders and the tab in the portal, once
+apps can read teams (a platform change, not yet asked for).
+
 ## 14. Non-goals
 
 - A complete BPMN engine; compensation, event sub-processes, inclusive gateways, scripts.
@@ -532,3 +615,16 @@ Vorgänge nur über die Chat-Tür bis zum Ende, einer davon mit Entscheidung der
 Messpunkte grün). Damit es im Chat erscheint, nimmt der Mandanten-Administrator die zwei
 Werkzeuge und die Ansicht in die Sicht `vg` des MCP-Gateways auf; in vuebung ist das
 geschehen (Jörg: „Ja“). Offen: Jörgs Test in Browser und Chat.
+
+**Stufe 2 gebaut und gemessen (14.12., §13.3):** `vorgaenge` 0.28.0, nach Weg 1 (Jörg:
+„Ja, Weg 1“). Apps erfahren nicht, wer in welchem Team ist; deshalb bleibt Stufe 2 ganz in
+der App. Die Einheiten liegen wie beschlossen im Zwilling (Typ „Organisationseinheit“ mit
+Kürzel und „ist Teil von“), angelegt auf der neuen Seite „Rollen“ in `vorgaenge`. Wer eine
+Rolle für eine Einheit hält, steht in der App: eine Person oder ein Bereich, dessen
+Zuständige für das Team stehen. Erreicht ein Vorgang eine Aufgabe mit `oaap:unitField`, sucht
+er die Halter an der Einheit, dann darüber, dann im Bereich des Vorgangs, sonst wartet der
+Schritt. Der Weg steht am Schritt und im Verlauf, die Halter sehen den Vorgang und nur sie
+erledigen ihn. Auf oaap-test lief der Leitfall D12 mit 15 Messpunkten grün: Prüfen für HH-VT
+landet beim Bereich von HH, die Freigabe über 5000 bei der Person an der obersten Einheit,
+München bei der Person an M. Offen: Jörgs Test; Realm-Teams als Halter und der Reiter im
+Portal kommen, wenn Apps Teams lesen können.
