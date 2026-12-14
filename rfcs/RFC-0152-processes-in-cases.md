@@ -435,8 +435,9 @@ the end through `step_complete` only, a missing required field named and what wa
 (N3–N9); a case with `messung-leitung` through the lead's decision in the chat, refused without
 a reason, the reason internal in the history (N10–N13). Cases V-2026-0035..0038 left closed.
 The tenant's MCP gateway read both tools into its catalogue by itself; the view `vg` that the
-chat uses does not offer them yet: the tenant admin adds `step_form`, `step_complete` and
-`ui://vorgaenge/step` to it (a choice per view, not done by this stage).
+chat uses offered them only once approved there (a choice per view): on Jörg's word
+(„Ja“) both were added with the gateway's `view add`, which took the view along by itself;
+`vg` lists `step_form` (read), `step_complete` (write) and `ui://vorgaenge/step`, all active.
 
 **Open in stage 1:** a test by Jörg in the browser and in the chat.
 
@@ -529,5 +530,5 @@ Prüfung wie im Vorgang. Geschrieben werden nur die genannten Felder: Ein Ja/Nei
 die Person nicht erwähnt, bleibt offen und gilt nicht als „nein“. Auf oaap-test liefen zwei
 Vorgänge nur über die Chat-Tür bis zum Ende, einer davon mit Entscheidung der Leitung (13
 Messpunkte grün). Damit es im Chat erscheint, nimmt der Mandanten-Administrator die zwei
-Werkzeuge und die Ansicht in die Sicht `vg` des MCP-Gateways auf. Offen: Jörgs Test in
-Browser und Chat.
+Werkzeuge und die Ansicht in die Sicht `vg` des MCP-Gateways auf; in vuebung ist das
+geschehen (Jörg: „Ja“). Offen: Jörgs Test in Browser und Chat.
