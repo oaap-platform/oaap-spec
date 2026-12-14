@@ -101,8 +101,10 @@ view counts the cases per step, overdue ones and those waiting.
 reads it, the view draws it. OAAP adds attributes in its own namespace
 (`xmlns:oaap="urn:oaap:bpmn:1"` — a URN, because the project owns no domain for it):
 
-- on the process: `oaap:fields` — the field list of the context (same types as `gates.py`,
-  §4);
+- on the process: the field list of the context (same types as `gates.py`, §4), as
+  `<oaap:field name= type= …/>` elements in `bpmn:extensionElements` (stage 0, F2: the
+  JSON attribute `oaap:fields` first proposed also survives, but the modeller writes it
+  as `&#34;`-escaped text no one can read);
 - on a task: `oaap:role`, `oaap:unitField` (which context field names the unit),
   `oaap:writes` and `oaap:requires` (field names), `oaap:prompt` (what an agent is told),
   `oaap:deadline` (an ISO duration);
@@ -295,6 +297,57 @@ and the first step resolved. Honeypot, rate limit, outbox and consent stay as in
 
 Every stage is measured on `oaap-test`; nothing reaches another node without Jörg's word.
 
+### 13.1 Stage 0 — measured 2026-12-14
+
+Throwaway probe in `oaap-lab/bpmn-probe` (local, no node touched): a model
+`angebotspruefung.bpmn` with two lanes (`sales`, `offer-review`), a user task with
+`role/writes/requires/prompt/deadline`, an exclusive gateway with `question`, `rule` and an
+`option` on each way out, a task with `unitField`, a non-interrupting boundary timer (P2D),
+a public start and the field list in both forms; a reader `subset.py` (Python, stdlib)
+that reduces a model to what the guardrail keeps and compares two models.
+
+**Licences** (read from the packages and the repositories on 2026-12-14):
+
+| Part | Version | Licence | Source | Meaning for OAAP |
+|---|---|---|---|---|
+| `bpmn-js` (modeller, viewer) | 18.33.1 | MIT text plus one clause: the bpmn.io watermark in the rendered diagram must stay, fully visible, not covered | `node_modules/bpmn-js/LICENSE`; github.com/bpmn-io/bpmn-js | usable; the editor and the process view keep the small bpmn.io logo |
+| its 20 dependencies (`diagram-js`, `bpmn-moddle`, `moddle-xml`, `preact` …) | — | MIT 17, ISC 1, Apache-2.0 1 | `package.json` of each | usable |
+| Flowable engine | 8.0.0 (2026-02-27) | Apache-2.0 | github.com/flowable/flowable-engine `LICENSE` | usable, not needed (D1: own guardrail) |
+| Operaton (Camunda 7 fork) | 2.2.2 (2026-11-20) | Apache-2.0 | github.com/operaton/operaton `LICENSE` | usable, not needed |
+| Camunda 8 | — | parts Apache-2.0, parts Camunda License 1.0 (`licenses/` in github.com/camunda/camunda) | | not for OAAP |
+
+Size: the modeller bundle is 572 KB (162 KB gzip), the navigated viewer 195 KB (55 KB gzip).
+
+**Round trip:**
+
+| # | Measured | Result |
+|---|---|---|
+| M1 | the reader takes the model | accepted: 9 steps, 7 flows, 2 lanes, rule parsed into `[betrag > 5000] and [einheit != ""]` |
+| M2 | through `bpmn-moddle` (the layer bpmn-js imports and saves with) **without an OAAP descriptor** | 0 warnings; summary identical: all 17 elements, every `oaap:` attribute, both field forms |
+| M3 | in the real modeller (`bpmn-js` in a browser): import, move the reviewing task, rename the gateway, append a task into the sales lane, set `oaap:deadline` the way a properties panel does (`modeling.updateProperties`), `saveXML` | 0 import warnings; the summary differs in exactly the four edits; nothing else lost |
+| M4 | refusals | inclusive gateway, script task, rule with a call (`len(kunde)`), unknown field in `writes`, deadline `2 Tage`, a way out of a decision without `oaap:option`, a DOCTYPE — each refused with the element named |
+| M5 | the model edited in M3 | refused: `erfassen` has two ways out without a gateway, the new task leads nowhere |
+
+**Findings:**
+
+- **F1** — no OAAP descriptor for `bpmn-moddle` is needed to keep our attributes; one is
+  needed only for a properties panel with typed OAAP fields (stage 1 can show them as plain
+  text inputs).
+- **F2** — the field list as JSON in an attribute survives but is unreadable in the file;
+  §3 now names the `<oaap:field>` elements.
+- **F3** — the modeller lets a person draw what the guardrail cannot follow (a split without
+  a gateway, a dead end). The upload check has to look at the graph, not only at the element
+  names: flows between known steps, one way out of a task, a way out of everything but an
+  end, an option on each way out of a decision, every step reachable from a start.
+  `subset.py` `structure()` is the model for it.
+- **F4** — the modeller gives new elements ids like `Activity_1mybh6u`; the case and its
+  entries refer to steps by id, so ids are frozen with the version (already so by §3).
+- **F5** — a lane carries `oaap:role` and so can a task; proposed for stage 1: the task's role,
+  falls back to its lane's, so a person drawing lanes needs no attribute per task.
+- **F6** — the reader refuses any DOCTYPE before parsing (no entities from uploads).
+
+Stage 0 is done; stage 1 can start.
+
 ## 14. Non-goals
 
 - A complete BPMN engine; compensation, event sub-processes, inclusive gateways, scripts.
@@ -354,3 +407,12 @@ Angebotsprüfung je Standort, synthetisch auf oaap-test.
 **Stufen:** 0 Lizenzen und Teilmenge messen; 1 Prozess, Kontext, Formulare im Vorgang; 2
 Einheiten und Rollen; 3 Startformular auf der Webseite; 4 Fristen, Wiedervorlage,
 Prozessansicht; 5 Kind-Vorgänge und Node-RED.
+
+**Stufe 0 gemessen (14.12., §13.1):** bpmn-js ist MIT mit einer Pflicht: das kleine
+bpmn.io-Logo bleibt im Diagramm sichtbar. Flowable und Operaton sind Apache-2.0, Camunda 8
+teils nicht frei. Ein Testmodell (Angebotsprüfung mit zwei Bahnen, Entscheidung mit Regel,
+Fristzeitgeber) geht durch bpmn-moddle und durch den echten Modellierer im Browser, ohne dass
+eine `oaap:`-Angabe verloren geht; im Modellierer geänderte Dinge kommen genau so an. Befunde:
+die Feldliste als `<oaap:field>`-Elemente statt als JSON-Attribut (F2); der Hochlade-Check muss
+den Graphen prüfen, weil der Modellierer auch Sackgassen und Verzweigungen ohne Gateway
+zulässt (F3); Rolle der Aufgabe, sonst der Bahn (F5, Vorschlag). Stufe 1 kann beginnen.
