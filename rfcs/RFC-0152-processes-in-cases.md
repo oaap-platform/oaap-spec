@@ -1,0 +1,355 @@
+# RFC-0152: Processes in Cases — a Model as Guardrail, a Context That Grows, Roles Resolved by Organisational Unit, Forms Defined by the Process
+
+- **Status:** **Draft (2026-12-14)**. Nothing built. D1–D12 proposed (§12).
+- **Date:** 2026-12-14
+- **Authors:**
+  - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
+    that runs the case, a context as JSON that grows with every step, forms with several
+    people, resubmission, status updates, richer areas); the order to pull it forward,
+    2026-12-14: „Auch bitte nochmal unsere Ideen zu bpmn getriebenen Prozessen und Workflows
+    raus, die dann in den Vorgängen bearbeitbar und beobachtbar werden“; the idea I-95, the
+    same day: „wie wir zu den Rollen bestimmte Teams und Personen ermitteln, wenn ein Prozess
+    lokationsbezogen ist. Beispielsweise die Prüfung eines Angebotes in Abhängigkeit von einer
+    Organisationseinheit“; the forms, the same day: „dass wir aus der Webseite heraus ein
+    Formular aufrufen können und die Formularfelder im Prozess definiert werden“. The order
+    to write this draft: „Ja, schreib die zwei RFC-Entwürfe“.
+  - Claude: inventory, design.
+- **Depends on:**
+  - RFC-0061 and the app `vorgaenge` (0.25.1): cases, entries, queues (Bereiche), members,
+    `subkind`/`fields`.
+  - RFC-0134 (a lead and its team; tasks and their results; closing and review).
+  - RFC-0135 (gates): the typed field list in `gates.py`.
+  - RFC-0105 (specialists in cases), RFC-0117 (assistants).
+  - RFC-0131 (teams as realm groups `/Teams/<slug>`).
+  - RFC-0120 / RFC-0125 (the twin: asset types, hierarchies, relations).
+- **Relates to:**
+  - RFC-0153 (mail into cases): child cases are defined here (§7) and used there.
+  - RFC-0151 and the app `webbau` (forms on a public site).
+  - RFC-0146 (Node-RED): later the executor of automatic steps (§6.5).
+  - RFC-0127 (events): every step is an event.
+  - I-77 (a person responsible for each agent), I-80 (decision models), I-94 (hashtags).
+
+## Summary
+
+A tenant defines a **process** in BPMN: steps, decisions, timers, who does what (lanes =
+roles), and which **fields** each step needs. A **case** in `vorgaenge` can run a process in
+one fixed version. The platform does not become a full workflow engine. It is a **guardrail**:
+it enforces what can be checked (required fields, who may finish a step, deadlines) and leaves
+the judgement at a decision to the case's lead — a person or an agent — who writes the reason
+into the case.
+
+Three things make it usable in practice:
+
+1. A **context** per case: typed fields that grow step by step, from the same field list the
+   gates use. The context is what a form shows, what the lead reads, and what the next process
+   receives.
+2. **Roles are resolved by organisational unit.** A step says "offer review"; it never names a
+   person. The tenant keeps its units as a tree in the twin and says who holds a role for which
+   unit. At run time the platform looks in the unit given by the context, then upwards; the
+   result and the path go into the case.
+3. **Forms come from the process.** The fields of a step are the form for that step — in the
+   case page, in the chat, and for a start step also on a public web page made with `webbau`.
+
+Every case with a process can be **watched**: the diagram shows where it stands, a process
+view counts the cases per step, overdue ones and those waiting.
+
+## 1. Facts (read 2026-12-14)
+
+- **Cases** (`vorgaenge` 0.25.1, `store.py`): table `cases` with `kind` (`bug`, `question`,
+  `idea`, `change`, `internal`), `queue`, `status`, `tech` (JSON). Since RFC-0134 a case may
+  carry `subkind` and free `fields` in `tech` (flat keys `a-z0-9_`, JSON values up to four
+  levels, ≤ 60 keys, ≤ 40 000 bytes) — **untyped**, no schema, nobody checks which fields a
+  given `subkind` must have.
+- **Entries** (`entries`) are the history: actor, type, text, `data` (JSON). Tasks to
+  specialists and their results are `consults` of kind `task` (RFC-0134).
+- **Queues** (Bereiche) have members of kind `handler` or `clearing`, a first responder, a
+  light, a review share and a reviewer.
+- **The lead's rules** (RFC-0134 §13) are text in the lead's instruction — the informal first
+  form of I-78.
+- **Typed fields exist once:** `gates.py` (RFC-0135) has a field list with types `text`,
+  `number`, `timestamp`, `date`, `yesno`, `choice`, `required`, `max`, description and sample,
+  used by the template and by the check — "one list, two readers".
+- **Forms on a site:** `webbau` 0.3.0 publishes a contact form without script; `POST
+  /_form/send` creates a case of kind "question" through the platform door
+  `/platform/cases/submit` (`OAAP_CASES_KEY`), with honeypot, rate limit and an outbox. Its
+  fields are fixed (name, mail, phone, message, consent).
+- **Organisational units:** none. Neither the reference, the apps nor the twin have a unit, a
+  location or a cost centre as a structure. Teams exist as realm groups (RFC-0131); persons
+  bound to an instance (RFC-0143) have operating roles, not business roles.
+- **Engines and modellers** (from I-78, **not yet checked**): modeller `bpmn-js` (its licence
+  asks for a visible bpmn.io logo), engines Flowable (Apache 2.0) and Operaton (a fork of
+  Camunda 7); Camunda 8 is no longer open source. Stage 0 checks the licences.
+
+## 2. Words
+
+| Term | Meaning |
+|---|---|
+| **Process** | a BPMN model with OAAP extensions (§3), owned by a tenant, versioned |
+| **Version** | an immutable published state of a process; a case keeps its version to the end |
+| **Step** | a BPMN element the guardrail knows: task, decision (exclusive gateway), timer, call (sub-process), start, end |
+| **Lane / role** | who does a step, named by role (`offer-review`), never by person |
+| **Context** | the typed fields of one case; grows with each step |
+| **Form** | the fields a step reads and writes, shown to whoever does the step |
+| **Unit** | an organisational unit in the twin: company, location, department … as a tree |
+| **Holder** | a person, a team or a specialist that holds a role for a unit |
+| **Lead** | the case's responsible party (RFC-0134): decides at decisions without a rule |
+
+## 3. The model
+
+**The format is BPMN 2.0 XML**, the only stored form. The modeller writes it, the guardrail
+reads it, the view draws it. OAAP adds attributes in its own namespace
+(`xmlns:oaap="urn:oaap:bpmn:1"` — a URN, because the project owns no domain for it):
+
+- on the process: `oaap:fields` — the field list of the context (same types as `gates.py`,
+  §4);
+- on a task: `oaap:role`, `oaap:unitField` (which context field names the unit),
+  `oaap:writes` and `oaap:requires` (field names), `oaap:prompt` (what an agent is told),
+  `oaap:deadline` (an ISO duration);
+- on a decision: `oaap:question` and per outgoing flow `oaap:option`; optionally
+  `oaap:rule` (§6.2);
+- on a start event: `oaap:public="true"` makes it a start form for a site (§8).
+
+**The subset.** Upload refuses a model with elements outside the subset and names them:
+start (none, timer, message from a gate), end, user task, service task, exclusive gateway,
+parallel gateway (split and join, stage 4), boundary timer, call activity, lanes. No
+compensation, no event sub-processes, no inclusive gateway, no scripts.
+
+**Versions.** "Publish" freezes a version. New cases take the newest; running cases stay on
+theirs. Moving a running case to a newer version is not part of this RFC.
+
+## 4. The context
+
+- The process declares its fields; each field has the `gates.py` properties plus `person`
+  (holds person data, §11) and `unit` (its value is a unit id, §5).
+- The context lives in the case (`tech.context`), replacing the free `fields` for cases with a
+  process; `subkind` becomes the process id.
+- **One check function** for gate deliveries, forms and context writes (taken out of
+  `gates.py`), so a field cannot be checked differently on two ways.
+- Every write is an entry (`context` with old and new value), so the history shows who set
+  what in which step.
+- A step may finish only when its `requires` fields are set; a field outside its `writes` is
+  refused for that step (the lead may correct any field, with a reason).
+
+## 5. Units and roles (I-95)
+
+**Units in the twin.** A tenant keeps its organisation as assets of the type `unit` with a
+parent relation: company → location → department, as deep as needed, with a short code
+(`HH`, `HH-VT`). The twin already has hierarchies and relations; units are one more asset
+type, readable by every app.
+
+**Holders.** A relation `holds-role` from a holder to a unit, with the role as an attribute
+(RFC-0125 attributes on relations): "team `/Teams/vertrieb-hh` holds `offer-review` for `HH`".
+A holder is a person (user id), a team (realm group) or a specialist (agent). The page
+"Organisation" (RFC-0131) gets a tab "Rollen" for this.
+
+**Resolution.** For a step with role R and the unit U from the context field `oaap:unitField`:
+
+1. holders of R at U;
+2. none → U's parent, and so on up to the root;
+3. none → the members of the case's queue (as today);
+4. none → the step waits and the lead is told ("niemand hat die Rolle R für U").
+
+Several holders form a **pool**: each sees the step, the first who takes it does it. The case
+writes the result **and the path** ("`offer-review` für HH-VT: nicht besetzt → HH: Team
+vertrieb-hh"), so every assignment can be explained afterwards.
+
+**Not in the first step:** further criteria (amount, product line), substitutes and absence.
+For criteria a decision table (DMN, BPMN's sister standard) is the natural next form (§15).
+
+## 6. Running a case
+
+### 6.1 Steps
+
+- **User task:** resolved to holders (§5); shown in their work list with its form; finishing
+  checks `requires`.
+- **Agent task:** a user task whose holder is a specialist: the lead hands it over as a task
+  (RFC-0134), with `oaap:prompt` and the context fields the step may read; the result writes
+  the step's fields.
+- **Timer:** start timer, boundary timer on a task (deadline → escalation to the lead or a
+  role), intermediate timer (wait).
+
+### 6.2 Decisions
+
+An exclusive gateway is a **question with options** (I-80 idea 1). It is answered:
+
+1. by a **rule** if the model has one: comparisons on context fields only (`amount > 5000`,
+   `country = "DE"`, `and`/`or`), no code, no function calls;
+2. otherwise by the **lead**, who chooses an option and writes the reason. The lead may be a
+   person or an agent; an agent's answer carries its confidence, below a threshold it goes to
+   the person responsible for the agent (I-77).
+
+The choice, who made it and why are an entry.
+
+### 6.3 Resubmission and status updates
+
+Per case: "Wiedervorlage am …" (the case comes back to the lead's list on that day) and, per
+process, an optional periodic status note to the reporter while the case is open (text from
+the lead or a template).
+
+### 6.4 What the guardrail does not do
+
+It does not decide on behalf of the lead where the model has no rule, and it does not run
+code. A step without holder waits visibly instead of going "somewhere".
+
+### 6.5 Service tasks (later)
+
+A service task calls a Node-RED flow (RFC-0146) or an app's door with the context fields it
+names; the answer writes fields. Stage 5.
+
+## 7. Calls and child cases
+
+A **call activity** starts a **child case** in another queue with its own process (or none),
+handing over the named context fields. The parent waits at that step; when the child closes,
+its closing text and its result fields come back as an entry, and the parent goes on.
+
+- Table `cases` gets `parent` (case id); the case page shows parent and children.
+- Only the parent's lead talks to the outside (the reporter, the sender of a mail —
+  RFC-0153). People working on a child ask through the parent.
+- A parent may start several children (parallel split, stage 4).
+
+RFC-0153 uses the same child cases without a process model: the first-level agent starts
+children directly.
+
+## 8. Forms
+
+**In the case.** A step's fields are its form, built from the field list: text, number, date,
+yes/no, choice; required marked; the help text is the field's description. The same form is
+offered in the chat (the case's MCP door gets `step_form` and `step_complete`).
+
+**On a site.** A start event with `oaap:public="true"` and its fields is a **start form**.
+`webbau` gets a building block "Prozessformular": the editor chooses one of the tenant's
+public start forms (the list comes through the platform door), the page renders its fields
+without script, as the contact form does today. Submitting goes to
+`/platform/cases/submit` with `process` and `fields`; the case starts with the context filled
+and the first step resolved. Honeypot, rate limit, outbox and consent stay as in `webbau`
+0.3.0.
+
+- The site never sees the model, only the field list of the start form, fetched at publish
+  time. A field list changed later is a new version; the published form keeps the version it
+  was built from, and a submit against an old version is still accepted for 30 days (the
+  site may not have been republished).
+- Public start forms take only the field types above; no file uploads in this RFC.
+- "Several people fill one form" is the normal case: the start form fills some fields, the
+  next user task (another role) fills more, and so on; each sees what the earlier steps
+  wrote and may read.
+
+## 9. Watching
+
+- **The case** shows the diagram read-only with the current step(s) marked and the history
+  per step.
+- **The process view** per process and version: number of cases per step, overdue, waiting
+  for a holder, resubmission today; a click lists the cases.
+- **The work list** gets the perspectives from I-78: mine, my team, per process, per step,
+  "waiting for …".
+- **Events** (RFC-0127): `step.started`, `step.completed`, `decision.taken`,
+  `role.unresolved`, each with case, process, version, step.
+
+## 10. Who may do what
+
+| Role | May |
+|---|---|
+| tenant admin | create units, name holders, publish processes |
+| process owner (named per process) | edit and publish this process, see all its cases |
+| holder of a role | do steps assigned to the role, read the fields the step may read |
+| lead of a case | decide without a rule, correct fields with a reason, resubmit |
+| anyone on a site | submit a public start form |
+
+## 11. Security and privacy (proposed)
+
+- No expression evaluates code; rules are parsed into comparisons only.
+- Uploading a model refuses unknown elements and any `script`.
+- Fields marked `person` fall under the case's retention (RFC-0061 Q6) and are removed with
+  the person data; the context keeps the other fields.
+- Text from a public form is untrusted; an agent reading it sees it marked as external
+  content, and writing tools stay behind confirmation (RFC-0074 D6).
+- A role assignment is explained by its path; no step is assigned silently.
+
+## 12. Decisions (proposed)
+
+| # | Question | Recommendation |
+|---|---|---|
+| **D1** | Guardrail in `vorgaenge` or an external engine (Flowable, Operaton)? | **Guardrail in `vorgaenge`**: a small subset, the lead decides where the model has no rule; an engine would own the state that the case already owns |
+| **D2** | Stored format: BPMN XML only, or our own YAML with BPMN as import? | **BPMN XML only** with `oaap:` attributes — one format, three readers (modeller, guardrail, view) |
+| **D3** | Modeller: `bpmn-js` in the app? | **yes, if the licence check (stage 0) allows it** in a tenant's portal; otherwise upload only plus our own read-only view |
+| **D4** | Context types | **the `gates.py` field list**, plus `person` and `unit`; one check function for gate, form and step |
+| **D5** | Where do units and role holders live? | **in the twin** (asset type `unit`, relation `holds-role`); the resolution in `vorgaenge` |
+| **D6** | Resolution order | unit → upwards → queue members → wait and tell the lead; pool when several holders |
+| **D7** | Decisions | rule on context fields if given, otherwise the lead with a reason; agents with a confidence threshold |
+| **D8** | Child cases | a `parent` column; only the parent's lead talks outward; used by RFC-0153 too |
+| **D9** | Public start forms | a `webbau` block; fields fetched at publish; old versions accepted 30 days; no uploads |
+| **D10** | Versioning | published versions immutable; a case stays on its version; no migration |
+| **D11** | Rights | tenant admin for units and holders; a process owner per process |
+| **D12** | First leading case | an offer review per location in a synthetic tenant on `oaap-test`: start form on a `webbau` site, unit from the form (location), review by the location's team, approval above an amount by the parent unit |
+
+## 13. Stages (proposed)
+
+| Stage | What | Done when |
+|---|---|---|
+| 0 | Licences of `bpmn-js`, Flowable, Operaton; parse a model in the subset; a model with a lane, a gateway and a timer from the modeller round-trips with `oaap:` attributes | measured, licence facts with sources |
+| 1 | Process upload and versions, context with the field list, user tasks with forms in the case, exclusive gateway (rule or lead), roles resolved by queue only | a process runs end to end on `oaap-test` |
+| 2 | Units and holders in the twin, the tab "Rollen", resolution with path | the leading case D12 resolves per location |
+| 3 | Public start form in `webbau` | a site form starts the process with context |
+| 4 | Timers, resubmission, status notes, parallel split/join, the process view and diagram with markers, events | the process view shows the leading case |
+| 5 | Call activity and child cases (with RFC-0153), service tasks to Node-RED | a child case returns its result |
+
+Every stage is measured on `oaap-test`; nothing reaches another node without Jörg's word.
+
+## 14. Non-goals
+
+- A complete BPMN engine; compensation, event sub-processes, inclusive gateways, scripts.
+- Moving running cases to a new version.
+- File uploads in public forms.
+- Substitutes, absence, and criteria beyond the unit (§15).
+- Modelling in the chat (an assistant may draft a model later; publishing stays a person's act).
+
+## 15. Later
+
+- Decision tables (DMN) for roles by unit × amount × product line, and for rules at gateways.
+- Hashtags (I-94) on processes and steps, to find the right specialist.
+- A small decision model for gateways (I-80) once real decisions are recorded.
+- The process as an asset type in the twin, a case as its instance (I-78).
+
+## Deutsche Zusammenfassung
+
+**Worum es geht:** Ein Mandant beschreibt einen Prozess in BPMN, also Schritte,
+Entscheidungen, Fristen und Rollen (Lanes), dazu je Schritt die Felder. Ein Vorgang läuft
+dann nach diesem Prozess in einer festen Version. Die Plattform wird **keine volle
+Workflow-Engine**, sondern eine **Leitplanke**: Sie setzt durch, was prüfbar ist
+(Pflichtfelder, wer einen Schritt abschließen darf, Fristen). Wo das Modell keine Regel hat,
+entscheidet der Leiter des Vorgangs, Mensch oder Agent, und schreibt die Begründung hinein.
+
+**Drei Bausteine:**
+
+1. **Kontext je Vorgang:** getypte Felder, die von Schritt zu Schritt wachsen. Die Typen kommen
+   aus derselben Feldliste wie bei den Toren, und eine Prüffunktion gilt für Tor, Formular und
+   Schritt.
+2. **Rollen nach Organisationseinheit (I-95):** Ein Schritt nennt nur die Rolle, etwa
+   „Angebotsprüfung“. Die Einheiten liegen als Baum im Zwilling (Firma → Standort → Abteilung),
+   dazu, wer welche Rolle für welche Einheit hat (Person, Team oder Spezialist). Zur Laufzeit
+   sucht die Plattform in der Einheit aus dem Kontext, sonst darüber, sonst bei den Mitgliedern
+   des Bereichs. Ergebnis und Suchweg stehen im Vorgang. Das entspricht der
+   Zuständigkeitsermittlung im SAP Business Workflow.
+3. **Formulare aus dem Prozess:** Die Felder eines Schritts sind sein Formular, im Vorgang und
+   im Chat. Ein Startschritt mit `oaap:public` wird zum **Startformular für die Webseite**: Im
+   Webbaukasten wählt man ihn als Baustein „Prozessformular“. Das Absenden startet den Vorgang
+   mit gefülltem Kontext. Weitere Schritte füllen weitere Felder, so entstehen Formulare mit
+   mehreren Bearbeitern.
+
+**Beobachten:** Der Vorgang zeigt das Diagramm mit dem aktuellen Schritt. Eine Prozessansicht
+zählt die Vorgänge je Schritt, überfällige, wartende und die Wiedervorlagen von heute.
+Jeder Schritt ist ein Ereignis.
+
+**Kind-Vorgänge:** Ein Aufruf startet einen Kind-Vorgang in einem anderen Bereich, das Ergebnis
+kommt zurück. Nur der Leiter des Eltern-Vorgangs spricht nach außen. Das nutzt auch RFC-0153
+(Postfach).
+
+**Vorgeschlagene Entscheidungen:** D1 Leitplanke in `vorgaenge` statt fremder Engine; D2 nur
+BPMN-XML mit `oaap:`-Attributen; D3 Modellierer `bpmn-js`, wenn die Lizenz passt; D4 Typen aus
+der Torliste; D5 Einheiten und Rollen im Zwilling; D6 Suchreihenfolge Einheit → darüber →
+Bereich → warten; D7 Regel oder Leiter mit Begründung; D8 Kind-Vorgänge; D9 Startformular im
+Webbaukasten ohne Datei-Upload; D10 Versionen unveränderlich; D11 Rechte; D12 Leitfall
+Angebotsprüfung je Standort, synthetisch auf oaap-test.
+
+**Stufen:** 0 Lizenzen und Teilmenge messen; 1 Prozess, Kontext, Formulare im Vorgang; 2
+Einheiten und Rollen; 3 Startformular auf der Webseite; 4 Fristen, Wiedervorlage,
+Prozessansicht; 5 Kind-Vorgänge und Node-RED.
