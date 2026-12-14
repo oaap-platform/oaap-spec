@@ -5,6 +5,8 @@
   stage 1 built as `vorgaenge` 0.26.0, the form in the chat as 0.27.0, both measured on
   `oaap-test` (§13.2), 2026-12-14. Stage 2 built as `vorgaenge` 0.28.0 with the holders in
   the app instead of the twin (way 1, Jörg 2026-12-14), the leading case D12 measured (§13.3).
+  Stage 3 built as `vorgaenge` 0.29.0 and `webbau` 0.11.0 (the block „Prozessformular“),
+  the chain from a site to the first step measured on `oaap-test` (§13.4).
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-78, 2026-11-26 (BPMN as the process and decision logic, a lead agent
@@ -524,6 +526,84 @@ in `vuebung` for Jörg's test.
 **Open in stage 2:** a test by Jörg; realm teams as holders and the tab in the portal, once
 apps can read teams (a platform change, not yet asked for).
 
+### 13.4 Stage 3 — built and measured 2026-12-14
+
+Built in `vorgaenge` 0.29.0 and `webbau` 0.11.0 (order: „baue stufe 3“).
+
+What stage 3 had to settle, as decided while building:
+
+- **Which fields a start form has.** §3 and §8 said „a start event with `oaap:public` and
+  its fields“ without naming them. A start now takes `oaap:writes` and `oaap:requires`
+  like a task (unknown names refused at upload; a required field the start does not write
+  refused). A public start without `oaap:writes` is accepted and offers no form; the
+  process page says so. The stage-0 model stays valid.
+- **No new platform door.** `/platform/cases/submit` already passes only the key of the
+  instance and attests where it came from; `vorgaenge` answers the GET with `forms`
+  (per process the newest version whose start has a form: key, version, name, the field
+  list with label, type, help text, required, max and choices — never the model, steps or
+  roles) and takes a POST with `process`, `version` and `fields`. A field of type `unit`
+  gets the unit codes as its choices, read from the twin at that moment (without the twin:
+  a text field).
+- **Start.** The case is created with the process at that version; the form's values are
+  checked by the same function as a step (D4: types, unit codes, unknown fields, required
+  fields) and written as one context entry „Startformular der Webseite“; the rules after the
+  start run at once and the first task resolves its role (§5). Reporter: the site's
+  instance (`app:<instance>`), attested by the gateway, as for the contact form.
+- **Versions (D9).** The newest version always; an older one for 30 days after the next
+  was published; then 400 „veraltet“.
+- **`webbau`.** A block `process` (field `process` = key, `queue` as for the contact form).
+  The editor offers the public start forms and shows their fields. Publishing freezes the
+  field list into the published block (`form`: key, version, name, fields); when the cases
+  cannot be reached the earlier list stays, when the process offers no form any more the
+  list goes and the block is not shown. The site renders a form without script to
+  `/_form/prozess`, inputs by type (text, a longer text as a text area, number, date,
+  yes/no and choice/unit as a select), help text and required marks. Honeypot, rate limit,
+  consent, outbox and a test outlet that sends nothing are those of the contact form.
+- **Nothing is lost.** When `vorgaenge` refuses the start (an old version, a unit since
+  removed), `webbau` sends a fallback: a case without process (kind question) with every
+  value in its text and the reason it has no process. In the outbox the fallback travels
+  with the case (`_fallback`) and is removed before sending.
+- **Traffic lights.** No process chosen or a process without start form: red; a newer
+  version than the one published: yellow („bitte neu veröffentlichen“).
+- **Office and outlets (RFC-0151).** The office freezes the field list from its own
+  tenant's `vorgaenge`; an outlet sends to the `vorgaenge` of its tenant. Outlets in
+  another tenant need the same process there, otherwise the fallback applies.
+
+Tests: `vorgaenge/test_startformular.py` 30 checks (the model, the door's list, the leading
+case through the door, refusals, versions, the process page); `webbau/test_prozessformular.py`
+28 checks (model, editor, freezing, the form, accepting, refusals, fallback, outbox, new
+version, cases unreachable at publishing, a process no longer public); every other test file
+of both apps unchanged green (`vorgaenge` 14 files, `webbau` 419 + 64); `check-store`,
+`check-design` OK.
+
+**Measured on `oaap-test`** in `vuebung`: `vuebung-vorgaenge` 0.29.0 and the site
+`vuebung-vuebung-web` 0.11.0, both test channel. **The site was not republished:** it holds
+Jörg's draft. Instead the measurement ran inside the `webbau` container with the
+instance's own key and code (`forms.Cases`, `freeze_forms`, `render`, `check_process`,
+`case_of_process`) against the real door through the gateway, the page rendered in memory
+only. Process `messung-webanfrage`: a public start with name, e-mail, budget, location
+(unit), then the review by the location's role, rule `betrag > 5000`, release.
+
+| # | Measured | Result |
+|---|---|---|
+| W1–W3 | door, publishing the model, the process page | 0.29.0; version 1; „Startformular für Webseiten: ja“ |
+| W4–W6 | `webbau` reads the forms through the gateway | the four fields; location with the twin's codes VU, HH, HH-VT, M; `messung-standort` (no public start) not offered |
+| W7 | frozen and rendered | version 1, a form without script to `/_form/prozess`, HH-VT a choice |
+| W8 | sent: HH-VT, 12000 | accepted, nothing in the outbox |
+| W9–W10 | a wrong version; the unit `XX` | 400 each, with the reason |
+| W11 | refused → fallback | a case without process created |
+| W12–W13 | the case in `vorgaenge` | context from the form, attested `app:vuebung-vuebung-web` / `webbau`; at „Anfrage prüfen“: „HH-VT: nicht besetzt → HH: Bereich Messung Vertrieb HH“ |
+| W14–W15 | the HH reviewer; the release in the chat | sees the case with the form; 12000 > 5000 → release at VU, done, case closed |
+| W16–W17 | the fallback case | a question with all values; closed |
+
+Cases V-2026-0041 (process) and V-2026-0042 (fallback) left closed; the process
+`messung-webanfrage` stays in `vuebung`.
+
+**Open in stage 3:** the visitor's path through the published site (`/_form/prozess` over
+HTTP) on `oaap-test` — it needs the site republished, which waits for Jörg's word because of
+his draft; a test by Jörg; answering the visitor from the case (as for the contact form, by
+the e-mail field today).
+
 ## 14. Non-goals
 
 - A complete BPMN engine; compensation, event sub-processes, inclusive gateways, scripts.
@@ -628,3 +708,17 @@ erledigen ihn. Auf oaap-test lief der Leitfall D12 mit 15 Messpunkten grün: Pr�
 landet beim Bereich von HH, die Freigabe über 5000 bei der Person an der obersten Einheit,
 München bei der Person an M. Offen: Jörgs Test; Realm-Teams als Halter und der Reiter im
 Portal kommen, wenn Apps Teams lesen können.
+
+**Stufe 3 gebaut und gemessen (14.12., §13.4):** `vorgaenge` 0.29.0 und `webbau` 0.11.0 (Jörg:
+„baue stufe 3“). Ein Start im Modell mit `oaap:public="true"` und `oaap:writes` (Pflicht in
+`oaap:requires`) ist ein Startformular für Webseiten. Keine neue Plattform-Tür: die
+vorhandene Tür der Vorgänge nennt webbau die Formulare (nur Felder, nie das Modell; Standort
+als Auswahl der Einheiten) und startet den Prozess mit den Formularwerten; Regeln laufen
+sofort, der erste Schritt findet seine Halter. Im Webbaukasten gibt es den Baustein
+„Prozessformular“; beim Veröffentlichen friert die Seite die Felder ein, ältere Versionen
+nehmen die Vorgänge noch 30 Tage an. Lehnt der Prozess ein Formular ab, kommt es als Vorgang
+ohne Prozess an – verloren geht nichts. Gemessen auf oaap-test (W1–W17 grün) aus dem
+webbau-Container heraus mit dem echten Schlüssel durchs Gateway bis zum geschlossenen
+Vorgang. Deine Seite `vuebung-web` habe ich **nicht** neu veröffentlicht, weil dein Entwurf
+darin liegt. Offen: der Weg eines Besuchers über die veröffentlichte Seite (braucht
+Veröffentlichen, auf dein Wort) und dein Test.
