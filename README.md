@@ -6,7 +6,7 @@ OAAP is an open platform specification with an open-source reference
 implementation for applications, data, AI, and integrations. Its goal is
 digital sovereignty and freedom of choice — especially for small businesses.
 This repository defines **what** the platform must be able to do
-(capabilities); implementations such as [oaap-reference](https://github.com/MDJoerg/oaap-reference)
+(capabilities); implementations such as [oaap-reference](https://github.com/oaap-platform/oaap-reference)
 define **how**. Any provider (Docker Compose, Kubernetes, cloud platforms
 such as SAP BTP) can implement this specification and prove compliance
 through conformance tests.

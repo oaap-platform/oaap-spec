@@ -4,7 +4,9 @@
   **D6 decided 2026-12-14: GitHub organisation `oaap-platform`** (§8).
   Stage 0 measured (§9.1). **Stages 1+2 built (reference 0.1.509/0.1.510,
   2026-12-15), measured on oaap-test (§9.2)**; what stage 2 leaves to the
-  move release is listed there. Stage 3 waits for the fleet.
+  move release is listed there. **Stage 3 done 2026-12-15:** nine
+  repositories transferred to `oaap-platform`, move release 0.1.511/0.1.512
+  measured on oaap-test (§9.3).
 - **Date:** 2026-12-08
 - **Authors:** Jörg (the need, 2026-12-08: „ich würde gern in der nächsten
   Zeit unsere Git Repos aus MDJoerg verlegen … eventuell eine eigene
@@ -415,6 +417,46 @@ Measured on oaap-test:
 | re-pointing with that foreign `origin` | „not one of our addresses -- left alone“ |
 | re-pointing from a `previous` forge, a primary without the revision, a primary that does not answer | in `test_origin.py` against local repositories (git `insteadOf`); on a node at the move release |
 
+### 9.3 Stage 3: the move (2026-12-15)
+
+The fleet was on 0.1.510 first (oaapx02 by Jörg). Then path A:
+
+- **Transferred** with the GitHub API (`POST /repos/MDJoerg/<repo>/transfer`),
+  oaap-lab first as a probe, then the other eight: oaap-apps, -design,
+  -docs, -examples, -imager, -lab, -reference, -spec, -store. Visibility
+  kept (design, examples, lab private). `oaap-root` and the repositories
+  outside the project (oaap-hbsha, oaap-campus, oaap-starter) stay at
+  MDJoerg.
+- **Old addresses measured right after**, from oaap-test: `git ls-remote`
+  of reference and store, raw (apps and store list), codeload (docs) and
+  the API all answer; `oaap update` against the old `origin`: „Already up
+  to date“.
+- **Move release 0.1.511:** `origin.json` primary `oaap-platform`,
+  `MDJoerg` previous (also the built-in fallback); defaults in install.sh,
+  update.sh and the help recipe. New `appctl migrate-origin`, run by
+  `migrate.sh` before `migrate-networks`: a destination target and an
+  instance's package source (`source.url`) at a previous forge follow to
+  the primary if the repository answers there (`origin.follow`); a
+  repository that stayed behind keeps its address. The gateway listener
+  is rewritten in the same update, no instance is rebuilt.
+- **0.1.512:** the store sources' label „Herkunft: MDJoerg / …“ follows
+  too (F9, seen on oaap-test with 0.1.511).
+- Content: store lists (`package.git`, publisher), app READMEs and
+  defaults, docs, imager and `.gitmodules` name `oaap-platform`. Accepted
+  RFC texts keep their old links (history; the redirect carries them).
+
+| What (oaap-test, 0.1.510 → 0.1.511 → 0.1.512) | Result |
+|---|---|
+| platform source | „Platform source moved: …/MDJoerg/oaap-reference -> …/oaap-platform/oaap-reference“, `.env` likewise; next `oaap update`: „Already up to date“ from the new address |
+| store sources | both moved to `oaap-platform`, label follows with 0.1.512 |
+| package sources | 38 instances moved, local packages untouched |
+| destinations | 2 × `docs-origin` moved, gateway listener 0 × MDJoerg; the help app fetches its archive through it: 200, 157 kB |
+| core services | 10/10 after each step |
+
+**F9** -- the store source's „Herkunft“ is a stored label, not derived:
+moving the URL left it at `MDJoerg / …`. Fixed in 0.1.512 for labels we
+wrote; a label the operator wrote stays.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht.** Unsere Repos sollen aus `MDJoerg` umziehen, entweder in
@@ -498,3 +540,15 @@ liefert es. Eine von Hand gesetzte Adresse bleibt stehen. Instanzwerte der
 Hilfe, Rezept und Store-Listen kommen erst mit dem Umzugs-Release: GitHub
 leitet die alten Adressen weiter, und diese Schritte laufen ohnehin im neuen
 Code.
+
+**Stufe 3, der Umzug (15.12.).** Die Flotte war vorher auf 0.1.510. Dann
+wurden die neun Repos per GitHub-API nach `oaap-platform` übertragen, zuerst
+oaap-lab zur Probe; `oaap-root` und die Repos außerhalb des Projekts bleiben
+bei MDJoerg. Alle alten Adressen (git, raw, codeload, API) leiten weiter.
+Das Umzugs-Release 0.1.511 macht `oaap-platform` zur Hauptadresse und
+`MDJoerg` zur früheren. Beim Update ziehen die Plattform-Quelle, die
+Store-Quellen, die Paketquellen der installierten Apps und die
+Destinations des Hilfe-Assistenten mit, ohne dass eine Instanz neu gebaut
+wird. Auf oaap-test gemessen: 38 Paketquellen und 2 Destinations umgestellt,
+der Hilfe-Assistent holt sein Archiv über die neue Adresse. 0.1.512 zieht
+zusätzlich die Anzeige „Herkunft“ der Store-Quellen nach (Befund F9).
