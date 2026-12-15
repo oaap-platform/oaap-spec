@@ -1,7 +1,7 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
+- **Version:** 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
   verb `team_owner`, the second narrow door through `never: users`: one membership, in
@@ -326,6 +326,33 @@ record or `root` for the minute job's own:
 
 The two `instance.*` entries are filed in the instance's own tenant
 only.
+
+#### 1.7.1 A node-wide event is one event (1.36, Vorprüfung V12)
+
+An entry filed in every tenant's log because it concerns the whole
+node -- today the `reboot.*` entries above -- is still filed in every
+tenant's log: each customer reads it in their own record. Every line of
+one such event carries two more fields:
+
+| Field   | Meaning                                                          |
+| ------- | ---------------------------------------------------------------- |
+| `scope` | `node`                                                           |
+| `event` | one id for the event, the same in every tenant's line, different for every event |
+
+The readers that see more than one tenant show the event **once**:
+
+- the node's health page has a section *Knotenprotokoll*: every
+  node-wide event once, newest first, without a tenant column;
+- the operator's view of all tenants' logs shows the lines of one event
+  as one row whose tenant reads "alle Mandanten (n)", n the number of
+  logs it stands in, at the place of its first line. An event that
+  stands in one log only stays as it is.
+
+This is a way of **reading**. The log is not rewritten and no tenant
+loses a line. Lines written before 1.36 carry neither field; a reader
+MAY take `reboot.*` lines with the same time, action, subject, detail
+and `who` as one event. The `instance.*` entries are a tenant's own and
+are never folded.
 
 **Never the contents.** The entry says who opened a window on which
 instance for how long — it is not a copy of what they saw. The same
