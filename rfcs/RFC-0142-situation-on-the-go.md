@@ -1008,10 +1008,14 @@ devices and situation tests green.
   person opens; the phone's switches and link ids stay out. A changed
   description would lock a tool in the gateway, so what changes is in
   the result.
-- **B37 — Who did it and who saw it stay in the result, as on the phone.**
-  „Wer hat heute neu gestartet?“ is a question the chat should answer;
-  whether a name may reach a model outside is the tenant's egress rule
-  (RFC-0068), not the source's.
+- **B37 — The chat names roles, never persons** (changed 2026-12-15,
+  Jörg: „Nur Rollen“). An entry carries `wer_rolle` (the role from the
+  audit line, `root` as „Plattform“) in place of the name, and „Lage
+  gesehen“ only as a count (`gesehen`). „Wer hat heute neu gestartet?“ is
+  answered with the role; the person looks the name up on the phone or
+  in the portal. A name never reaches a model, whatever the tenant's
+  egress rule (RFC-0068) would allow. Open: whether the phone gets the
+  same rule. Reference 0.1.514.
 - **B38 — „Frag den Assistenten“ names the chat whenever the tenant has
   one.** Production first, never a rehearsal. The question is a draft.
   Whether the assistant reaches `lage` is the tenant administrator's
@@ -1232,3 +1236,9 @@ Prüfungen, zwölf Mutationen machen jede mindestens eine rot. Stufe 4 ist
 gebaut. **Offen:** die Messung auf oaap-test (Quelle im Gateway freigeben, in
 die Sicht eines Assistenten, „Was war heute los?“ fragen), dazu die Stufen 2
 und 3 mit Jörgs Handy.
+
+**B37 geändert (15.12., Befund V22, Referenz 0.1.514):** Jörg: „Nur Rollen“.
+Die Lese-Werkzeuge des Chats nennen keine Namen mehr. Statt der Person steht
+die Rolle (`wer_rolle`, `root` als „Plattform“). Bei „Lage gesehen“ steht nur
+noch die Zahl (`gesehen`). Den Namen sieht die Person am Handy oder im Portal.
+Offen bleibt, ob das Handy dieselbe Regel bekommt.
