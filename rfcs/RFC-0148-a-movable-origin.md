@@ -1,9 +1,10 @@
 # RFC-0148: A Movable Origin — Forge Addresses with a Fallback
 
-- **Status:** **Accepted (2026-12-08)** — D1–D5 decided as recommended, D6
-  (target and name) stays open and is not needed for stages 0–2 (§8).
-  Stage 0 measured (§9.1: Forgejo, and the GitHub transfer into the new
-  organisation `oaap-platform`). Nothing built yet.
+- **Status:** **Accepted (2026-12-08)** — D1–D5 decided as recommended;
+  **D6 decided 2026-12-14: GitHub organisation `oaap-platform`** (§8).
+  Stage 0 measured (§9.1). **Stages 1+2 built (reference 0.1.509/0.1.510,
+  2026-12-15), measured on oaap-test (§9.2)**; what stage 2 leaves to the
+  move release is listed there. Stage 3 waits for the fleet.
 - **Date:** 2026-12-08
 - **Authors:** Jörg (the need, 2026-12-08: „ich würde gern in der nächsten
   Zeit unsere Git Repos aus MDJoerg verlegen … eventuell eine eigene
@@ -261,7 +262,9 @@ amendment of `oaap.core.updates` §2.2 (D2) is written with stage 1.
   the mirror is named by the code itself; (b) belongs to a release-signing
   RFC of its own.
 - **D6 — Target and name.** GitHub organisation or own domain, and which
-  name. Jörg's; not needed for stages 0–2.
+  name. Jörg's; not needed for stages 0–2. **Decided 2026-12-14 (Jörg):
+  the GitHub organisation `oaap-platform`, path A of §5, all submodule
+  repositories; the root repository stays private under `MDJoerg`.**
 
 ## 9. Measurement
 
@@ -369,6 +372,49 @@ and re-pointing need a mirror); the empty organisations `oaap`,
 `oaap-project`, `mess` and the mirror under `neu` are measuring leftovers,
 removed with the instance.
 
+### 9.2 Stages 1+2 built and measured (2026-12-15)
+
+Built in reference 0.1.509 (fix 0.1.510):
+
+- `platform/origin.json` — `MDJoerg` primary, `oaap-platform` with a fifth
+  role **`next`**: the announced target of a move that may not answer yet.
+  It is tried in the fallback, never re-pointed to. With path A the
+  organisation carries nothing before the transfer, so neither `mirror`
+  nor `previous` fits.
+- `services/origin.py` — address forms of §4.1 for both kinds; `urls`,
+  `repoint`; `OAAP_ORIGIN` override.
+- `update.sh` — fallback (§4.2, D3), clone included; reads the
+  **installed** `origin.json`, so the fallback works from the update after
+  the one that brought it.
+- `migrate.sh` — re-pointing (§4.2, D2). Lives in the NEW code, so the
+  release that names `MDJoerg` as `previous` re-points on its own update.
+- `install.sh` — default address from `origin.json`.
+- Store sources (§4.3) — `SHIPPED_SOURCES` from `origin.json` (`urls`,
+  `url_prefixes`), `shipped_urls` kept on the node as history, a shipped
+  source read from its other addresses when its own fails; an operator's
+  address gets no fallback.
+- `oaap.core.updates` 0.18 — the sentence of D2.
+- `test/test_origin.py`.
+
+**Left to the move release (stage 3), on purpose:** moved defaults in
+instances (§4.4: the help archive `docs-origin`, `HELP_WEB_TEMPLATE`), the
+recipe placeholder, the store lists' `package.git` (§4.5) and the
+development side (§4.6). Path A keeps the old GitHub addresses
+redirecting, and every step of these runs in `migrate.sh` or is content —
+so the release that makes `oaap-platform` primary carries them and applies
+them on its own update. The store-editor's Forgejo forms and the imager
+are not needed for path A.
+
+Measured on oaap-test:
+
+| What | Result |
+|---|---|
+| update 0.1.508 → 0.1.509 | 10/10 core services; store sources got `shipped_urls` (both forges), nothing else moved |
+| `origin` set to a non-existent GitHub address, `oaap update --check` | **0.1.509: nothing found** — the fallback left out the address of `.env` (= the primary) instead of the one that failed (**F8**, fixed in 0.1.510) |
+| same with 0.1.510 | „delivered by https://github.com/MDJoerg/oaap-reference“, recorded source unchanged |
+| re-pointing with that foreign `origin` | „not one of our addresses -- left alone“ |
+| re-pointing from a `previous` forge, a primary without the revision, a primary that does not answer | in `test_origin.py` against local repositories (git `insteadOf`); on a node at the move release |
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht.** Unsere Repos sollen aus `MDJoerg` umziehen, entweder in
@@ -438,3 +484,17 @@ Ausweichen (empfohlen); D4 Instanzwerte umschreiben, wenn sie genau dem
 alten Standard entsprechen (empfohlen); D5 Spiegel vorerst so vertrauen wie
 der Hauptadresse, Signaturen später (empfohlen); D6 Ziel und Name: deine
 Entscheidung, für Stufen 0–2 nicht nötig.
+
+**D6 entschieden (14.12., Jörg):** GitHub-Organisation `oaap-platform`, alle
+Submodule ziehen um, das Root-Repo bleibt privat bei `MDJoerg`.
+
+**Stufen 1+2 gebaut (15.12., Referenz 0.1.509/0.1.510, §9.2).** `origin.json`
+nennt `MDJoerg` als Hauptadresse und `oaap-platform` mit der neuen Rolle
+`next` (angekündigtes Ziel, darf noch nicht antworten). Das Update weicht
+auf die anderen Adressen aus, das Umstellen steht in `migrate.sh`. Die
+Store-Quellen kennen beide Adressen. Auf oaap-test gemessen: Das Ausweichen
+fand in 0.1.509 nichts (**F8**: es ließ die falsche Adresse aus), in 0.1.510
+liefert es. Eine von Hand gesetzte Adresse bleibt stehen. Instanzwerte der
+Hilfe, Rezept und Store-Listen kommen erst mit dem Umzugs-Release: GitHub
+leitet die alten Adressen weiter, und diese Schritte laufen ohnehin im neuen
+Code.
