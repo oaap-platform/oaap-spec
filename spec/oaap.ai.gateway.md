@@ -1,7 +1,7 @@
 # oaap.ai.gateway — AI Supply Behind One Keyed Endpoint
 
 - **ID:** `oaap.ai.gateway`
-- **Version:** 0.9.1 (a `supplier` of the setup door is `ready` when its test answers 2xx -- with the stored credentials, or without any when the supplier asks for none, a local Ollama; before, a supplier without credentials was never ready and a profile run waited forever, §7a, I-68; reference ai-gateway 0.14.0). 0.9.0 (the setup door **lists** its items: `GET ?kind=supplier|alias|client` without `id` -- names and lights, an alias with the worst (`light`) and the best (`light_min`) light its targets reach, a grant with its ceiling; never credentials or a supplier's address, §7a, RFC-0109 §4; reference ai-gateway 0.12.0). 0.8.0 (**model properties and client templates**: four properties per alias -- `tools`, `vision`, `context`, `output` -- set or unknown, never guessed, the weakest of the alias's targets, each with its origin; in `/v1/models` as `oaap_*` and through the setup door; client files built from templates as data, the key only as a placeholder, and a self-service path `/v1/oaap/client-config`, §3.1, §3.2, §9 tests 15-17, RFC-0106; additive, reference ai-gateway 0.11.0). 0.7.0 (**built from a profile**: a setup door with the kinds `supplier`, `alias` and `client`, and a grant of kind `client` that authorises a chat of the platform through the via door without a key, the person never recorded; a grant may carry the context `tenant`, §7a, RFC-0104; additive, reference ai-gateway 0.10.1). 0.6.0 (a request may carry `X-OAAP-Light`, an additional ceiling for that request only that can tighten the key's ceiling and never loosen it -- the light a person chose for a chat conversation, RFC-0101; usage rows record it, §7, §9 test 12; additive. 0.5.3: a key that names aliases it can never reach under its ceiling is still issued, but the operator is told so, at issuing, at changing the aliases and in the key list, §7 (L14); a supplier that is always stripped of sampling parameters stores that, §4.2 (L15) -- reference app 0.8.1). 0.5.2 (the aliases of a valid key **may be changed** without a
+- **Version:** 0.10.0 (**calls from a browser**: a key may name up to ten browser origins -- an https site, a page on the caller's own machine (`http://localhost`, `http://127.0.0.1`) or a browser extension -- that may call `/v1` with it (CORS); none by default, never `*`, the preflight answered for the origins of all valid keys, the response itself shown only to an origin of the key that was sent, §2.2, §9 test 18; additive, reference ai-gateway 0.19.0). 0.9.1 (a `supplier` of the setup door is `ready` when its test answers 2xx -- with the stored credentials, or without any when the supplier asks for none, a local Ollama; before, a supplier without credentials was never ready and a profile run waited forever, §7a, I-68; reference ai-gateway 0.14.0). 0.9.0 (the setup door **lists** its items: `GET ?kind=supplier|alias|client` without `id` -- names and lights, an alias with the worst (`light`) and the best (`light_min`) light its targets reach, a grant with its ceiling; never credentials or a supplier's address, §7a, RFC-0109 §4; reference ai-gateway 0.12.0). 0.8.0 (**model properties and client templates**: four properties per alias -- `tools`, `vision`, `context`, `output` -- set or unknown, never guessed, the weakest of the alias's targets, each with its origin; in `/v1/models` as `oaap_*` and through the setup door; client files built from templates as data, the key only as a placeholder, and a self-service path `/v1/oaap/client-config`, §3.1, §3.2, §9 tests 15-17, RFC-0106; additive, reference ai-gateway 0.11.0). 0.7.0 (**built from a profile**: a setup door with the kinds `supplier`, `alias` and `client`, and a grant of kind `client` that authorises a chat of the platform through the via door without a key, the person never recorded; a grant may carry the context `tenant`, §7a, RFC-0104; additive, reference ai-gateway 0.10.1). 0.6.0 (a request may carry `X-OAAP-Light`, an additional ceiling for that request only that can tighten the key's ceiling and never loosen it -- the light a person chose for a chat conversation, RFC-0101; usage rows record it, §7, §9 test 12; additive. 0.5.3: a key that names aliases it can never reach under its ceiling is still issued, but the operator is told so, at issuing, at changing the aliases and in the key list, §7 (L14); a supplier that is always stripped of sampling parameters stores that, §4.2 (L15) -- reference app 0.8.1). 0.5.2 (the aliases of a valid key **may be changed** without a
   new secret, audited old → new, effective from the next request; light and
   release stay as issued, §2; additive. 0.5.1: a supplier may be marked to receive no sampling
   parameters, §4.2; additive. 0.5: keys may expire; keys issued for a cohort of a
@@ -128,6 +128,34 @@ gateway MAY issue them in one step:
 - A cohort can be **extended** (a new end for all its keys not revoked)
   and **revoked as a whole**, the latter only with an explicit "really".
   Both are audited.
+
+### 2.2 Calls from a browser (0.10)
+
+A web page or a browser extension may call the gateway directly. The browser
+then asks first (an `OPTIONS` preflight, without the key) and shows the
+answer to the page only if the gateway names the page's origin (CORS).
+
+- A key carries a list of **origins** from which a browser may use it, at
+  most ten. Empty is the default and means none: a browser cannot use the
+  key, exactly as before 0.10.
+- An origin is written as a browser sends it: `https://<host>[:port]`,
+  `http://localhost[:port]`, `http://127.0.0.1[:port]`,
+  `chrome-extension://<id>` or `moz-extension://<uuid>`. **Never `*`,
+  never plain `http` to another machine, never a path.**
+- The origins of a valid key **may be changed** at any time -- audited old
+  → new, effective from the next request, the secret unchanged. A grant
+  for a chat (§7a) has none: no browser ever calls it.
+- The **preflight** carries no key. It is answered `204` for an origin that
+  **some** valid key names, and as before otherwise.
+- The **request itself** is shown to the origin only if the key that was
+  sent names it. A request without a known key (the same `403` as ever)
+  is shown to an origin some valid key names, so a developer reads `403`
+  instead of an unexplained CORS failure; the answer carries no detail.
+- Only `/v1`. The operator's pages and the report interface never answer
+  CORS.
+- A key used from a page can be read by whoever opens the page. The
+  operator is told so where origins are entered; budget, rate and end
+  (§2) are the protection.
 
 ## 3. Aliases, and failover inside a declared group
 
@@ -608,6 +636,13 @@ manifest (`oaap.apps.runtime` 2.39).
     `/v1/models`; **bait:** neither the key that asked, nor any other key,
     nor a supplier credential appears in any file or page built by §3.2
     (0.8).
+18. A key naming `http://localhost:5173`: a preflight from that origin gets
+    `204` with `Access-Control-Allow-Origin` and allows `Authorization`; a
+    request with the key from it is shown to it, streamed or not; **bait:**
+    another key from the same origin, the same key from another origin and
+    the operator's pages answer without `Access-Control-Allow-Origin`; `*`
+    and `http://example.de` are refused as origins; once the key is
+    revoked, the preflight answers as before (0.10).
 
 ## 10. Dependencies
 
@@ -848,3 +883,17 @@ Profil mit lokalem Ollama hing beim Aufbau am Haltepunkt (Demo-Spike
 23.11.2026, I-68). Ob eine Quelle Zugangsdaten braucht, sagt nur sie
 selbst: Ein Anbieter, der welche will, antwortet 401, bleibt nicht bereit,
 und der Hinweis nennt die fehlenden Zugangsdaten.
+
+## Deutsche Zusammenfassung (0.10.0 — Aufrufe aus dem Browser)
+
+Ein Schlüssel kann jetzt bis zu zehn Herkünfte nennen, aus denen ein Browser
+ihn benutzen darf (CORS): eine https-Seite, eine Seite auf dem eigenen Rechner
+(`http://localhost`, `http://127.0.0.1`) oder eine Browser-Erweiterung
+(`chrome-extension://<id>`). Leer heißt wie bisher: keine. `*` und http zu
+fremden Rechnern gibt es nicht. Die Vorab-Anfrage des Browsers trägt keinen
+Schlüssel; das Gateway beantwortet sie für jede Herkunft, die irgendein
+gültiger Schlüssel nennt. Die eigentliche Antwort sieht die Seite nur, wenn
+der mitgeschickte Schlüssel die Herkunft nennt. Änderungen stehen in der
+Prüfspur und gelten ab der nächsten Anfrage. Nur unter `/v1`; die Seiten des
+Betreibers antworten nie mit CORS. Wer die Seite öffnet, kann den Schlüssel
+lesen -- deshalb nur Schlüssel mit kleinem Budget und Ende eintragen.
