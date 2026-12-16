@@ -1,7 +1,7 @@
 # RFC-0154: A Confirmation Card and Quick Replies in the Chat
 
 - **Status:** **Accepted (2026-12-16)**. Jörg took the recommendations D1–D8 (§9). Stage 1 built:
-  `chat` 0.33.0 (§8.1).
+  `chat` 0.33.0 (§8.1). Stage 2 built: `chat` 0.34.0, `mcp-gateway` 0.56.0, `vorgaenge` 0.34.0 (§8.2).
 - **Date:** 2026-12-15
 - **Authors:**
   - Jörg: the findings V27 and V33 of the test round of 2026-12-15
@@ -150,6 +150,25 @@ person's next message).
   goes through `view-call`, which knows no grants); the view waits for the click. Grants for views
   are not part of this RFC.
 
+### 8.2 Stage 2 as built (chat 0.34.0, mcp-gateway 0.56.0, vorgaenge 0.34.0)
+
+- `annotations["oaap/confirm"]` as in §2.3: placeholders `{field}` filled from the call's
+  arguments only, each value cleaned and cut as a field value; a value is never filled again.
+  If a placeholder's field is missing or empty, the title is used instead. Fields named by the
+  sentence are not listed again below it. A template over 200 characters is ignored.
+- **Added:** `annotations["oaap/values"]` — words for coded values, `{field: {value: word}}`,
+  e.g. `{"kind": {"bug": "Fehler"}}`; used in the sentence and in the field lines. Annotations
+  never reach the model (the chat sends only name, description and schema).
+- **The source:** the gateway keeps the `serverInfo.title` of a **platform source** (an app of
+  the tenant) and passes it as `_meta["oaap/source"]` on each of its tools
+  (`oaap.ai.mcp-gateway` 0.48.0); of a foreign server it keeps none, because its name stays
+  behind the view. The card's lead reads „Der Assistent möchte in „Vorgänge“ etwas ändern:“.
+  Multi-system views do not carry it yet.
+- `vorgaenge` declares „Vorgang „{title}“ melden“, „Vorgang {number} kommentieren“, „Einen
+  Schritt in Vorgang {number} erledigen“, the words of the kinds (from its own `KIND_LABEL`)
+  and `serverInfo.title` „Vorgänge“. Changing tool annotations changes the approved text: a
+  view in the gateway must confirm it again.
+
 ## 9. Decisions (taken 2026-12-16)
 
 - **D1 — One card for assistant and view.** Recommended: **yes**; the popup goes.
@@ -208,6 +227,12 @@ Assistenten abschalten (Vorgabe) und im Gespräch.
 **Stufe 1 gebaut (Chat 0.33.0).** Abweichung: Die Quelle („in <Quelle>“) steht noch nicht im Satz,
 weil das Gateway sie dem Chat nicht mitgibt; das kommt mit Stufe 2. Die Karte einer Ansicht hat
 keine Auswahl „wie oft erlauben“, denn Aufrufe aus Ansichten kennen keine Freigaben.
+
+**Stufe 2 gebaut (Chat 0.34.0, MCP-Gateway 0.56.0, Vorgänge 0.34.0).** Eine Quelle gibt den Satz
+vor („Vorgang „{title}“ melden“); der Chat füllt ihn nur aus den Argumenten, sonst gilt der Titel.
+Neu dazu: Wörter für Kennwerte (`oaap/values`, etwa „Fehler“ statt `bug`). Den Namen der Quelle
+reicht das Gateway nur für Apps des Mandanten weiter, nie für fremde Server; die Karte sagt dann
+„möchte in „Vorgänge“ etwas ändern“.
 
 **D1–D8 entschieden (16.12.):** Jörg hat die Empfehlungen angenommen:
 - eine Karte für beide Wege;
