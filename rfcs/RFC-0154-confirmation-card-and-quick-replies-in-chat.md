@@ -1,6 +1,7 @@
 # RFC-0154: A Confirmation Card and Quick Replies in the Chat
 
-- **Status:** **Draft (2026-12-15)**. D1–D8 open for Jörg (§9). Nothing built.
+- **Status:** **Accepted (2026-12-16)**. Jörg took the recommendations D1–D8 (§9). Stage 1 built:
+  `chat` 0.33.0 (§8.1).
 - **Date:** 2026-12-15
 - **Authors:**
   - Jörg: the findings V27 and V33 of the test round of 2026-12-15
@@ -137,7 +138,19 @@ person's next message).
 | 3 | Identifiers: gateway passes them, chat draws chips; `vorgaenge` declares `V-\d+` | an answer naming two cases shows two chips |
 | 4 | Suggested steps with the switches | three buttons, Shift+click fills the input, switch off hides them |
 
-## 9. Decisions (open)
+### 8.1 Stage 1 as built (chat 0.33.0)
+
+- The sentence reads „<title> — als du.“; the title is the tool's `title`, else
+  `annotations.title`, else its name. **„in <Quelle>“ is not shown yet:** the gateway does not
+  pass the source of a tool. It comes with stage 2, which touches the gateway anyway.
+- Fields: the schema's order first, then the remaining arguments; empty values are left out;
+  `true`/`false` read „ja“/„nein“; objects as compact JSON; control and bidi characters removed,
+  in field names too; at most five, the rest counted („und 2 weitere Angaben“).
+- A view's write call shows the same card without the „wie oft erlauben“ choice (a view's call
+  goes through `view-call`, which knows no grants); the view waits for the click. Grants for views
+  are not part of this RFC.
+
+## 9. Decisions (taken 2026-12-16)
 
 - **D1 — One card for assistant and view.** Recommended: **yes**; the popup goes.
 - **D2 — A sentence template from the source (`oaap/confirm`).** Recommended: **yes**, filled
@@ -192,7 +205,11 @@ Assistenten abschalten (Vorgabe) und im Gespräch.
 3. Kennungen;
 4. Vorschläge mit Schaltern.
 
-**Offen sind D1–D8.** Die Empfehlungen:
+**Stufe 1 gebaut (Chat 0.33.0).** Abweichung: Die Quelle („in <Quelle>“) steht noch nicht im Satz,
+weil das Gateway sie dem Chat nicht mitgibt; das kommt mit Stufe 2. Die Karte einer Ansicht hat
+keine Auswahl „wie oft erlauben“, denn Aufrufe aus Ansichten kennen keine Freigaben.
+
+**D1–D8 entschieden (16.12.):** Jörg hat die Empfehlungen angenommen:
 - eine Karte für beide Wege;
 - kein Modelltext in der Karte;
 - Kennungen meldet die Quelle an;
