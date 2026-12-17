@@ -9,6 +9,7 @@
   (§16: a `tenant_admin` asks for a domain) built and measured 2026-11-21 (reference 0.1.339, 1.22).
   §17 (a website on the domain, two gaps) written 2026-11-27, D10–D12 decided as recommended the same
   day (Jörg: „Wie empfohlen“); item 1 (D10) built 2026-11-27 (reference 0.1.389, `oaap.core.tenant` 1.30).
+  §18 (the tenant's address shows its website, a setting *front*) written 2026-12-17, D13–D18 open.
 - **Date:** 2026-11-20
 - **Authors:**
   - Jörg (the need, 2026-11-20): the tenant `bec` on `oaapx01` has the
@@ -653,6 +654,103 @@ active, `www.<domain>` and the domain itself refused for `wegweiser` with the se
 it, the domain staying unbound; after removing the name, bound and active again. Cleaned up: domain
 removed, `wegweiser` without an own name, no unhealthy container.
 
+## 18. The tenant's address shows its website (2026-12-17)
+
+**The wish** (Jörg, 2026-12-17): a tenant is reached at `<label>.<node>` (`pxx.oaap.joomp.de`); its apps
+sit in front of it (`<instance>.<label>.<node>`), and the address alone shows the portal's login. A tenant
+with a website from the web builder wants a setting: the tenant's address always shows that website. The
+instance's name need not be visible; the instance would usually be called `www`. The portal itself then
+answers under a fixed name, `portal`.
+
+**Facts** (read in reference 0.1.521, not measured):
+
+| Place | Today |
+|---|---|
+| **The place's names** | `tenant_place_hosts` composes `<label>.<node>` and one name per unexpired former label; the gateway writes the place's sites from it. The default tenant has no label: its place is the node's apex. |
+| **Own names under the node** | `check_instance_address` refuses every name below the node's external name ("generated automatically"). An instance can therefore never hold `<label>.<node>`; §17's way (an own name on the apex) exists only for an own domain. |
+| **The website's own name** | an instance `www` of tenant `pxx` is `www.pxx.<node>` automatically (`instance_auto_hosts`), and `www.<domain>` under an own domain. |
+| **Printed addresses** | the place's address is built from `tenant_place_hosts` / `tenant_host_prefixes` (gateway sites, `portal_instance_url`, the instance list) and printed by mails, tiles, the health page and help; stage 0 lists every reader. |
+| **Login on an instance site** | every instance site hands `/auth/*` to identity (`appctl.py`, the `handle /auth/*` block), so a login started on a website works there. |
+| **The web builder** | an outlet (RFC-0151) serves one site with no editor; the office (*Redaktion*) is a separate instance. |
+
+**How it fits.** The wish is §17 D11 made general: there the website takes the apex of an own domain and
+the place moves to `portal.<domain>`, decided 2026-11-27 and not built (D12). Here the same happens on the
+node's names, with or without an own domain, and it is a setting of the tenant instead of a side effect of
+an own name.
+
+**Proposal.**
+
+1. **A setting of the tenant: its front** (*Hauptadresse*). The tenant record gains `front`: empty (as
+   today) or the name of one instance of this tenant. Set by the operator
+   (`oaap tenant front <label> <instance>|off`) and by the tenant's `tenant_admin` in the portal
+   (*Mandant → Adressen*).
+2. **Served, not redirected.** While a front is set, every place name (`<label>.<node>`, former labels,
+   an own domain's apex) serves the front instance's site. The address bar keeps the tenant's address;
+   the instance's name does not appear. `/auth/*` stays identity's, as on every instance site.
+3. **The place moves to `portal.<place name>`**: `portal.pxx.<node>`, `portal.<domain>`. One composer,
+   `tenant_place_host(tid)`, gives it; the gateway, place resolution (`host_place` names the tenant for
+   `portal.<label>.<node>` too) and every printed address read from it. The name is fixed, not chosen per
+   tenant: help, mails and the login page can describe it the same everywhere.
+4. **`portal` is a reserved instance name** in every tenant: installing or renaming an instance to
+   `portal` is refused, with the reason.
+5. **Which instances may be the front**: only an instance of this tenant whose app declares it in its
+   manifest (`front: true`); the web builder declares it for an outlet, never for an office. Not in the
+   default tenant: the node's apex stays the operator's portal.
+6. **The website's own name stays.** `www.pxx.<node>` keeps answering with the same site; no redirect
+   between the two (§17 item 3: `www` is nothing special).
+7. **Switching off restores today's state.** The place goes back to `<label>.<node>`; `portal.<…>` keeps
+   answering with the place (D15), so bookmarks and older mails keep working.
+8. **Own domain, §17 D11.** With a front set, the website also takes the own domain's apex and the place
+   goes to `portal.<domain>`. Setting the apex as an instance's own name (§17 F2) is then refused with
+   a pointer to the setting: one way, not two.
+
+**Decisions** (open, recommendation first).
+
+- **D13 Serve or redirect.** *Recommendation:* serve (item 2); the tenant's address stays in the bar.
+  - Alternative: a 303 from the place name to `www.<label>.<node>`. Simpler in the gateway, but the
+    instance's name becomes visible, which is what Jörg does not want.
+- **D14 Where the place goes.** *Recommendation:* `portal.<place name>`, fixed (item 3).
+  - Alternative: a name chosen per tenant. More freedom, but help and mails can no longer name it.
+- **D15 Does `portal.<…>` answer without a front?** *Recommendation:* yes, always, as a second name of the
+  place; printed addresses use it only while a front is set.
+  - Alternative: only while a front is set. One name fewer, but switching off breaks every bookmark.
+- **D16 Which instances qualify.** *Recommendation:* a manifest flag (`front: true`, item 5).
+  - Alternative: any instance of the tenant with a public route. Nothing to declare, but an editor or
+    an admin app could end up on the tenant's address.
+- **D17 Who sets it.** *Recommendation:* operator and `tenant_admin` (item 1); it touches only the
+  tenant's own names.
+  - Alternative: the operator only, like an own domain. Safer, but Bernd's club then waits for the
+    operator for a change in its own house.
+- **D18 The session cookie on the front.** *Recommendation:* the gateway removes `Cookie` toward the
+  front instance unless its manifest asks for the session (`front_session: true`). A public website draws
+  strangers; the portal's session should not reach it when the site does not need it. The login under
+  `/auth/*` is unaffected (identity's handler).
+  - Alternative: as every instance today (the cookie scope covers it). Nothing to build; no new
+    exposure compared with today, but the most visited instance carries the session for nothing.
+
+**Not part of it.** Deep links to portal pages under the old place name (`<label>.<node>/instances/…`)
+land on the website after the switch; mails and tiles print the new name, older links break (named in
+the setting's confirmation). A redirect per path would need the gateway to know the portal's routes.
+
+**Stages.**
+
+- **Stage 0** (`oaap-test`, tenant `vuebung`, outlet `vuebung-www`): a certificate for
+  `portal.vuebung.<node>` behind the edge; a hand-written gateway site that serves the outlet on
+  `vuebung.<node>` and the place on `portal.vuebung.<node>`; login on both; the cookie on both.
+- **Stage 1** (reference): the setting, the composer, gateway sites, place resolution, the reserved name,
+  every printed address; the manifest flags; the web builder's outlet declares `front: true`.
+- **Stage 2**: the portal (*Mandant → Adressen*), the health page shows the front, help (RFC-0094).
+
+**Tests** (when built, bait in brackets): with a front, `<label>.<node>` answers with the website and
+`portal.<label>.<node>` with the place (a former label too; the node's apex unchanged); login started on
+both ends on the place; mails, tiles, `portal_instance_url` and the health page print `portal.<…>` (no
+reader still prints `<label>.<node>` for the place); an instance without `front: true` refused (an
+office of the web builder, an instance of another tenant, any instance in the default tenant); an
+instance named `portal` refused, and the setting refused while one exists; switching off restores the
+place and `portal.<…>` still answers; the session cookie removed toward the front (kept with
+`front_session: true`, kept on every other instance); with an own domain the apex serves the website
+and an own name on the apex is refused with the pointer.
+
 ## Zusammenfassung auf Deutsch
 
 **Worum es geht:** Heute baut der Knoten jeden öffentlichen Namen aus
@@ -768,3 +866,26 @@ Umleitung der Knotennamen auf die Domain (D3, erst wenn ein Mandant sie will).
   werden abgelehnt, D11 die Startseite zieht nach `portal.<domain>`, D12 erst Lücke 2 schließen,
   Umzug der Startseite erst, wenn ein Mandant seine Webseite auf die Domain legt.
 - Alles aus dem Code gelesen, nichts gemessen.
+
+**Die Mandantenadresse zeigt die Webseite (17.12., §18, nichts gebaut, Entscheidungen offen):**
+- Jörgs Wunsch: `pxx.oaap.joomp.de` zeigt die Webseite des Mandanten (eine Ausgabe des Webbaukastens,
+  meist `www`), ohne dass der Instanzname sichtbar wird. Das Portal antwortet dann unter `portal`.
+- Heute geht das nicht: Namen unter dem Knotennamen kann keine Instanz bekommen; die Mandantenadresse
+  gehört fest dem Portal. Der Weg aus §17 (Webseite auf der Domain selbst) gibt es nur für eine eigene
+  Domain, und dort ist der Umzug der Startseite nach `portal.<domain>` (D11) entschieden, aber nicht gebaut.
+- Vorschlag: eine Einstellung am Mandanten, die **Hauptadresse**. Sie nennt eine Instanz des Mandanten.
+  Dann liefert die Mandantenadresse diese Webseite direkt aus (keine Umleitung), das Portal zieht nach
+  `portal.<mandantenadresse>`, und Mails, Kacheln, Gesundheitsseite und Hilfe nennen den neuen Namen.
+  Die Anmeldung geht auf beiden Namen. `portal` wird als Instanzname gesperrt. Abschalten stellt den
+  heutigen Stand wieder her; `portal.<…>` antwortet weiter, damit Lesezeichen nicht brechen.
+- Nur Apps, die sich im Manifest dafür melden, kommen in Frage (die Ausgabe des Webbaukastens, nicht die
+  Redaktion), nicht im Standard-Mandanten. Mit eigener Domain gilt dasselbe für die Domain; §17 D11 geht
+  darin auf.
+- Zu entscheiden (Empfehlung zuerst): D13 ausliefern statt umleiten; D14 fester Name `portal`;
+  D15 `portal.<…>` antwortet immer; D16 nur Apps mit Manifest-Kennzeichen; D17 Betreiber und
+  Mandanten-Admin dürfen es einstellen; D18 das Anmelde-Cookie wird der Webseite nicht mitgeschickt,
+  außer sie braucht es.
+- Nicht dabei: alte Direktlinks auf Portalseiten unter der alten Adresse landen danach auf der Webseite.
+- Stufen: 0 auf oaap-test von Hand messen (Zertifikat hinter dem Edge, Anmeldung, Cookie); 1 Referenz;
+  2 Portal-Seite und Hilfe.
+- Alles aus dem Code gelesen (0.1.521), nichts gemessen.
