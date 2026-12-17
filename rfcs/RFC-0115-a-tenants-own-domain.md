@@ -9,7 +9,7 @@
   (§16: a `tenant_admin` asks for a domain) built and measured 2026-11-21 (reference 0.1.339, 1.22).
   §17 (a website on the domain, two gaps) written 2026-11-27, D10–D12 decided as recommended the same
   day (Jörg: „Wie empfohlen“); item 1 (D10) built 2026-11-27 (reference 0.1.389, `oaap.core.tenant` 1.30).
-  §18 (the tenant's address shows its website, a setting *front*) written 2026-12-17; D13 and D15–D18 decided as recommended the same day (Jörg: „Ja, wie empfohlen“); D14 changed to a name of the tenant's choice, default `portal` (Jörg: „Ja, eintragen“); stage 0 measured on `oaap-test` the same day (F4–F6); stage 1 built and measured the same day (reference 0.1.522, `oaap.core.tenant` 1.37, `webbau` 0.12.0).
+  §18 (the tenant's address shows its website, a setting *front*) written 2026-12-17; D13 and D15–D18 decided as recommended the same day (Jörg: „Ja, wie empfohlen“); D14 changed to a name of the tenant's choice, default `portal` (Jörg: „Ja, eintragen“); stage 0 measured on `oaap-test` the same day (F4–F6); stage 1 built and measured the same day (reference 0.1.522, `oaap.core.tenant` 1.37, `webbau` 0.12.0); stage 2 (portal page *Adressen*) the same day (reference 0.1.523, `oaap.core.tenant` 1.38).
 - **Date:** 2026-11-20
 - **Authors:**
   - Jörg (the need, 2026-11-20): the tenant `bec` on `oaapx01` has the
@@ -821,8 +821,7 @@ outlet's site; gateway reloaded, measured from outside and in a browser, then th
   a refused gateway reload puts the tenant record back.
 - **webbau 0.12.0:** `front: {when: {WEBBAU_MODE: [single, outlet]}}` -- never the office; no app code
   changed (the editor reads the identity headers, not the cookie).
-- **Not built (stage 2):** the portal page (*Mandant → Adressen*) for the tenant admin (D17), the front
-  on the health page, help (RFC-0094).
+- Stage 2 followed the same day (below).
 
 **Tests.** `test_tenant_front.py` new (79 checks, baits: no `front`, another tenant's instance, a
 rehearsal, the default tenant, an expired former portal name, `portal.<unknown>`, a new instance named
@@ -844,6 +843,42 @@ address `portal.vuebung.<node>` and the sign-in list links it; 0 unhealthy conta
 `vuebung.<node>` the place again, `portal.vuebung.<node>` still the place, the outlet's names back to
 `www.` only. **Not measured:** a provider login carried to its end (no password entered), the landing
 after a login on the front, the front on an own domain.
+
+**Built: stage 2** (reference 0.1.523, `oaap.core.tenant` 1.38; Jörg: „Ja, Stufe 2 bauen“).
+
+- **Portal:** the tenant settings' page *Adressen* (`/tenant/addresses`, a button on *Mandant* and a
+  row action for the server_admin): what the address shows, the instances that offer themselves
+  (`front` in the record, no rehearsal), set or take back, the portal name with its former names and
+  their dates, the sentence that the name is not a secret. Through the worker action `tenant-front`
+  (`op` `front` or `portal-name`).
+- **Host:** `place.front_target` -- the same rule as a face (own tenant for the tenant_admin, any for
+  the server_admin), and never the default tenant -- asked by the page and again by the worker, which
+  takes the tenant from the actor's record unless a server_admin names one, and runs the CLI's
+  functions (`_run_captured`). The portal has no shell, so the worker restarts the instances that stop
+  or start being the front (`restart_instance`, in the person's name). Successes are logged by
+  `_front_apply` with the person, refusals as `tenant.front` `denied`.
+- **Health page:** a row *Hauptadresse* -- the address, the instance, green or "nicht gezeigt" with the
+  reason, and a link to *Adressen*. The tenant's own card on *Mandant* prints the place with its portal
+  name.
+- **Help:** `oaap-docs` FAQ F39; the help app carries it with its next package (it ships a copy of the
+  docs).
+
+**Tests.** `test_tenant_front.py` 108 checks (29 new; baits: a tenant_admin naming another tenant, an
+instance of another tenant by its key, a user without an admin role, the default tenant from the
+server_admin, an app without `front`, a portal name an app carries, an unknown operation from the page,
+a front whose instance is gone on the health page). Linux runner: 15 neighbouring files green but
+`test_auto_address` (the same old check, no new place).
+
+**Measured on `oaap-test`** (0.1.523 staged, logged in as `vuebung.carl`, tenant_admin): the page
+offered `www` only (the office does not offer itself); *Als Hauptadresse setzen* → the CLI's
+sentences plus "'vuebung-www' restarted", `vuebung.<node>` the outlet's page, `OAAP_INSTANCE_NAMES`
+starts with it, the log `tenant.front` and `instance.restarted` by `vuebung.carl` / `tenant_admin`;
+renamed to `partner`: `partner.vuebung.<node>/auth/login` „Anmelden — Verein Uebung“ at once (behind
+the edge), `portal.vuebung.<node>` too, the page lists `portal` as former until 2027-01-16; the health
+page: *Adresse* `partner.vuebung.<node>`, *Hauptadresse* green, `www`. Found: the name field's
+`pattern` was invalid under the browser's `v` flag (unescaped `-` in a class) and ignored -- escaped.
+Then back to `portal` and *Hauptadresse aufheben* from the page: `vuebung.<node>` the place again,
+0 unhealthy containers. `partner.vuebung.<node>` answers until 2027-01-16 as a former name.
 
 ## Zusammenfassung auf Deutsch
 
@@ -1001,6 +1036,11 @@ Umleitung der Knotennamen auf die Domain (D3, erst wenn ein Mandant sie will).
   Mandantenadresse als ersten Namen. Tore und Kopplungstür bleiben auf der Mandantenadresse.
   Webbaukasten: Normalfall und Ausgabe dürfen, die Redaktion nie. Portal-Seite für den
   Mandanten-Admin kommt in Stufe 2.
+- **Stufe 2 gebaut (17.12., Referenz 0.1.523):** Seite **Mandant → Adressen** im Portal. Der
+  Mandanten-Admin setzt dort Hauptadresse und Portalnamen selbst, der Server-Admin für jeden Mandanten.
+  Der Knoten startet die App dabei neu. Die Gesundheitsseite zeigt die Hauptadresse, die Hilfe hat
+  FAQ F39. Gemessen als `vuebung.carl`: setzen, `partner` umbenennen, zurück und aufheben, alles im
+  Mandantenlog mit seinem Namen.
 - Gemessen auf oaap-test: `vuebung.<knoten>` zeigte die Ausgabe `vuebung-www`, `portal.vuebung.<knoten>`
   das Portal mit „Verein Uebung“, Anmeldeseite dort richtig. Danach wieder ausgeschaltet. Nicht
   gemessen: eine Anbieter-Anmeldung bis zum Ende, eigene Domain.

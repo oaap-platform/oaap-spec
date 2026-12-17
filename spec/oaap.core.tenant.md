@@ -1,7 +1,7 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
+- **Version:** 1.38 (1.38: **the front and the portal name from the portal** -- the tenant settings' page *Adressen*: the tenant_admin for the own tenant, the server_admin for any other but the default tenant, through the host worker, which decides the tenant from the actor's record and runs the same functions as the CLI; the instances that stop or start being the front are restarted there; the tenant's health page names the front -- 2.4.2, RFC-0115 §18 stage 2, reference 0.1.523). 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
   verb `team_owner`, the second narrow door through `never: users`: one membership, in
@@ -1581,7 +1581,13 @@ A tenant record MAY carry `domain: {name, state, canonical, checked, said}`.
   instance of the tenant already carries is refused. An instance from before the rule keeps its
   name; the place then does without that name. The name is not a secret: its certificate is public.
 - **Commands.** `oaap tenant front <label> [<instance>|off]`, `oaap tenant portal-name <label> [<name>]`;
-  log `tenant.front`. The portal page follows (RFC-0115 §18 stage 2).
+  log `tenant.front`.
+- **From the portal (1.38).** The tenant settings' page *Adressen* sets both: the `tenant_admin` for
+  the own tenant, the `server_admin` for any tenant but the default one (D17). The host decides the
+  tenant from the actor's record, never from the request, and runs the CLI's functions; a refusal is
+  logged as `tenant.front` with `denied`. There the instances that stop or start being the front are
+  restarted, so that they learn their names; the log names the person. The tenant's health page shows
+  the front and whether it is served.
 
 ### 2.5 Resolution rules
 
@@ -2901,6 +2907,14 @@ Eine Domain wird nicht gebunden und nicht aktiv, solange eine fremde Instanz ein
 hat; der Satz nennt sie. Ein fremder Name aus einer älteren Registry bekommt keine Seite im Gateway.
 Hält eine Instanz des Mandanten die Domain selbst (die Webseite), steht dort sie statt des Ortes;
 wohin der Ort dann zieht (D11), ist noch nicht gebaut. Referenz 0.1.389.
+
+## Deutsche Zusammenfassung (1.38 — Hauptadresse und Portalname im Portal)
+
+Im Portal unter **Mandant → Adressen** setzt der Mandanten-Admin die Hauptadresse und den
+Portalnamen seines eigenen Mandanten, der Server-Admin für jeden außer dem Standard-Mandanten. Der
+Knoten bestimmt den Mandanten aus dem Konto der Person, nicht aus der Anfrage, und startet die
+betroffene App neu, damit sie ihre Adresse kennt. Das Mandantenlog nennt die Person, die
+Gesundheitsseite zeigt die Hauptadresse. Referenz 0.1.523.
 
 ## Deutsche Zusammenfassung (1.37 — Hauptadresse und Portalname, RFC-0115 §18)
 
