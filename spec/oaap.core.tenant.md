@@ -1,7 +1,7 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
+- **Version:** 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
   verb `team_owner`, the second narrow door through `never: users`: one membership, in
@@ -1534,7 +1534,7 @@ A tenant record MAY carry `domain: {name, state, canonical, checked, said}`.
   tenant holds an own name under it; the sentence names each. An own name of another tenant's instance
   that a registry carries from before gets no gateway site and never displaces the tenant's place. An
   own name of the tenant's own instance on the domain itself takes the place's name (the website case);
-  where the place then goes is RFC-0115 D11, not built.
+  while the tenant has a front (2.4.2) that is refused -- the front is the one way.
 - **Portal (1.19).** The server_admin binds, checks, switches off and removes a tenant's domain and hides
   or shows its instances on the tenant's settings page („Domain“). The request goes through the host
   worker, which accepts it from a server_admin only and runs the same code as the CLI; a tenant_admin
@@ -1558,6 +1558,30 @@ A tenant record MAY carry `domain: {name, state, canonical, checked, said}`.
 - **Provider.** The tenant's provider is started and called back on the domain
   (`https://<domain>/auth/oidc/callback`). A connector-made client (2.9) gets that redirect URI when
   the operator provisions again; for any other provider the operator adds it.
+
+### 2.4.2 The tenant's front and its portal name (1.37, RFC-0115 §18)
+
+- **`front`** names one instance of the tenant (registry key). It qualifies only while the instance
+  belongs to the tenant, is no rehearsal, has captured routes, and its record carries `front` -- the
+  app declared it (manifest 0.33, `oaap.apps.runtime` 2.53) and the instance's configuration matches
+  the declaration's `when`. Never in the default tenant. A front that stops qualifying is not served:
+  the place keeps the address, and `oaap tenant front <label>` says why.
+- **What it changes.** `<label>.<node>`, each unexpired former label and the apex of an active own
+  domain show the front's site -- served, not redirected; the tenant's gates and coupling door stay on
+  them. `Cookie` is removed on the way to the app unless the record says `front.session`. The front
+  learns the tenant's address first in `OAAP_INSTANCE_NAMES` at its next start.
+- **The place** answers at `<portal name>.<label>.<node>` (each label, each portal name) and
+  `<portal name>.<domain>` -- always, with or without a front, so switching it off breaks no bookmark.
+  While a front is set every printed address of the place (mails, the face, `OAAP_PORTAL_URL`, the
+  tenant switcher, the sign-in list) is `<portal name>.<...>`. A provider login started there is started
+  again at `<label>.<node>` (the realm's known return address) and comes back (`back`).
+- **`portal_name`**: `portal` unless set; lowercase letters, digits, hyphens, 1-32 characters, not the
+  label. A change keeps the old name in `former_portal_names` with an `until` (the rename grace).
+  Current and former portal names are taken as instance names in the tenant; a portal name an
+  instance of the tenant already carries is refused. An instance from before the rule keeps its
+  name; the place then does without that name. The name is not a secret: its certificate is public.
+- **Commands.** `oaap tenant front <label> [<instance>|off]`, `oaap tenant portal-name <label> [<name>]`;
+  log `tenant.front`. The portal page follows (RFC-0115 §18 stage 2).
 
 ### 2.5 Resolution rules
 
@@ -2877,6 +2901,18 @@ Eine Domain wird nicht gebunden und nicht aktiv, solange eine fremde Instanz ein
 hat; der Satz nennt sie. Ein fremder Name aus einer älteren Registry bekommt keine Seite im Gateway.
 Hält eine Instanz des Mandanten die Domain selbst (die Webseite), steht dort sie statt des Ortes;
 wohin der Ort dann zieht (D11), ist noch nicht gebaut. Referenz 0.1.389.
+
+## Deutsche Zusammenfassung (1.37 — Hauptadresse und Portalname, RFC-0115 §18)
+
+`oaap tenant front <kennung> <instanz>` legt eine Instanz auf die Adresse des Mandanten (und auf
+seine Domain): Sie wird dort ausgeliefert, nicht umgeleitet. Das geht nur mit einer App, die das in
+ihrem Manifest anbietet (0.33 `front`, beim Webbaukasten Normalfall und Ausgabe, nie die Redaktion),
+nie im Standard-Mandanten und nie mit einer Probe. Das Portal antwortet dann unter
+`portal.<adresse>`; dieser Name antwortet immer, auch ohne Hauptadresse. Mails, Gesicht, Portal-Link
+der Apps und Mandantenwechsler nennen ihn. Den Portalnamen wählt der Mandant
+(`oaap tenant portal-name`), der alte antwortet noch 30 Tage; er ist als Instanzname gesperrt und
+kein Geheimnis. Das Anmelde-Cookie bekommt die Webseite nur, wenn ihr Manifest es verlangt. Tore
+und Kopplungstür bleiben auf der Mandantenadresse. Referenz 0.1.522.
 
 ## Deutsche Zusammenfassung (1.31 — der Kurzlinkdienst des Mandanten, RFC-0144 Stufe 1)
 

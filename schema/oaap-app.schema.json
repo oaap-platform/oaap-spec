@@ -1895,6 +1895,26 @@
         }
       }
     },
+    "front": {
+      "description": "Manifest 0.33, oaap.apps.runtime 2.53 (RFC-0115 §18, D16/D18): the app may be its tenant's front -- the tenant's address shows it, the place moves to <portal name>.<address>. 'true', or 'session' (the app receives the session cookie there; default: removed on the way to the app) and 'when' (configuration key -> value or list: only where the instance's configuration matches, e.g. a web builder's site, never its office).",
+      "oneOf": [
+        {"type": "boolean"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session": {"type": "boolean"},
+            "when": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]
+              }
+            }
+          }
+        }
+      ]
+    },
     "mcp_content": {
       "type": "object",
       "description": "Manifest 0.19, oaap.apps.runtime 2.32.6 (RFC-0116 stage 2): 'untrusted: true' says the app's MCP door delivers foreign content (web pages); the platform names that in the source list and a consuming MCP gateway proposes the mark that keeps the source in views whose entries all read. Only next to 'mcp'.",
