@@ -9,7 +9,7 @@
   (§16: a `tenant_admin` asks for a domain) built and measured 2026-11-21 (reference 0.1.339, 1.22).
   §17 (a website on the domain, two gaps) written 2026-11-27, D10–D12 decided as recommended the same
   day (Jörg: „Wie empfohlen“); item 1 (D10) built 2026-11-27 (reference 0.1.389, `oaap.core.tenant` 1.30).
-  §18 (the tenant's address shows its website, a setting *front*) written 2026-12-17; D13 and D15–D18 decided as recommended the same day (Jörg: „Ja, wie empfohlen“); D14 changed to a name of the tenant's choice, default `portal` (Jörg: „Ja, eintragen“).
+  §18 (the tenant's address shows its website, a setting *front*) written 2026-12-17; D13 and D15–D18 decided as recommended the same day (Jörg: „Ja, wie empfohlen“); D14 changed to a name of the tenant's choice, default `portal` (Jörg: „Ja, eintragen“); stage 0 measured on `oaap-test` the same day (F4–F6).
 - **Date:** 2026-11-20
 - **Authors:**
   - Jörg (the need, 2026-11-20): the tenant `bec` on `oaapx01` has the
@@ -764,6 +764,38 @@ place and `portal.<…>` still answers; the session cookie removed toward the fr
 `front_session: true`, kept on every other instance); with an own domain the apex serves the website
 and an own name on the apex is refused with the pointer.
 
+**Stage 0 measured** (2026-12-17, `oaap-test` 0.1.520 behind the edge `10.10.10.75`, tenant `vuebung`,
+outlet `vuebung-www`, Jörg: „Ja, Stufe 0 auf oaap-test messen“). By hand in `external.caddy`, two lines:
+the place's site renamed to `portal.vuebung.<node>`, `vuebung.<node>` added as a second name of the
+outlet's site; gateway reloaded, measured from outside and in a browser, then the backup put back
+(compared first: only these two lines differed) and reloaded.
+
+| Check | Result |
+|---|---|
+| Certificate for `portal.vuebung.<node>` | valid at once, also before the change: the edge already serves every name under the node; behind an edge nothing to do. |
+| `vuebung.<node>/` | 200, the outlet's page, byte-identical to `www.vuebung.<node>/`; the address bar keeps `vuebung.<node>` (D13). |
+| `portal.vuebung.<node>/` | 303 to `/auth/login`; logged in (carl, session from before) the portal shows the tenant's apps. |
+| Login page on `portal.vuebung.<node>` | **„Anmelden — OAAP“**: the node's page, not the tenant's (on `vuebung.<node>` before: „Anmelden — Verein Uebung“). The portal's header also says „OAAP“. `host_place` takes `portal.vuebung` for an instance name and names no tenant (F4). |
+| Tenant provider on `portal.vuebung.<node>` | no button; `/auth/oidc/start` 404 (same cause, F4). |
+| Login on the website's address | `vuebung.<node>/auth/login` „Anmelden — Verein Uebung“ with the provider's button; `/auth/oidc/start` sends to the realm with `redirect_uri=https://vuebung.<node>/auth/oidc/callback`, the name the realm's client already knows: the instance site hands `/auth/*` to identity and sets `X-OAAP-Site-Tenant`. The login itself not completed (no password entered). |
+| Session cookie toward the website | the browser sends it (access log: `Cookie` present) and the outlet's site does not remove it: D18 is needed. |
+| Old deep link `vuebung.<node>/instances/vuebung-www` | 404 from the website, as „Not part of it“ says. On `portal.vuebung.<node>` the same path goes to the login with `next`. |
+| Restored | `vuebung.<node>` 303 to the tenant's login („Verein Uebung“), `www.vuebung.<node>` 200. |
+
+**Findings for stage 1.**
+
+- **F4 Place resolution must know the portal name.** Without it the place on `portal.<…>` is the node's:
+  wrong login page, no tenant provider, and for a server_admin the node's view instead of the tenant's
+  (§7). Either `host_place` learns `<portal name>.<label>.<node>` (and `.<domain>`), or the place's site
+  sets `X-OAAP-Site-Tenant` as instance sites already do. *Recommendation:* both: the header for the
+  login pages, `host_place` for every page and fail closed.
+- **F5 The tenant provider's callback can stay where it is.** `/auth/*` on the front reaches identity
+  with the tenant named, so the realm client's redirect URI on `<label>.<node>` keeps working. The login
+  button on `portal.<…>` starts the provider with that callback and `next` on `portal.<…>` (the cookie
+  covers both names); no realm client changes.
+- **F6 Certificates are no work** behind the edge; on a node without an edge `portal.<…>` needs its own
+  site and ACME, as every instance name.
+
 ## Zusammenfassung auf Deutsch
 
 **Worum es geht:** Heute baut der Knoten jeden öffentlichen Namen aus
@@ -903,6 +935,13 @@ Umleitung der Knotennamen auf die Domain (D3, erst wenn ein Mandant sie will).
   Mandanten-Admin dürfen es einstellen; D18 das Anmelde-Cookie wird der Webseite nicht mitgeschickt,
   außer sie braucht es.
 - Nicht dabei: alte Direktlinks auf Portalseiten unter der alten Adresse landen danach auf der Webseite.
+- **Stufe 0 gemessen (17.12., oaap-test):** zwei Zeilen im Gateway von Hand umgebaut, gemessen,
+  zurückgebaut. `vuebung.<knoten>` zeigte die Webseite der Ausgabe (gleich wie `www.`), die Adresse
+  blieb stehen. Das Zertifikat für `portal.vuebung.<knoten>` war sofort da (der Edge kann das schon).
+  Lücke: Unter `portal.…` kennt die Anmeldung den Mandanten nicht – Anmeldeseite „OAAP“ statt
+  „Verein Uebung“, kein Knopf für den Mandanten-Login (F4); in Stufe 1 muss die Ortserkennung den
+  Portalnamen lernen. Gut: Der Mandanten-Login über die Webseiten-Adresse läuft unverändert, Keycloak
+  braucht nichts Neues (F5). Das Anmelde-Cookie kam bei der Webseite an – D18 ist nötig.
 - Stufen: 0 auf oaap-test von Hand messen (Zertifikat hinter dem Edge, Anmeldung, Cookie); 1 Referenz;
   2 Portal-Seite und Hilfe.
 - Alles aus dem Code gelesen (0.1.521), nichts gemessen.
