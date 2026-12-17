@@ -9,7 +9,7 @@
   (§16: a `tenant_admin` asks for a domain) built and measured 2026-11-21 (reference 0.1.339, 1.22).
   §17 (a website on the domain, two gaps) written 2026-11-27, D10–D12 decided as recommended the same
   day (Jörg: „Wie empfohlen“); item 1 (D10) built 2026-11-27 (reference 0.1.389, `oaap.core.tenant` 1.30).
-  §18 (the tenant's address shows its website, a setting *front*) written 2026-12-17, D13–D18 open.
+  §18 (the tenant's address shows its website, a setting *front*) written 2026-12-17; D13 and D15–D18 decided as recommended the same day (Jörg: „Ja, wie empfohlen“); D14 changed to a name of the tenant's choice, default `portal` (Jörg: „Ja, eintragen“).
 - **Date:** 2026-11-20
 - **Authors:**
   - Jörg (the need, 2026-11-20): the tenant `bec` on `oaapx01` has the
@@ -689,10 +689,16 @@ an own name.
    the instance's name does not appear. `/auth/*` stays identity's, as on every instance site.
 3. **The place moves to `portal.<place name>`**: `portal.pxx.<node>`, `portal.<domain>`. One composer,
    `tenant_place_host(tid)`, gives it; the gateway, place resolution (`host_place` names the tenant for
-   `portal.<label>.<node>` too) and every printed address read from it. The name is fixed, not chosen per
-   tenant: help, mails and the login page can describe it the same everywhere.
-4. **`portal` is a reserved instance name** in every tenant: installing or renaming an instance to
-   `portal` is refused, with the reason.
+   `<portal name>.<label>.<node>` too) and every printed address read from it. The portal name is the
+   tenant's choice (D14): `portal` by default, e.g. `partner` for a tenant whose portal is mostly for
+   partners (RFC-0145). Help says „the portal address of your tenant“; the portal shows the real one.
+   When the name changes, the old one keeps answering for a grace period, as a former label does
+   (RFC-0026 3.3). **The name is not a secret:** every name gets its own certificate, and every
+   certificate is listed in the public Certificate Transparency logs (e.g. crt.sh) soon after it is
+   issued. Only the login protects the portal; a hard-to-guess name hides nothing.
+4. **The portal name is a reserved instance name** in its tenant: installing or renaming an instance to
+   it is refused, with the reason; choosing a portal name that an instance of the tenant holds is refused,
+   naming the instance.
 5. **Which instances may be the front**: only an instance of this tenant whose app declares it in its
    manifest (`front: true`); the web builder declares it for an outlet, never for an office. Not in the
    default tenant: the node's apex stays the operator's portal.
@@ -704,13 +710,19 @@ an own name.
    goes to `portal.<domain>`. Setting the apex as an instance's own name (§17 F2) is then refused with
    a pointer to the setting: one way, not two.
 
-**Decisions** (open, recommendation first).
+**Decisions** (Jörg, 2026-12-17: „Ja, wie empfohlen. Bis auf D14“; for D14 he asked what a name of the tenant's own choice costs, e.g. one harder to guess or `partner.*`, and took the revised recommendation: „Ja, eintragen“. D16: the BDT app is a candidate for the front).
 
 - **D13 Serve or redirect.** *Recommendation:* serve (item 2); the tenant's address stays in the bar.
   - Alternative: a 303 from the place name to `www.<label>.<node>`. Simpler in the gateway, but the
     instance's name becomes visible, which is what Jörg does not want.
-- **D14 Where the place goes.** *Recommendation:* `portal.<place name>`, fixed (item 3).
-  - Alternative: a name chosen per tenant. More freedom, but help and mails can no longer name it.
+- **D14 Where the place goes.** *Decided:* `<portal name>.<place name>`, the portal name chosen per
+  tenant, `portal` by default; a former name answers for a grace period; not a secret (item 3).
+  Costs over a fixed name: one field, the reserved-name check per tenant instead of global, help in
+  words instead of the literal name, the former-name grace reused from labels; gateway, login, mails
+  and tiles read the composer anyway. About half a day and ten tests more in stage 1.
+  - First recommendation: `portal`, fixed. Simpler help, but no `partner.*`.
+  - Not offered: two portal names side by side (`portal.` for staff, `partner.` for partners); a
+    second name can come later as an alias.
 - **D15 Does `portal.<…>` answer without a front?** *Recommendation:* yes, always, as a second name of the
   place; printed addresses use it only while a front is set.
   - Alternative: only while a front is set. One name fewer, but switching off breaks every bookmark.
@@ -746,7 +758,8 @@ the setting's confirmation). A redirect per path would need the gateway to know 
 both ends on the place; mails, tiles, `portal_instance_url` and the health page print `portal.<…>` (no
 reader still prints `<label>.<node>` for the place); an instance without `front: true` refused (an
 office of the web builder, an instance of another tenant, any instance in the default tenant); an
-instance named `portal` refused, and the setting refused while one exists; switching off restores the
+instance named like the portal name refused, and a portal name refused while an instance holds it; a
+changed portal name: the new one prints, the old one still answers (and stops after the grace period); switching off restores the
 place and `portal.<…>` still answers; the session cookie removed toward the front (kept with
 `front_session: true`, kept on every other instance); with an own domain the apex serves the website
 and an own name on the apex is refused with the pointer.
@@ -876,12 +889,16 @@ Umleitung der Knotennamen auf die Domain (D3, erst wenn ein Mandant sie will).
 - Vorschlag: eine Einstellung am Mandanten, die **Hauptadresse**. Sie nennt eine Instanz des Mandanten.
   Dann liefert die Mandantenadresse diese Webseite direkt aus (keine Umleitung), das Portal zieht nach
   `portal.<mandantenadresse>`, und Mails, Kacheln, Gesundheitsseite und Hilfe nennen den neuen Namen.
-  Die Anmeldung geht auf beiden Namen. `portal` wird als Instanzname gesperrt. Abschalten stellt den
+  Die Anmeldung geht auf beiden Namen. Der Portalname wird als Instanzname gesperrt. Abschalten stellt den
   heutigen Stand wieder her; `portal.<…>` antwortet weiter, damit Lesezeichen nicht brechen.
 - Nur Apps, die sich im Manifest dafür melden, kommen in Frage (die Ausgabe des Webbaukastens, nicht die
   Redaktion), nicht im Standard-Mandanten. Mit eigener Domain gilt dasselbe für die Domain; §17 D11 geht
   darin auf.
-- Zu entscheiden (Empfehlung zuerst): D13 ausliefern statt umleiten; D14 fester Name `portal`;
+- Entschieden am 17.12. wie empfohlen (Jörg: „Ja, wie empfohlen. Bis auf D14“): D13, D15–D18. D14 geändert (Jörg: „Ja, eintragen“): Der Portalname ist je Mandant wählbar, Vorgabe
+  `portal` (z. B. `partner`); nach einer Änderung antwortet der alte Name noch eine Weile. Kosten: etwa
+  ein halber Tag und zehn Tests mehr. Der Name ist kein Geheimnis: Jedes Zertifikat steht in
+  öffentlichen Protokollen (crt.sh); schützen tut nur die Anmeldung. Die BDT-App ist ein Kandidat für die Hauptadresse.
+- Empfehlungen waren: D13 ausliefern statt umleiten; D14 fester Name `portal`;
   D15 `portal.<…>` antwortet immer; D16 nur Apps mit Manifest-Kennzeichen; D17 Betreiber und
   Mandanten-Admin dürfen es einstellen; D18 das Anmelde-Cookie wird der Webseite nicht mitgeschickt,
   außer sie braucht es.
