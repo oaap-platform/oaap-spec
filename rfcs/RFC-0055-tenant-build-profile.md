@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted (2026-10-03)** — Jörg decided the four open questions
   of idea I-33 one by one (§9). **Stages 1–4 built (2026-10-03, §10–§13); profile upload and
-  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).**
+  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Draft (2026-12-19), T1–T8 open.**
 - **Date:** 2026-10-03
 - **Authors:** Jörg (the wish: build tenants from portal or app), Claude
   (survey of today's steps, write-up)
@@ -628,6 +628,206 @@ Found with `kit1` on oaapx01 (RFC-0104, 2026-11-19).
   `user.delete` with "Rückbau des Mandanten" into the tenant log. The
   preview (`rollback` without `--yes`) names the accounts.
 
+## 19. Participant accounts in a build, and accounts handled in bulk (Draft, 2026-12-19, CS 1209)
+
+**Status of this section: Draft.** Nothing here is built. Open decisions
+are numbered T1–T8; Jörg decides them.
+
+### 19.1 Why
+
+Jörg (2026-12-19) runs trainings and wants **one tenant per training**:
+built from a profile before the course, torn down after it. Building and
+tearing down exist (§1–§18). What is missing is the reason a training
+tenant exists at all: **the participants' accounts.** Today a profile never
+creates a person (§1, "the first administrator is a waiting step"), so an
+operator creates trainee01 … trainee12 one by one in the portal and writes
+the initial passwords down by hand.
+
+Jörg also wants to **delete OAAP users** easily and thought that was not
+possible. Measured in the code (2026-12-19): deleting **one** user exists
+since identity 0.6.0 (RFC-0046) — portal, *Benutzer* → a user → *Benutzer
+löschen*, and `oaap user delete <name>`. It is refused, each time with its
+reason, for the own account, a `server_admin`, the **last `tenant_admin`**
+of a tenant and a user with a **working API key** — the likely cause of the
+impression. Locking one user exists as the *active* tick on the user page.
+What does **not** exist is acting on **many** users at once (lock, unlock,
+delete), outside a rollback that removes the whole tenant (§18).
+
+The cohort (RFC-0046/0058) already has every piece the accounts need:
+`identity_user_create` with `must_change_password`, `generate_password`, the
+one-time handout (`cohort.Handout`, written before the first account
+exists, flushed row by row) and its download as a ZIP that may be AES-256
+encrypted (`management_api.handout_zip`, `claim_handout`). It cannot serve a
+training tenant as it is: it requires at least one app per seat and makes an
+instance **per seat**. This section reuses the pieces, not the cohort.
+
+### 19.2 A new step type `accounts.batch`
+
+```json
+{"id": "teilnehmer", "type": "accounts.batch",
+ "prefix": "{prefix}", "from": "{from}", "to": "{to}",
+ "roles": "user", "groups": "",
+ "display_name": "Teilnehmer {nn}",
+ "deactivate_after": "{deactivate_after}", "delete_after": "{delete_after}"}
+```
+
+- **Names.** `prefix` + the number, zero-padded to the width of `to`
+  (`trainee` with 1…12 → `trainee01` … `trainee12`; with 1…120 →
+  `trainee001` …). `from`/`to` are whole numbers, `from ≤ to`, at most
+  **200** accounts per step (the cohort's `MAX_SEATS` order of magnitude).
+  `{nn}` in `display_name` is the number as written in the name.
+- **Roles and groups.** `roles` is a comma list of tenant roles; `server_admin`
+  and `tenant_admin` are refused (a participant never administers the
+  tenant). `groups` is a comma list of OAAP groups. Business grants
+  (`oaap.core.authorization`) stay with `authz.setup` and the tenant's
+  own administrator — not this step.
+- **Always** `must_change_password: true`. Not a parameter: a password
+  someone else chose is a password someone else knows (RFC-0046 D2).
+- **Every account belongs to the tenant this build made** (the
+  `tenant.create` step before it). A profile without that step, or with
+  `accounts.batch` before it, is refused when it is read.
+- **Check ("already in place"):** every name of the range exists in this
+  tenant. **Made:** each account this step created goes into `made` one by
+  one, as it is created — an interrupted step knows exactly whose password
+  the handout holds.
+
+**T1 — names across the node.** User names are unique on the **node**, not
+per tenant. Two trainings at the same time cannot both have `trainee01`.
+Option a: the profile default is `{label}-tn` (`kurs1-tn01`), the operator
+may change it in the form. Option b: plain `trainee01`, and a second
+training picks another prefix. Either way the **start** refuses when any
+name of the range exists anywhere on the node, naming the first ones —
+never an existing account adopted, never a second account with a suffix.
+*Recommendation: a — the label in the name, so a name says which training
+it belongs to.*
+
+**T2 — a range, not a count.** `from`/`to` rather than `count`, so a later
+build or an `accounts.batch` run on its own (T7) can add `trainee13` …
+`trainee15` for latecomers without touching the first twelve.
+*Recommendation: from/to.*
+
+### 19.3 The handout
+
+- Exactly the cohort's rule: **the node keeps only hashes**; the passwords
+  exist once, in the handout, and **never in the build's state file**
+  (§3: "a secret never enters the state file" stays true).
+- The handout file is opened (`O_EXCL`, `0600`) **before** the first
+  account is created; one row per account (`username`, `display_name`,
+  `password`), flushed at once.
+- **CLI:** `oaap tenant build start … --handout-file <path>` (default
+  `<build-id>-handout.csv` in the working directory, refused inside the
+  profile directory, as the cohort refuses its template directory).
+- **Portal:** the build page offers **"Teilnehmerliste holen"** once the step
+  is done: one download, a ZIP; a password field beside it (at least 8
+  characters) makes it AES-256. The file is shredded after the one fetch
+  (`claim_handout`); a second click says it was fetched, when and by whom.
+  Only the person who started the build, or a `server_admin`, fetches it.
+- **Continue after an interruption:** accounts made before the interruption
+  keep their row in the handout written so far; a continue writes a
+  **second** handout with the rest only, and the page says there are two.
+
+**T3 — two files.** Jörg asked for "a download with all accounts and their
+passwords, and a separate file with the password". Read as: the ZIP holds
+the list, and the ZIP's password is the separate secret, chosen at the
+download and kept apart. Option: in addition one printable page per
+participant (name, initial password, address of the tenant) as a PDF in the
+same ZIP, for handing out on paper. *Recommendation: the ZIP with the CSV
+now; the per-person page as stage 2 if Jörg wants paper slips.*
+
+### 19.4 Lifetime
+
+- `deactivate_after` / `delete_after` (optional, e.g. `14d`, `8w`), counted
+  from the **build's start**, set as the identity dates `deactivate_at` /
+  `delete_at` with `schedule_reason` "Aufbau <build-id>". The daily sweep
+  that carries them out already exists and acts on **every** user with a
+  date, not only cohort seats (`identity_users_due`, today inside
+  `oaap-cohort-sweep`).
+
+**T4 — counted from what.** From the start of the build (simple, known at
+once) or from a course end the form asks for (`ends`, as the cohort does).
+*Recommendation: a parameter `ends` (date) with the default "start + 7
+days", and both offsets counted from it — the trainer thinks in course
+dates.*
+
+### 19.5 Rollback
+
+- Accounts this step made are in `made` and are **deleted on rollback**,
+  in reverse order, through `_delete_user`, **without** `--purge-accounts`:
+  they are the build's own, exactly like an instance it installed.
+  `--purge-accounts` keeps its meaning for the accounts the build did
+  **not** make (the first administrator a human created, §18).
+- An account that has a working API key, or that somebody promoted to
+  `tenant_admin`/`server_admin` meanwhile, is **named and kept**; the
+  rollback stops there and says so (the same rule as today).
+
+**T5 — keep the tenant, remove the participants.** After the course a
+trainer may want the tenant (material, results) for a while, but nobody
+signing in. Option: on the build page **"Teilnehmer sperren"** /
+**"Teilnehmer entsperren"** / **"Teilnehmer löschen"** for exactly the
+accounts in this step's `made` — without a rollback. *Recommendation: yes;
+it is the bulk action of 19.6 with the build's list as the selection.*
+
+### 19.6 Accounts in bulk (Jörg's second wish)
+
+A selection of users, then one action for all of them:
+
+- **Portal, *Benutzer*:** a tick per row and a tick "all shown" (the list
+  already filters by tenant, text, state, role and kind, `user_filter`).
+  Three buttons: **Sperren**, **Entsperren**, **Löschen**. Before it acts the
+  page lists who is affected; *Löschen* asks the operator to type the
+  **number** of accounts. Afterwards one line per account: done, or refused
+  with the reason.
+- **CLI:** `oaap user lock|unlock|delete --tenant <t> [--prefix <p>]
+  [--search <s>] [--role <r>]`; without `--yes` it only prints who would be
+  affected.
+- **Same rules as for one user**, checked per account in identity, never in
+  the portal: not the own account, never a `server_admin`, never the last
+  `tenant_admin` of a tenant that goes on, never a user with a working API
+  key; a `tenant_admin` acts only inside their own tenant, a `server_admin`
+  anywhere. Each account writes its own audit line
+  (`user.delete` / `user.lock` / `user.unlock`, detail "gesammelt, n von m").
+
+**T6 — all or nothing, or each on its own.** The tenant rollback (§18) is
+all or nothing: one refusal deletes nobody. For a selection in the user
+list that is unhelpful (one trainee with an API key blocks the whole
+class). *Recommendation: each on its own, with the per-account result
+shown; the preview already names who will be refused and why.*
+
+**T7 — accounts without a build.** The same `accounts.batch` (names, roles,
+dates, handout) as a portal action and `oaap user add-batch` for a tenant
+that already exists — latecomers, or a training in a long-lived tenant.
+*Recommendation: yes, stage 2; it is the same function, one more door.*
+
+**T8 — realm tenants.** A tenant with its own realm (`idp.provision`) keeps
+its persons in the realm, and OAAP never creates, changes or removes a
+person there (connector contract, `users` in `never`). `accounts.batch` is
+therefore **refused** in a profile that also provisions a realm, and the
+build page says why. Training tenants sign in with OAAP accounts.
+*Recommendation: keep it so; a training profile has no realm step.*
+
+### 19.7 Stages
+
+1. `accounts.batch` in the core and the CLI, handout file, `made`,
+   rollback deletes them; a profile `schulung` 1.0.0 in
+   `oaap-docs/szenarien/profile/` (tenant, face, address, policy, the
+   course apps chosen at the start, participant accounts, backup check — no
+   realm, no waiting step for an administrator: the operator is
+   `server_admin`).
+2. Portal: the handout download on the build page (ZIP, optional
+   password), the three buttons of T5; T7 if decided.
+3. The bulk actions of 19.6 in the portal user list and the CLI.
+
+**Tests (bait tests at every door):** a range that collides with an existing
+name refuses the start and creates nobody; `tenant_admin`/`server_admin` in
+`roles` refused; a password never appears in the state file, the audit log,
+a note or a job status; the handout is fetched once; an interrupted step
+continued creates no account twice and loses no password; rollback deletes
+the build's accounts and keeps one somebody promoted; the bulk delete
+refuses the last `tenant_admin`, an account with an API key and the own
+account, each named, and deletes the rest (T6); a `tenant_admin` cannot
+select accounts of another tenant (the bait is a name from the other
+tenant in the request).
+
 ## Zusammenfassung für Jörg (Deutsch)
 
 **Was das ist:** Ein **Profil** ist eine kleine Datei auf dem Knoten. Sie sagt,
@@ -760,3 +960,46 @@ erzeugt, klären wir zuerst mit dem App-Autor.
   Realm bleiben. Ohne Haken lehnt der Rückbau gleich zu Beginn ab und nennt
   die Konten, statt auf halbem Weg stehen zu bleiben.
 
+
+**§19 Entwurf (19.12., CS 1209): Teilnehmerkonten im Aufbau, Benutzer gesammelt sperren und löschen.**
+Nichts davon ist gebaut, die Fragen T1–T8 entscheidest du.
+
+- **Wozu:** Je Schulung ein eigener Mandant, per Rezept auf- und abgebaut.
+  Aufbau und Abriss gibt es; es fehlen die Teilnehmerkonten.
+- **Neuer Schritt `accounts.batch`:** Vorsilbe und Bereich von bis
+  (`trainee` 1–12 → `trainee01` … `trainee12`), Rollen, OAAP-Gruppen,
+  Anzeigename „Teilnehmer {nn}“. Jedes Konto hat ein eigenes Startpasswort
+  und muss es beim ersten Anmelden ändern (immer, nicht abschaltbar).
+  Verwalterrollen sind ausgeschlossen. Die Bausteine kommen aus der Kohorte.
+- **Teilnehmerliste:** einmal, als ZIP mit einer CSV; mit einem Passwort, das
+  du beim Holen eingibst, ist sie AES-256-verschlüsselt. Der Knoten behält nur
+  Hashes, im Zustand des Aufbaus steht nie ein Passwort.
+- **Lebenszeit:** optional sperren bzw. löschen nach z. B. 14 Tagen; der
+  tägliche Lauf dafür existiert schon und gilt für alle Benutzer.
+- **Abriss:** Die Konten dieses Schritts gehören dem Aufbau und gehen beim
+  Rückbau mit, ohne zusätzlichen Haken.
+- **Dein zweiter Wunsch, OAAP-Benutzer löschen:** Einzeln geht es schon
+  (Portal *Benutzer* → Benutzer → *Benutzer löschen*, `oaap user delete`).
+  Verweigert wird es beim eigenen Konto, bei `server_admin`, beim **letzten
+  `tenant_admin`** eines Mandanten und solange ein **gültiger API-Schlüssel**
+  da ist – vermutlich daher der Eindruck. Neu: in der Benutzerliste mehrere
+  ankreuzen und dann **Sperren**, **Entsperren** oder **Löschen**, mit Vorschau,
+  wer betroffen ist und wer warum nicht; dazu `oaap user lock|unlock|delete`
+  mit Filtern.
+- **Offene Fragen:**
+  - **T1** Namen sind auf dem ganzen Knoten eindeutig: Vorsilbe mit Kürzel
+    (`kurs1-tn01`, empfohlen) oder schlicht `trainee01`.
+  - **T2** Bereich von bis statt Anzahl (empfohlen, für Nachzügler).
+  - **T3** zusätzlich eine druckbare Seite je Teilnehmer (Stufe 2).
+  - **T4** Sperr- und Löschfristen ab einem Kursende, das das Formular abfragt
+    (empfohlen).
+  - **T5** Teilnehmer sperren/löschen auf der Aufbau-Seite, ohne den Mandanten
+    abzureißen (empfohlen).
+  - **T6** gesammeltes Löschen je Konto einzeln statt „alle oder keiner“
+    (empfohlen).
+  - **T7** dieselben Konten auch für einen bestehenden Mandanten, ohne Aufbau
+    (Stufe 2).
+  - **T8** kein `accounts.batch` in Mandanten mit eigenem Realm (empfohlen;
+    Schulungsmandanten melden sich über OAAP an).
+- **Stufen:** 1 Schritt + Kommandozeile + Profil `schulung`; 2 Portal
+  (Liste holen, Teilnehmer-Knöpfe); 3 gesammelte Aktionen in der Benutzerliste.
