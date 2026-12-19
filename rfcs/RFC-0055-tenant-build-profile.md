@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted (2026-10-03)** — Jörg decided the four open questions
   of idea I-33 one by one (§9). **Stages 1–4 built (2026-10-03, §10–§13); profile upload and
-  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Draft (2026-12-19), T1–T8 open.**
+  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8), not built yet.**
 - **Date:** 2026-10-03
 - **Authors:** Jörg (the wish: build tenants from portal or app), Claude
   (survey of today's steps, write-up)
@@ -628,10 +628,10 @@ Found with `kit1` on oaapx01 (RFC-0104, 2026-11-19).
   `user.delete` with "Rückbau des Mandanten" into the tenant log. The
   preview (`rollback` without `--yes`) names the accounts.
 
-## 19. Participant accounts in a build, and accounts handled in bulk (Draft, 2026-12-19, CS 1209)
+## 19. Participant accounts in a build, and accounts handled in bulk (Accepted 2026-12-19, CS 1209)
 
-**Status of this section: Draft.** Nothing here is built. Open decisions
-are numbered T1–T8; Jörg decides them.
+**Status of this section: Accepted (2026-12-19).** Jörg took T1–T8 as
+recommended ("Wie empfohlen", §19.8). Nothing here is built yet.
 
 ### 19.1 Why
 
@@ -828,6 +828,23 @@ account, each named, and deletes the rest (T6); a `tenant_admin` cannot
 select accounts of another tenant (the bait is a name from the other
 tenant in the request).
 
+### 19.8 Decided (Jörg, 2026-12-19: "Wie empfohlen")
+
+- **T1** names carry the label: the profile default prefix is `{label}-tn`
+  (`kurs1-tn01`), changeable in the form; a range that touches any existing
+  name on the node refuses the start.
+- **T2** a range `from`/`to`, not a count.
+- **T3** the ZIP with the CSV in stage 1; a printable page per participant
+  in stage 2.
+- **T4** a parameter `ends` (default start + 7 days); `deactivate_after`
+  and `delete_after` count from it.
+- **T5** "Teilnehmer sperren / entsperren / löschen" on the build page,
+  for the accounts in the step's `made`, without a rollback.
+- **T6** bulk actions act on each account on its own and report each one.
+- **T7** `accounts.batch` also for an existing tenant (portal action and
+  `oaap user add-batch`), stage 2.
+- **T8** `accounts.batch` is refused in a profile that provisions a realm.
+
 ## Zusammenfassung für Jörg (Deutsch)
 
 **Was das ist:** Ein **Profil** ist eine kleine Datei auf dem Knoten. Sie sagt,
@@ -962,7 +979,7 @@ erzeugt, klären wir zuerst mit dem App-Autor.
 
 
 **§19 Entwurf (19.12., CS 1209): Teilnehmerkonten im Aufbau, Benutzer gesammelt sperren und löschen.**
-Nichts davon ist gebaut, die Fragen T1–T8 entscheidest du.
+Entschieden am 19.12. (Jörg: „Wie empfohlen“): T1–T8 wie empfohlen (§19.8). Gebaut ist noch nichts.
 
 - **Wozu:** Je Schulung ein eigener Mandant, per Rezept auf- und abgebaut.
   Aufbau und Abriss gibt es; es fehlen die Teilnehmerkonten.
