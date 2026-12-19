@@ -1,7 +1,7 @@
 # RFC-0155: AI Points and Load — Making Model Use Visible Next to the Light, Through the Whole Gateway Chain
 
-- **Status:** **Draft (2026-12-19)**. Open decisions D1–D10 (§10), each with a recommendation.
-  Nothing built.
+- **Status:** **Accepted (2026-12-19)**. D1–D10 decided as recommended (Jörg: „Wie empfohlen“,
+  CS 1212). Nothing built yet; stage 1 starts on Jörg's word.
 - **Date:** 2026-12-19
 - **Authors:**
   - Jörg: the requirement (conversation of 2026-12-19, idea I-99). Users already handle the
@@ -177,9 +177,9 @@ is its own RFC.
 - **Points are not a permission.** A budget in points limits use like the token budget does; it
   never opens a model the light forbids.
 
-## 10. Decisions (open)
+## 10. Decisions (decided 2026-12-19, all as recommended)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 | --- | --- | --- |
 | D1 | Add a declared weight to "volume, never money"? | Yes — points, no currency anywhere in OAAP; an external report may translate |
 | D2 | Name of the unit and how the chat shows it | „Punkte“ (UI: „KI-Punkte“ where ambiguous); the chat shows one number per typical answer (500 in, 500 out) in the list, `in`/`out` folded |
@@ -192,7 +192,7 @@ is its own RFC.
 | D9 | Budgets in points | Yes, monthly per key, in stage 5; the lifetime token budget stays |
 | D10 | Chat and cheaper models | Suggest (same or stricter light, needed properties), never switch automatically |
 
-## 11. Stages (proposed)
+## 11. Stages
 
 1. **Points in the gateway:** rate per supplier in the app (and setup door), points on the usage
    record with rate snapshot, `/v1/models`, answer fields and headers, `/v1/usage`,
@@ -257,11 +257,12 @@ selbst um.
 **Arbeit in ruhige Zeiten schieben** ist Sache des Aufrufers, etwa eines Node-RED-Flows. Das Gateway
 sagt ihm über `GET /v1/oaap/load`, wann es günstig ist. Monatsbudgets in Punkten kommen in Stufe 5.
 
-Zwei frühere Sätze werden **bewusst gelockert** und brauchen dein Wort (D1):
+Zwei frühere Sätze werden **bewusst gelockert** (D1, von Jörg am 19.12. so entschieden):
 
 - RFC-0064 „zählt Verbrauch, bewertet ihn nie“: Es bleibt kein Geld, aber ein erklärtes Gewicht.
 - „Kein Kostenabgleich zwischen den Stufen“: Die Bücher werden weiter nicht abgeglichen, nur die
   Erklärung wird weitergereicht.
 
 Stufen: (1) Punkte im Gateway, (2) im Chat, (3) Kette, (4) Last mit Plan, danach optional live,
-(5) Budgets und Verschieben. Offen sind D1–D10, jeweils mit Empfehlung.
+(5) Budgets und Verschieben. D1–D10 sind am 19.12. wie empfohlen entschieden (CS 1212); gebaut
+ist noch nichts, Stufe 1 beginnt auf Jörgs Wort.
