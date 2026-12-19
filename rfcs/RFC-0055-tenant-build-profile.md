@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted (2026-10-03)** — Jörg decided the four open questions
   of idea I-33 one by one (§9). **Stages 1–4 built (2026-10-03, §10–§13); profile upload and
-  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8), not built yet.**
+  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8); stage 1 built (reference 0.1.524, CS 1210), not yet measured on a node.**
 - **Date:** 2026-10-03
 - **Authors:** Jörg (the wish: build tenants from portal or app), Claude
   (survey of today's steps, write-up)
@@ -631,7 +631,8 @@ Found with `kit1` on oaapx01 (RFC-0104, 2026-11-19).
 ## 19. Participant accounts in a build, and accounts handled in bulk (Accepted 2026-12-19, CS 1209)
 
 **Status of this section: Accepted (2026-12-19).** Jörg took T1–T8 as
-recommended ("Wie empfohlen", §19.8). Nothing here is built yet.
+recommended ("Wie empfohlen", §19.8). **Stage 1 built** (reference 0.1.524,
+CS 1210, §19.9); not yet measured on a node. Stages 2 and 3 are not built.
 
 ### 19.1 Why
 
@@ -845,6 +846,60 @@ tenant in the request).
   `oaap user add-batch`), stage 2.
 - **T8** `accounts.batch` is refused in a profile that provisions a realm.
 
+### 19.9 Stage 1 as built (reference 0.1.524, CS 1210)
+
+- **Core (`tenant_build.py`):** step type `accounts.batch`; parameter kinds
+  `number` (whole number, optional `min`/`max`) and `date` (YYYY-MM-DD); a
+  text default may name `{label}` (T1, `"{label}-tn"`); `{nn}` in the
+  step's `display_name` is the number, never a parameter. The profile check
+  refuses the step before `tenant.create`, in any profile with an
+  `idp.provision` step (also one behind a tick, T8), and literal refused
+  roles. `batch_spec` turns the rendered arguments into names (width of
+  `to`, **at least two digits**: `trainee01`, not `trainee1`), roles,
+  groups and offsets; `batch_dates` computes `ends` (default start + 7
+  days) and the two dates, refusing a date not after today and a deletion
+  not after the deactivation. `support` is refused besides
+  `tenant_admin`/`server_admin`: it reads the node's health page, which no
+  participant should.
+- **Start (appctl, one door for CLI, portal and API):** every
+  `accounts.batch` of the plan is judged before anything runs, also in a
+  dry run: sound range and dates, roles identity knows, **no name of the
+  range anywhere on the node** (T1), and somewhere for the passwords. The
+  portal and the API have no participant list before stage 2, so a start
+  there of a profile with this step is refused with a sentence that names
+  the command line.
+- **Driver:** the check is PRESENT only when every name exists in this
+  tenant **and** is in the step's `made`; an account in another tenant is a
+  conflict. `do` opens the handout (`cohort.Handout`, `O_EXCL`, 0600, now
+  with its own columns `username, display_name, password, address`) before
+  the first account, creates each with `must_change_password: true`, the
+  dates and `schedule_reason: "Aufbau <build-id>"`, writes the row, then
+  `account:<name>` into `made` and saves (the engine hands drivers
+  `ctx["save"]` for this). An account of the range that exists in the
+  tenant this build made but is not in `made` (the process ended between
+  create and `made`) gets a **new** password into the current handout; one
+  from elsewhere is never adopted. The handout path is kept in the step
+  (`handouts`, a path, never a secret).
+- **CLI:** `oaap tenant build start|continue|confirm … [--handout-file
+  <path>]`; default `<build-id>-handout.csv` in the working directory, a
+  continue writes `-handout-2.csv`; never over an existing file, never into
+  the profile or build folders. The build print lists the handout files.
+- **Rollback:** `account:` entries are undone first (reverse order)
+  through identity's delete; an account somebody made
+  `tenant_admin`/`server_admin` is named and kept, an identity refusal
+  (working API key) stops the rollback with identity's reason. The
+  rollback's refusal "the tenant holds accounts" and the CLI preview leave
+  out the build's own participants, so `--purge-accounts` is not needed for
+  them.
+- **Profile** `oaap-docs/szenarien/profile/schulung.json` 1.0.0: tenant,
+  face, address, policy (no self-registration), the course apps chosen at
+  the start, participants (`{label}-tn`, 1 to 12, role `user`, locked 1 day
+  and deleted 14 days after `ends`), backup check. No realm, no waiting
+  step. Teardown: `oaap tenant build rollback <id> --purge-instances --yes`.
+- **Tests:** `test/test_tenant_build_accounts.py` (58 checks, bait tests at
+  the start, in the driver and in the rollback). Not yet: a measurement on
+  a node.
+
 ## Zusammenfassung für Jörg (Deutsch)
 
 **Was das ist:** Ein **Profil** ist eine kleine Datei auf dem Knoten. Sie sagt,
@@ -979,7 +1034,14 @@ erzeugt, klären wir zuerst mit dem App-Autor.
 
 
 **§19 Entwurf (19.12., CS 1209): Teilnehmerkonten im Aufbau, Benutzer gesammelt sperren und löschen.**
-Entschieden am 19.12. (Jörg: „Wie empfohlen“): T1–T8 wie empfohlen (§19.8). Gebaut ist noch nichts.
+Entschieden am 19.12. (Jörg: „Wie empfohlen“): T1–T8 wie empfohlen (§19.8).
+**Stufe 1 gebaut (0.1.524, CS 1210, §19.9), noch nicht auf einem Knoten
+gemessen:** Schritt `accounts.batch`, Teilnehmerliste als CSV-Datei (nur
+Kommandozeile), Rückbau löscht die Teilnehmer ohne `--purge-accounts`,
+Profil `schulung` 1.0.0. Zusätzlich zu `tenant_admin`/`server_admin` wird
+auch `support` als Teilnehmerrolle abgelehnt (sieht die Knotenübersicht).
+Im Portal wird ein Aufbau mit Teilnehmern bis Stufe 2 mit einem Satz
+abgelehnt.
 
 - **Wozu:** Je Schulung ein eigener Mandant, per Rezept auf- und abgebaut.
   Aufbau und Abriss gibt es; es fehlen die Teilnehmerkonten.
