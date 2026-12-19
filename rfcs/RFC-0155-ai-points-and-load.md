@@ -2,7 +2,9 @@
 
 - **Status:** **Accepted (2026-12-19)**. D1–D10 decided as recommended (Jörg: „Wie empfohlen“,
   CS 1212). **Stage 1 built** (CS 1213): spec `oaap.ai.gateway` 0.11.0 §5.2, reference
-  `ai-gateway` 0.20.0, tested locally, not yet on a node. Stages 2–5 open.
+  `ai-gateway` 0.20.0, tested locally, not yet on a node. **Stage 2 built** (CS 1214): reference
+  `chat` 0.36.0 (points under the answer, conversation sum, model list, „Mein Verbrauch“, saving
+  hint; the load hint waits for stage 4), tested locally, not yet on a node. Stages 3–5 open.
 - **Date:** 2026-12-19
 - **Authors:**
   - Jörg: the requirement (conversation of 2026-12-19, idea I-99). Users already handle the
@@ -267,4 +269,6 @@ Zwei frühere Sätze werden **bewusst gelockert** (D1, von Jörg am 19.12. so en
 Stufen: (1) Punkte im Gateway, (2) im Chat, (3) Kette, (4) Last mit Plan, danach optional live,
 (5) Budgets und Verschieben. D1–D10 sind am 19.12. wie empfohlen entschieden (CS 1212); gebaut
 war zunächst nichts. **Stufe 1 ist gebaut** (CS 1213): Spec 0.11.0 §5.2, ai-gateway 0.20.0, lokal
-getestet, noch auf keinem Knoten.
+getestet, noch auf keinem Knoten. **Stufe 2 ist gebaut** (CS 1214): chat 0.36.0 mit Punkten unter der
+Antwort, Summe je Gespräch, Punkten in der Modellauswahl, „Mein Verbrauch“ und Spar-Hinweis; der
+Lasthinweis folgt mit Stufe 4. Lokal getestet, noch auf keinem Knoten.
