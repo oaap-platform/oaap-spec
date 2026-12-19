@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted (2026-10-03)** — Jörg decided the four open questions
   of idea I-33 one by one (§9). **Stages 1–4 built (2026-10-03, §10–§13); profile upload and
-  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8); stage 1 built (reference 0.1.524, CS 1210) and measured on `oaap-test`.**
+  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8); stage 1 built (reference 0.1.524, CS 1210) and measured on `oaap-test`; stage 2 (portal, T3, T5, T7) built (reference 0.1.525, CS 1217) and measured on `oaap-test`.**
 - **Date:** 2026-10-03
 - **Authors:** Jörg (the wish: build tenants from portal or app), Claude
   (survey of today's steps, write-up)
@@ -933,6 +933,91 @@ tenant in the request).
   roles; covered by the test), the continue path with `-handout-2.csv`,
   the portal's refusal of a build with participants.
 
+### 19.11 Stage 2 as built (reference 0.1.525, CS 1217)
+
+- **The list of a portal build:** a build started, continued or confirmed
+  from the portal (spool action `tenant-build`) writes its participant list
+  into its own job folder (`jobs/<job>/handout.csv`, 0600) -- the place the
+  cohort lists already use, shredded after 24 hours if nobody fetches it.
+  The refusal of stage 1 is gone; the job's result says whether a list was
+  written. The step keeps the path in `handouts` as before.
+- **Fetching it (portal, build page, card "Teilnehmer"):** "Teilnehmerliste
+  holen" with an optional ZIP password (at least 8 characters; empty =
+  unencrypted, the response is then marked `X-OAAP-Handout: unencrypted`).
+  The same one-time claim as a cohort list (`claim_handout`: atomic rename,
+  ZIP, shred). The fetch is noted beside the job (`fetched.json`: who,
+  when, encrypted -- never a password) and in the audit log
+  (`tenant.build.handout`, `user.add-batch.handout`). The page then says
+  "geholt am … von …". A list written by the command line is named with its
+  path and is never fetchable in the portal.
+- **T3:** the ZIP carries `zettel.html` beside the CSV: one printable page
+  per participant (address, user name, start password, a page break
+  between them; all fields escaped). Only lists with the build's columns
+  get it; a cohort list stays as it was.
+- **T5 (build page, same card):** "Teilnehmer sperren", "Teilnehmer
+  entsperren", "Teilnehmer löschen" for the accounts in the step's `made`.
+  Deleting needs the number of accounts typed in. Core
+  `tenant_build_participants(build, lock|unlock|delete)`, `server_admin`
+  only; the spool op `participants` of action `tenant-build`; CLI `oaap
+  tenant build participants <id> --do lock|unlock|delete [--yes]` (without
+  `--yes` a preview). Lock/unlock keeps the dates. No rollback, the tenant
+  stays.
+- **T6:** each account on its own: one already gone counts as done; one
+  somebody made `tenant_admin`/`server_admin` is kept and named; identity's
+  refusal (a working API key) keeps that account with identity's reason.
+  The result is a line "n von m Teilnehmerkonten gelöscht" and one line per
+  account not done; one audit line `tenant.build.participants` (`partial`
+  when not all).
+- **T7:** `user_add_batch(tenant, …)` for an existing tenant, with the
+  checks of the step (range, roles, dates, no name of the range anywhere on
+  the node, the list opened before the first account; stops at the first
+  failure and keeps what it made in the list). Prefix default `<label>-tn`;
+  reason "Teilnehmer <date> (<who>)". Doors: portal Benutzer ->
+  "Teilnehmer anlegen" (`/users/participants`, spool action `user-batch`;
+  a `server_admin` must choose the tenant -- nothing is preselected and an
+  empty choice is refused, never silently the node's tenant; a
+  `tenant_admin` always acts in their own, whatever the form names; only
+  the requester or a `server_admin` fetches the list) and CLI `oaap user
+  add-batch --tenant … [--prefix --from --to --roles --groups
+  --display-name --ends --deactivate-after --delete-after --handout-file]`
+  (default file `<label>-teilnehmer-<date>.csv` in the working directory).
+- **T8:** refused for a tenant whose sign-in is a realm (connector set).
+- **Tests:** `test/test_tenant_build_participants.py` (54 checks, one skipped without pyzipper: core,
+  add-batch with baits, the ZIP and its pages, the pages with baits --
+  foreign origin, a job id of another build, a wrong count, an unknown
+  verb, a `tenant_admin` naming another tenant, somebody else fetching the
+  list).
+
+### 19.12 Measured on `oaap-test` (2026-12-19, CS 1217)
+
+- **Through the real spool (as the portal asks):** build `schulung` with
+  two participants -> done in 11 s, list in the job folder (0600, four
+  columns), no password in build state, views, audit log or logs;
+  participants locked and unlocked (dates kept); `user-batch` added
+  `s1217-nach03`/`-04` with list; a range whose names exist refused, nobody
+  made.
+- **CLI:** `participants --do delete` without `--yes` previews; `user
+  add-batch` writes the list owned by the operator (0600); refused for
+  `vuebung` (realm, T8).
+- **In the portal (Jörg signed in as `oaap-admin`, Claude clicked):** the
+  card shows the list as ready; fetched with a password -> AES ZIP (method
+  99) with `handout.csv` and `zettel.html`; a second fetch gets nothing; the
+  job folder holds no list afterwards; the audit log notes the fetch,
+  encrypted. "Teilnehmer sperren" -> "2 von 2 Teilnehmerkonten gesperrt";
+  delete with a wrong count -> refused, nothing deleted; with the count ->
+  "2 von 2 … gelöscht". "Teilnehmer anlegen" for `s1217` -> two accounts,
+  list fetched unencrypted (marked), second fetch nothing.
+- **Findings, fixed before the commit:** (1) "1 Teilnehmerkonten … bis …"
+  for a single account. (2) The tenant field preselected the first tenant
+  and an empty choice fell back to the node's tenant -- now nothing is
+  preselected and an empty choice is refused. (3) "geholt am" showed the
+  raw ISO time; now `YYYY-MM-DD HH:MM UTC`. (4) The fetch marker was first
+  named `handout.fetched.json`; an existing test requires that no file
+  named `handout*` remains after a fetch -- renamed to `fetched.json`.
+- **Not measured:** a login with a start password, a promoted account kept
+  (covered by the test), a `tenant_admin` using "Teilnehmer anlegen" in
+  the browser (covered by the test).
+
 ## Zusammenfassung für Jörg (Deutsch)
 
 **Was das ist:** Ein **Profil** ist eine kleine Datei auf dem Knoten. Sie sagt,
@@ -1082,6 +1167,24 @@ behoben: die Rückbau-Vorschau beachtet jetzt `--purge-instances` und
 „austeilen“, und der Ablehnungssatz zu `support` passt. Nicht gemessen:
 Anmeldung mit Startpasswort, befördertes Konto, Fortsetzen mit zweiter
 Liste, Portal-Ablehnung.
+
+**Stufe 2 gebaut (0.1.525, CS 1217, §19.11) und auf oaap-test gemessen
+(§19.12):** Ein Aufbau aus dem Portal legt die Teilnehmerliste in seinen
+Auftragsordner. Auf der Aufbau-Seite gibt es die Karte „Teilnehmer“:
+**Teilnehmerliste holen** (einmal, als ZIP, wahlweise mit Passwort; im ZIP
+die CSV und `zettel.html` mit einer Druckseite je Teilnehmer, T3), danach
+„geholt am … von …“; dazu **Teilnehmer sperren / entsperren / löschen**
+(T5, Löschen nur mit eingetippter Zahl), jedes Konto für sich mit Ergebnis
+je Konto (T6). Unter *Benutzer* → **Teilnehmer anlegen** für einen
+bestehenden Mandanten (T7), auch für dessen `tenant_admin` (immer im
+eigenen Mandanten); auf der Kommandozeile `oaap user add-batch` und `oaap
+tenant build participants <id> --do …`. In Mandanten mit eigenem Realm
+abgelehnt (T8). Gemessen im Browser (du angemeldet als oaap-admin):
+Liste mit Passwort geholt (AES), zweites Holen leer, Sperren und Löschen
+per Knopf, Teilnehmer anlegen. Vier kleine Befunde gleich behoben
+(Einzahl „1 Teilnehmerkonto“, Mandant nicht mehr vorausgewählt, Uhrzeit
+lesbar, Vermerkdatei umbenannt). Offen bleibt Stufe 3: gesammelte Aktionen
+in der Benutzerliste.
 
 - **Wozu:** Je Schulung ein eigener Mandant, per Rezept auf- und abgebaut.
   Aufbau und Abriss gibt es; es fehlen die Teilnehmerkonten.
