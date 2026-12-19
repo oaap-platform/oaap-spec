@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted (2026-10-03)** — Jörg decided the four open questions
   of idea I-33 one by one (§9). **Stages 1–4 built (2026-10-03, §10–§13); profile upload and
-  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8); stage 1 built (reference 0.1.524, CS 1210), not yet measured on a node.**
+  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8); stage 1 built (reference 0.1.524, CS 1210) and measured on `oaap-test`.**
 - **Date:** 2026-10-03
 - **Authors:** Jörg (the wish: build tenants from portal or app), Claude
   (survey of today's steps, write-up)
@@ -632,7 +632,8 @@ Found with `kit1` on oaapx01 (RFC-0104, 2026-11-19).
 
 **Status of this section: Accepted (2026-12-19).** Jörg took T1–T8 as
 recommended ("Wie empfohlen", §19.8). **Stage 1 built** (reference 0.1.524,
-CS 1210, §19.9); not yet measured on a node. Stages 2 and 3 are not built.
+CS 1210, §19.9) and measured on `oaap-test` (§19.10). Stages 2 and 3 are
+not built.
 
 ### 19.1 Why
 
@@ -896,9 +897,41 @@ tenant in the request).
   the start, participants (`{label}-tn`, 1 to 12, role `user`, locked 1 day
   and deleted 14 days after `ends`), backup check. No realm, no waiting
   step. Teardown: `oaap tenant build rollback <id> --purge-instances --yes`.
-- **Tests:** `test/test_tenant_build_accounts.py` (58 checks, bait tests at
-  the start, in the driver and in the rollback). Not yet: a measurement on
-  a node.
+- **Tests:** `test/test_tenant_build_accounts.py` (65 checks, bait tests at
+  the start, in the driver and in the rollback; section G from the
+  measurement, §19.10).
+
+### 19.10 Measured on `oaap-test` (2026-12-19, CS 1210)
+
+- **Build:** `oaap tenant build start schulung --param label=sk1210
+  --param title=… --param apps=wegweiser --param to=3` -> DONE in about one
+  minute: tenant, face, address, policy, instance `sk1210-wegweiser`,
+  `sk1210-tn01` to `-tn03` (role `user`, must change password, locked
+  2026-12-27, deleted 2027-01-09, reason "Aufbau <id>"), backup check. The
+  handout was written to the working directory as `<id>-handout.csv`, mode
+  0600, owned by the operator, columns username, display name, password,
+  address. None of the passwords appears in the build state, the data
+  folder or the platform logs (searched for each one).
+- **Baits on the node (all as `--dry-run`, nothing made):** a range that
+  overlaps existing accounts (names them), `tenant_admin`, `support`, an
+  unknown role, a handout over an existing file, a handout in the profile
+  folder, a course end in the past, deletion before locking, 300 accounts.
+- **Rollback** `--purge-instances --yes` after one participant had been
+  deleted by hand: ROLLED-BACK; accounts, instance, container and tenant
+  gone (165 -> 162 accounts on the node). A second build without apps and
+  with two participants, rolled back the same way, after the fixes below.
+- **Findings, fixed in 0.1.524 before the push:** (1) the rollback preview
+  ignored `--purge-instances`/`--purge-accounts` and advised the flag that
+  had been given (old since 0.1.x, but the profile recommends exactly that
+  command); it now says the data / the other accounts are deleted. (2)
+  After a rollback the build print still said "hand them out"; now: the
+  passwords open nothing, delete the file. (3) The refusal for `support`
+  spoke of "the tenant's administrator"; now it names roles that
+  administer the tenant or see the whole node.
+- **Not measured:** a login with a start password (Claude does not enter
+  passwords), the "promoted account stays" rule (the CLI cannot change
+  roles; covered by the test), the continue path with `-handout-2.csv`,
+  the portal's refusal of a build with participants.
 
 ## Zusammenfassung für Jörg (Deutsch)
 
@@ -1035,13 +1068,20 @@ erzeugt, klären wir zuerst mit dem App-Autor.
 
 **§19 Entwurf (19.12., CS 1209): Teilnehmerkonten im Aufbau, Benutzer gesammelt sperren und löschen.**
 Entschieden am 19.12. (Jörg: „Wie empfohlen“): T1–T8 wie empfohlen (§19.8).
-**Stufe 1 gebaut (0.1.524, CS 1210, §19.9), noch nicht auf einem Knoten
-gemessen:** Schritt `accounts.batch`, Teilnehmerliste als CSV-Datei (nur
+**Stufe 1 gebaut (0.1.524, CS 1210, §19.9) und auf oaap-test gemessen
+(§19.10):** Schritt `accounts.batch`, Teilnehmerliste als CSV-Datei (nur
 Kommandozeile), Rückbau löscht die Teilnehmer ohne `--purge-accounts`,
 Profil `schulung` 1.0.0. Zusätzlich zu `tenant_admin`/`server_admin` wird
 auch `support` als Teilnehmerrolle abgelehnt (sieht die Knotenübersicht).
 Im Portal wird ein Aufbau mit Teilnehmern bis Stufe 2 mit einem Satz
-abgelehnt.
+abgelehnt. Messung: Aufbau mit Wegweiser und 3 Teilnehmern in etwa einer
+Minute, Liste mit Rechten 0600, kein Passwort im Zustand oder in Logs, neun
+Köder abgelehnt, Rückbau räumt alles ab. Drei kleine Befunde gleich
+behoben: die Rückbau-Vorschau beachtet jetzt `--purge-instances` und
+`--purge-accounts`, nach dem Rückbau heißt es „Liste löschen“ statt
+„austeilen“, und der Ablehnungssatz zu `support` passt. Nicht gemessen:
+Anmeldung mit Startpasswort, befördertes Konto, Fortsetzen mit zweiter
+Liste, Portal-Ablehnung.
 
 - **Wozu:** Je Schulung ein eigener Mandant, per Rezept auf- und abgebaut.
   Aufbau und Abriss gibt es; es fehlen die Teilnehmerkonten.
