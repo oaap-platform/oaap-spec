@@ -1,7 +1,7 @@
 # oaap.ai.gateway — AI Supply Behind One Keyed Endpoint
 
 - **ID:** `oaap.ai.gateway`
-- **Version:** 0.10.0 (**calls from a browser**: a key may name up to ten browser origins -- an https site, a page on the caller's own machine (`http://localhost`, `http://127.0.0.1`) or a browser extension -- that may call `/v1` with it (CORS); none by default, never `*`, the preflight answered for the origins of all valid keys, the response itself shown only to an origin of the key that was sent, §2.2, §9 test 18; additive, reference ai-gateway 0.19.0). 0.9.1 (a `supplier` of the setup door is `ready` when its test answers 2xx -- with the stored credentials, or without any when the supplier asks for none, a local Ollama; before, a supplier without credentials was never ready and a profile run waited forever, §7a, I-68; reference ai-gateway 0.14.0). 0.9.0 (the setup door **lists** its items: `GET ?kind=supplier|alias|client` without `id` -- names and lights, an alias with the worst (`light`) and the best (`light_min`) light its targets reach, a grant with its ceiling; never credentials or a supplier's address, §7a, RFC-0109 §4; reference ai-gateway 0.12.0). 0.8.0 (**model properties and client templates**: four properties per alias -- `tools`, `vision`, `context`, `output` -- set or unknown, never guessed, the weakest of the alias's targets, each with its origin; in `/v1/models` as `oaap_*` and through the setup door; client files built from templates as data, the key only as a placeholder, and a self-service path `/v1/oaap/client-config`, §3.1, §3.2, §9 tests 15-17, RFC-0106; additive, reference ai-gateway 0.11.0). 0.7.0 (**built from a profile**: a setup door with the kinds `supplier`, `alias` and `client`, and a grant of kind `client` that authorises a chat of the platform through the via door without a key, the person never recorded; a grant may carry the context `tenant`, §7a, RFC-0104; additive, reference ai-gateway 0.10.1). 0.6.0 (a request may carry `X-OAAP-Light`, an additional ceiling for that request only that can tighten the key's ceiling and never loosen it -- the light a person chose for a chat conversation, RFC-0101; usage rows record it, §7, §9 test 12; additive. 0.5.3: a key that names aliases it can never reach under its ceiling is still issued, but the operator is told so, at issuing, at changing the aliases and in the key list, §7 (L14); a supplier that is always stripped of sampling parameters stores that, §4.2 (L15) -- reference app 0.8.1). 0.5.2 (the aliases of a valid key **may be changed** without a
+- **Version:** 0.11.0 (**AI points**: a supplier may carry a rate in points per 1,000 input and per 1,000 output tokens, set by the operator and deliberately no currency; every call records the points of the target that answered at the rate and factor valid when it began, and answers, `/v1/models`, `/v1/usage` and the report carry them; no token counts, no points; a caller or supplier cannot set them; the light is untouched; §5.2, §9 tests 19-21, RFC-0155 stage 1; additive, reference ai-gateway 0.20.0). 0.10.0 (**calls from a browser**: a key may name up to ten browser origins -- an https site, a page on the caller's own machine (`http://localhost`, `http://127.0.0.1`) or a browser extension -- that may call `/v1` with it (CORS); none by default, never `*`, the preflight answered for the origins of all valid keys, the response itself shown only to an origin of the key that was sent, §2.2, §9 test 18; additive, reference ai-gateway 0.19.0). 0.9.1 (a `supplier` of the setup door is `ready` when its test answers 2xx -- with the stored credentials, or without any when the supplier asks for none, a local Ollama; before, a supplier without credentials was never ready and a profile run waited forever, §7a, I-68; reference ai-gateway 0.14.0). 0.9.0 (the setup door **lists** its items: `GET ?kind=supplier|alias|client` without `id` -- names and lights, an alias with the worst (`light`) and the best (`light_min`) light its targets reach, a grant with its ceiling; never credentials or a supplier's address, §7a, RFC-0109 §4; reference ai-gateway 0.12.0). 0.8.0 (**model properties and client templates**: four properties per alias -- `tools`, `vision`, `context`, `output` -- set or unknown, never guessed, the weakest of the alias's targets, each with its origin; in `/v1/models` as `oaap_*` and through the setup door; client files built from templates as data, the key only as a placeholder, and a self-service path `/v1/oaap/client-config`, §3.1, §3.2, §9 tests 15-17, RFC-0106; additive, reference ai-gateway 0.11.0). 0.7.0 (**built from a profile**: a setup door with the kinds `supplier`, `alias` and `client`, and a grant of kind `client` that authorises a chat of the platform through the via door without a key, the person never recorded; a grant may carry the context `tenant`, §7a, RFC-0104; additive, reference ai-gateway 0.10.1). 0.6.0 (a request may carry `X-OAAP-Light`, an additional ceiling for that request only that can tighten the key's ceiling and never loosen it -- the light a person chose for a chat conversation, RFC-0101; usage rows record it, §7, §9 test 12; additive. 0.5.3: a key that names aliases it can never reach under its ceiling is still issued, but the operator is told so, at issuing, at changing the aliases and in the key list, §7 (L14); a supplier that is always stripped of sampling parameters stores that, §4.2 (L15) -- reference app 0.8.1). 0.5.2 (the aliases of a valid key **may be changed** without a
   new secret, audited old → new, effective from the next request; light and
   release stay as issued, §2; additive. 0.5.1: a supplier may be marked to receive no sampling
   parameters, §4.2; additive. 0.5: keys may expire; keys issued for a cohort of a
@@ -330,7 +330,9 @@ no token counts, the record says so rather than guessing.
 
 - **Volume, never money.** A gateway counts calls, tokens and bytes. It
   does not price them; invoices and cost reports are produced outside
-  from its numbers (RFC-0064).
+  from its numbers (RFC-0064). Since 0.11 it adds one **declared weight**,
+  points (§5.2) — still no currency, no price and no invoice anywhere in
+  OAAP (RFC-0155 D1).
 - **Bytes are counted at the consumer side:** the request body the key
   holder sent and the response body they received — for a stream, the
   payload without transfer framing. Bytes are always known; tokens only
@@ -357,7 +359,8 @@ RFC-0022 §7 measures.
   `owner`, `key` (its label), `model` (the alias), `supplier`,
   `outcome`, `day`, `month`. Per group: `calls`, `in_tokens`,
   `out_tokens`, `calls_without_token_counts`, `bytes_up`, `bytes_down`,
-  `calls_without_bytes`. Grouping and filtering use the context
+  `calls_without_bytes`, and since 0.11 `points` and
+  `calls_without_points` (§5.2). Grouping and filtering use the context
   **copy** on the record (§5). An unknown parameter is refused, never
   ignored: a mistyped filter would otherwise bill everything.
 - **`complete_until`** in every answer (a header for CSV): the time up to
@@ -370,6 +373,55 @@ RFC-0022 §7 measures.
 - **Access:** the route is the operator's (`admin`); an external system
   calls it with a platform API key of a machine principal (RFC-0027).
   A consumer key never opens it.
+
+### 5.2 AI points (0.11, RFC-0155 stage 1)
+
+The light says **what may happen to the data**; points say **what a use
+weighs**. Both are declarations of the operator, and they stay apart.
+
+- **The rate lives on the supplier**, not on the alias: two numbers,
+  `points_in` and `points_out`, points per 1,000 input and per 1,000
+  output tokens, decimals allowed, `0` allowed ("costs nothing" is
+  information too). No rate means "without points", never zero. Both or
+  neither: a half rate would be a guess. Each operator sets the rates of
+  its own suppliers; a change is audited old → new and applies from the
+  next call. The setup door may bring a rate with a `supplier`
+  (`points_in`, `points_out`); a rate a human set is never overwritten
+  (`conflict`), a missing one is filled (§7a).
+- **Per call:** `points = in_tokens/1000 × points_in × factor +
+  out_tokens/1000 × points_out × factor`, rounded to two decimals, at the
+  rate of the target **that actually answered** — a failover to a heavier
+  target records the heavier points. The usage record keeps the points
+  **with the rate and the factor used**, both as they were when the call
+  began (the snapshot rule of §5 applied to the rate): changing a rate
+  never rewrites a past call. The factor is the load factor of RFC-0155
+  stage 4, bounded 0.5–2.0; until then it is `1`.
+- **Without token counts, no points** — never an estimate. A supplier that
+  reports only input tokens (embeddings) counts output as 0, which is then
+  true, not estimated.
+- **Not settable by a caller or supplier:** a request header or body field
+  claiming points is never read; a supplier's own `usage.oaap_points` is
+  replaced by this gateway's number (taking an upstream gateway's number
+  over is RFC-0155 stage 3).
+- **Answers:** a non-streamed answer carries `usage.oaap_points`; a
+  streamed answer carries it in the chunk that carries `usage`. Every
+  answer with a rate carries the header `X-OAAP-Points-Rate: in=<n>,
+  out=<n>, factor=<n>` (known when the call begins); a non-streamed answer
+  with points also `X-OAAP-Points: <n>`. Both headers are exposed to an
+  allowed browser origin (§2.2).
+- **`/v1/models`** carries per alias `oaap_points_in` / `oaap_points_out`
+  (the heaviest target this key can reach under its ceiling and the
+  request's `X-OAAP-Light`, what a call can cost at most — the reading of
+  the light) and `oaap_points_in_min` / `oaap_points_out_min` (the
+  lightest) — only when every reachable target has a rate.
+- **`/v1/usage`** adds `points` (total), `points_this_month` (UTC),
+  `calls_without_points` and per recent call `points`.
+- **The light is untouched:** ceiling, `X-OAAP-Light` and the light of an
+  alias are computed exactly as before. A light model is not more
+  permitted because it is cheap.
+- **No person:** nothing about points records a person at the gateway
+  (RFC-0104). A person's own consumption is kept, if at all, by the chat
+  and shown only to that person (RFC-0155 D8).
 
 ## 6. What a gateway must never record
 
@@ -643,6 +695,24 @@ manifest (`oaap.apps.runtime` 2.39).
     the operator's pages answer without `Access-Control-Allow-Origin`; `*`
     and `http://example.de` are refused as origins; once the key is
     revoked, the preflight answers as before (0.10).
+19. A supplier with rate 100/400 answering 11 input and 5 output tokens:
+    the answer carries `usage.oaap_points` 3.1, `X-OAAP-Points: 3.1` and
+    `X-OAAP-Points-Rate: in=100, out=400, factor=1`, a stream carries 3.1 in
+    its `usage` chunk, and the usage record holds 3.1 with rate and factor;
+    **bait:** a request with `X-OAAP-Points: 0` or `usage.oaap_points`, and
+    a supplier writing its own `usage.oaap_points`, change nothing; a
+    supplier without token counts yields no points and no `X-OAAP-Points`
+    (0.11).
+20. Changing a rate leaves every past record unchanged; an alias whose
+    first target fails records the second target's points; `/v1/models`
+    shows the heavier target as `oaap_points_*` and the lighter as
+    `oaap_points_*_min`, and no range when a reachable target has no rate;
+    lights in `/v1/models` are identical before and after any rate is set
+    (0.11).
+21. `/v1/usage` `points` and `/report/v1/usage` `points` equal the sum of
+    the records; `calls_without_points` counts the records without; the
+    setup door refuses a half rate and never overwrites a rate a human set
+    (0.11).
 
 ## 10. Dependencies
 
@@ -656,7 +726,9 @@ manifest (`oaap.apps.runtime` 2.39).
 ## Non-goals (version 0.1)
 
 - No training, no fine-tuning, no model management beyond aliases.
-- No cost reconciliation across layers (§5).
+- No cost reconciliation across layers (§5). Since 0.11 a gateway states
+  a declared weight (§5.2); passing a statement on is not reconciling two
+  ledgers (RFC-0155 §2).
 - No prompt content anywhere (§6).
 - No automatic failover outside a declared equivalence group (§3).
 - No entitlement derived from an OAAP session — the key is the
@@ -897,3 +969,23 @@ der mitgeschickte Schlüssel die Herkunft nennt. Änderungen stehen in der
 Prüfspur und gelten ab der nächsten Anfrage. Nur unter `/v1`; die Seiten des
 Betreibers antworten nie mit CORS. Wer die Seite öffnet, kann den Schlüssel
 lesen -- deshalb nur Schlüssel mit kleinem Budget und Ende eintragen.
+
+## Deutsche Zusammenfassung (0.11.0 — KI-Punkte)
+
+Neben der Ampel gibt es jetzt eine zweite Achse: **KI-Punkte**, was eine Nutzung wiegt. Jede
+Bezugsquelle kann einen Satz bekommen, Punkte je 1.000 Token Eingabe und je 1.000 Token Ausgabe.
+Den setzt der Betreiber; er ist bewusst **keine Währung**. Kein Satz heißt „ohne Punkte“, 0 heißt
+„kostet nichts“. Es gibt nur beide Zahlen oder keine.
+
+Jeder Aufruf speichert die Punkte des Ziels, **das wirklich geantwortet hat**, und dazu Satz und
+Faktor, die beim Start galten. Ein neuer Satz schreibt also nichts um. Ohne Token-Zahlen gibt es
+keine Punkte und keine Schätzung. Was ein Aufrufer oder eine Quelle selbst als Punkte schickt,
+zählt nicht. Der Faktor ist der Lastfaktor aus RFC-0155 Stufe 4; bis dahin steht er auf 1.
+
+Antworten tragen `usage.oaap_points` und die Kopfzeilen `X-OAAP-Points-Rate` und `X-OAAP-Points`.
+`/v1/models` nennt je Modellname das schwerste und das leichteste erreichbare Ziel. `/v1/usage`
+und `/report/v1/usage` zählen `points` und `calls_without_points`. Die Einrichtungstür kann einen
+Satz mitbringen und überschreibt nie einen, den ein Mensch gesetzt hat.
+
+Die Ampel bleibt, wie sie war, und eine Person kommt im Gateway nicht vor. Referenz: ai-gateway
+0.20.0.
