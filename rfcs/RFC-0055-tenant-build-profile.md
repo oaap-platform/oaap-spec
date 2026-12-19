@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted (2026-10-03)** — Jörg decided the four open questions
   of idea I-33 one by one (§9). **Stages 1–4 built (2026-10-03, §10–§13); profile upload and
-  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8); stage 1 built (reference 0.1.524, CS 1210) and measured on `oaap-test`; stage 2 (portal, T3, T5, T7) built (reference 0.1.525, CS 1217) and measured on `oaap-test`.**
+  app choice §14; choosing apps at the start §15 (2026-11-07); configuration values in a build §16 (2026-11-11); names an operator sets (`distinct`) and `--purge-accounts` §18 (2026-11-20).** **§19 participant accounts in a build and accounts in bulk: Accepted (2026-12-19, Jörg: „Wie empfohlen“ for T1–T8); stage 1 built (reference 0.1.524, CS 1210) and measured on `oaap-test`; stage 2 (portal, T3, T5, T7) built (reference 0.1.525, CS 1217) and measured on `oaap-test`; stage 3 (accounts in bulk, §19.6) built (reference 0.1.526, CS 1218) and measured on `oaap-test`. All stages of §19 built.**
 - **Date:** 2026-10-03
 - **Authors:** Jörg (the wish: build tenants from portal or app), Claude
   (survey of today's steps, write-up)
@@ -632,8 +632,9 @@ Found with `kit1` on oaapx01 (RFC-0104, 2026-11-19).
 
 **Status of this section: Accepted (2026-12-19).** Jörg took T1–T8 as
 recommended ("Wie empfohlen", §19.8). **Stage 1 built** (reference 0.1.524,
-CS 1210, §19.9) and measured on `oaap-test` (§19.10). Stages 2 and 3 are
-not built.
+CS 1210, §19.9) and measured on `oaap-test` (§19.10); **stage 2** (reference
+0.1.525, CS 1217, §19.11/§19.12) and **stage 3** (reference 0.1.526, CS 1218,
+§19.13/§19.14) too.
 
 ### 19.1 Why
 
@@ -1018,6 +1019,67 @@ tenant in the request).
   (covered by the test), a `tenant_admin` using "Teilnehmer anlegen" in
   the browser (covered by the test).
 
+### 19.13 Stage 3 as built (reference 0.1.526, CS 1218)
+
+- **The rules live in identity** (`POST /internal/users/bulk {actor, do,
+  usernames, dry}` -> one row per name `{user, ok, note}`). The portal and
+  the CLI only carry the selection. Per account, in this order: a name the
+  actor may not see -> "Benutzer nicht gefunden." (the same answer as for
+  one user, so a `tenant_admin` cannot probe another tenant); the own
+  account and any `server_admin` are never part of a selection, whatever
+  their state; an account already in the wanted state is "war schon …"
+  (ok, nothing written); for lock and delete the last tenant_admin of the
+  tenant stays (lock: the last *active* one), counted after the accounts of
+  the same selection already done -- of two tenant_admins in one selection
+  the second stays; delete refuses a working API key (identity's existing
+  rule). Lock/unlock change only `active` and keep the dates. Each account
+  acted on writes its own audit line `user.lock` / `user.unlock` /
+  `user.delete`, detail "gesammelt, n von m" (n = position in the
+  selection). At most 500 names; duplicates once.
+- **T6:** each account on its own; one refusal stops nobody else.
+- **Portal, Benutzer:** a tick per row, "alle gezeigten (n)" (the rows of
+  the page shown -- the filter of I-55 and its page), buttons *Sperren*,
+  *Entsperren*, *Löschen*. Every button first shows a preview (identity
+  with `dry`): per account what would happen or why not. *Löschen* asks
+  for the number of accounts that would go; the count is checked against
+  a fresh preview, so a list that changed in between is shown again, not
+  deleted. Afterwards a head line "n von m Benutzern …" and one row per
+  account. Same-origin check on both posts.
+- **CLI:** `oaap user lock|unlock|delete --tenant <t> [--prefix <p>]
+  [--search <s>] [--role <r>] [--state <s>] [--kind <k>] [--yes]`. A
+  selection always names one tenant; without `--yes` a preview, with it
+  the action and exit code 1 when not all were done. `oaap user delete
+  <name>` (one user, asks for the name) is unchanged; `lock`/`unlock` with
+  a single name is refused with a pointer.
+- **Tests:** `test/test_users_bulk.py` (45 checks: the CLI selection and its
+  refusals; identity's rules with the baits -- own account, server_admin,
+  two tenant_admins, a key holder, a name of another tenant asked by a
+  `tenant_admin`, a plain user, unknown verb, empty/oversized selection;
+  the pages -- preview first, wrong count deletes nothing, foreign origin,
+  the portal names no target role itself).
+
+### 19.14 Measured on `oaap-test` (2026-12-19, CS 1218)
+
+- **CLI:** `lock --tenant s1217 --prefix s1217-nach` previewed two, with
+  `--yes` locked both (dates kept), `unlock --yes` unlocked both; four
+  audit lines "gesammelt, 1/2 von 2". Without `--tenant` and with a single
+  name: refused. `lock --tenant default --role server_admin` (preview):
+  the own account and the server_admin `klicktest` named and refused.
+- **Portal (Jörg signed in as `oaap-admin`, Claude clicked):** two ticked
+  -> *Sperren* -> preview "2 von 2 … würden gesperrt" -> "2 von 2 Benutzern
+  gesperrt". "alle gezeigten (5)" -> *Löschen* -> preview of five; count 3
+  typed -> 400 "Zur Bestätigung genau 5 eintippen — nichts wurde
+  gelöscht.", nothing deleted. Three ticked, count 3 -> "3 von 3 Benutzern
+  gelöscht"; audit `user.delete` with id. No traceback in identity or
+  portal.
+- **Finding, fixed before the commit:** an already locked `server_admin`
+  was answered "war schon gesperrt" and counted among those that "would be
+  locked" -- the check for an unchanged state came before the rule. Now the
+  own account and a `server_admin` are refused first, whatever their state
+  (test added, measured again).
+- **Not measured:** a `tenant_admin` using the buttons in the browser and a
+  key holder in a real selection (both covered by the test).
+
 ## Zusammenfassung für Jörg (Deutsch)
 
 **Was das ist:** Ein **Profil** ist eine kleine Datei auf dem Knoten. Sie sagt,
@@ -1185,6 +1247,20 @@ per Knopf, Teilnehmer anlegen. Vier kleine Befunde gleich behoben
 (Einzahl „1 Teilnehmerkonto“, Mandant nicht mehr vorausgewählt, Uhrzeit
 lesbar, Vermerkdatei umbenannt). Offen bleibt Stufe 3: gesammelte Aktionen
 in der Benutzerliste.
+
+**Stufe 3 gebaut (0.1.526, CS 1218, §19.13) und auf oaap-test gemessen
+(§19.14):** Unter *Benutzer* hat jede Zeile ein Häkchen, dazu „alle
+gezeigten“ und die Knöpfe **Sperren**, **Entsperren**, **Löschen**. Jeder
+Knopf zeigt erst eine Vorschau: je Konto, was geschieht oder warum nicht.
+Löschen braucht die eingetippte Zahl. Danach eine Zeile je Konto. Auf der
+Kommandozeile `oaap user lock|unlock|delete --tenant … [--prefix …]`, ohne
+`--yes` nur Vorschau. Die Regeln prüft der Anmeldedienst (identity) je
+Konto, nicht das Portal: nie das eigene Konto, nie ein server_admin, nie
+der letzte tenant_admin, Löschen nicht bei gültigem API-Schlüssel, ein
+tenant_admin erreicht nur seinen Mandanten. Je Konto eine Zeile im
+Protokoll („gesammelt, n von m“). Ein Befund beim Messen gleich behoben:
+ein schon gesperrter server_admin galt als „war schon gesperrt“ statt als
+abgelehnt. Damit sind alle drei Stufen von §19 gebaut.
 
 - **Wozu:** Je Schulung ein eigener Mandant, per Rezept auf- und abgebaut.
   Aufbau und Abriss gibt es; es fehlen die Teilnehmerkonten.
