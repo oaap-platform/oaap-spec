@@ -1,8 +1,8 @@
 # oaap.core.management — The Tenant's Own Hand on the Platform, as an API
 
 - **ID:** `oaap.core.management`
-- **Version:** 0.1.4
-- **Maturity:** draft (0.1.4 gives the command list ONE set of state codes — §2.9; 0.1.3 adds a tenant owner's **service commands to other nodes**, REST and an MCP face — §2.9, RFC-0089 §12; 0.1.2 adds the **operator routes** for tenant builds — §2.8, RFC-0055 stage 2; 0.1.1 accepts a ZIP that holds the template in ONE
+- **Version:** 0.1.5
+- **Maturity:** draft (0.1.5 makes the MCP face a **source of the tenant's MCP gateway** — the chat reaches it with the person's login, no key — §2.9; 0.1.4 gives the command list ONE set of state codes — §2.9; 0.1.3 adds a tenant owner's **service commands to other nodes**, REST and an MCP face — §2.9, RFC-0089 §12; 0.1.2 adds the **operator routes** for tenant builds — §2.8, RFC-0055 stage 2; 0.1.1 accepts a ZIP that holds the template in ONE
   folder (§2.4), the way an explorer packs a folder; 0.1 is RFC-0046 stage 2: the cohort commands as a
   tenant-scoped JSON API, the job model they need, and the handout as a
   download. Users and single instances follow in later versions under the
@@ -246,6 +246,21 @@ tenant on another node (RFC-0089 §10) sends that node's opened tenant verbs
   them, and the MCP tool's description says what each means (0.1.4).
 - **The MCP send waits** up to 12 seconds for the host's sentence and the
   command's number; then it says the request was handed over.
+- **As a source of the MCP gateway (0.1.5).** On a hub, the platform
+  names the source `fleet-service` (app `oaap.core.fleet-service`) to
+  every MCP gateway of a tenant that has at least one link (RFC-0073 §3.6,
+  like `lage`); linking or unlinking rewrites the gateway's site. Its door
+  asks identity for the role `tenant_admin` at the gateway's tenant, goes
+  to the portal at `/fleet-service/mcp` and SETS `X-OAAP-Fleet-Tenant` to
+  that tenant. The portal serves the same two tools as `POST /mcp`, with
+  the same rules: the catalogue for whoever the door lets through (also
+  the discovery door's machine principal), a tool call only for a person
+  who is `tenant_admin` of exactly the door's tenant — anyone else gets a
+  sentence, never a job. No key and no `X-OAAP-API` header: the door is
+  the gateway's, and the gateway's own rules hold — the two tools reach a
+  chat only once its operator approves them into a view, and
+  `fleet_service_send` (`readOnlyHint: false`) is confirmed in the chat.
+  Without the door's header the path answers `403`.
 
 ## 3. Security requirements
 
@@ -346,6 +361,18 @@ Rolle steht nicht in der Anfrage, der Host liest sie aus dem Benutzerspeicher.
 Die Daten einer Instanz löscht ein Rückbau nur bei dem JSON-Wert `true`. Ein
 Fehler dabei gefunden und behoben: eine vom Host vor ihrem Zweig abgelehnte
 Anfrage hinterließ keinen Job-Status.
+
+## Deutsche Zusammenfassung (v0.1.5 — die Kommandos im Chat ohne Schlüssel)
+
+Auf einer Zentrale nennt die Plattform jedem MCP-Gateway eines Mandanten
+mit mindestens einer Verknüpfung die Quelle `fleet-service`. Dahinter
+liegen dieselben zwei Werkzeuge wie unter `/api/v1/tenant/mcp`, aber ohne
+Schlüssel: Die Tür des Gateways bringt die angemeldete Person mit. Ein
+Aufruf geht nur für den Besitzer (tenant_admin) genau dieses Mandanten
+durch, alle anderen sehen nur den Katalog. In den Chat kommen die
+Werkzeuge erst, wenn der Betreiber des Gateways sie in eine Sicht freigibt;
+Senden wird im Chat bestätigt. Verknüpfen oder Lösen schreibt die Site des
+Gateways neu.
 
 ## Deutsche Zusammenfassung (v0.1.3 — Service-Kommandos an andere Knoten)
 

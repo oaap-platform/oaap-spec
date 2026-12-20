@@ -737,6 +737,38 @@ hub, revoked afterwards):
   Tested: every state the hub can write has a code, the description names
   every code, the list carries codes only; three mutations turn it red.
 
+### 12.1 The chat without a key (2026-12-20, reference 0.1.533)
+
+What §12 left out: the hub portal is now a **source of the tenant's MCP
+gateway** (`oaap.core.management` 0.1.5 §2.9), the way the picture `lage`
+is (RFC-0142 §7). The platform names the source `fleet-service` to every
+MCP gateway of a hub tenant with at least one link; the gateway's door
+carries the signed-in person to the portal's `/fleet-service/mcp` and sets
+the gateway's tenant in `X-OAAP-Fleet-Tenant`. The two tools are the same
+as at `/api/v1/tenant/mcp`, so the chat finds them with the person's own
+login.
+
+- **D15 — Only where something is linked.** The source is named only on a
+  hub whose tenant has a link; elsewhere both tools would only say
+  „nothing linked“. Linking, unlinking, forgetting a node's key and the
+  minute's pruning rewrite the gateway's site.
+- **D16 — The door only narrows.** The door asks identity for
+  `tenant_admin` at the gateway's tenant; the portal checks again that the
+  person is `tenant_admin` of exactly that tenant. The catalogue is open to
+  whoever the door lets through (the discovery door carries the gateway's
+  machine principal); a tool call by anyone else gets a sentence and no
+  job. A `server_admin` stays with the page and the CLI (D11).
+- **D17 — The gateway's rules hold.** Nothing reaches a chat without the
+  operator approving it into a view; `fleet_service_send` is writing and
+  confirmed in the chat (RFC-0154). No automatic approval.
+
+Tested without a node: `test_fleet_cmd_door.py` (the list entry and the
+door blocks, rewrites on link changes, the refusal rule, the portal path
+for owner, user, server_admin, another tenant's owner and the machine
+principal); three mutations — the tenant check in the portal, the header
+the door sets, the rewrite after forgetting a key — each turn checks red.
+Not yet measured on a node.
+
 ## Zusammenfassung (deutsch)
 
 **Kommandos auf dem Flottenweg zum Knoten.** Heute fließen Gesundheitsdaten
@@ -896,8 +928,13 @@ Codes (waiting, accepted, done, failed, refused, ignored, no_answer) statt
 eines Gemischs mit „wartet“ und „keine Antwort“; die Werkzeugbeschreibung
 erklärt jeden Code auf Deutsch. Die Seite „Flotte“ bleibt bei den deutschen
 Wörtern.
-Offen: Der Chat findet die Werkzeuge noch nicht von selbst über das
-MCP-Gateway.
+**Chat ohne Schlüssel (0.1.533, §12.1):** Auf der Zentrale nennt die
+Plattform jedem MCP-Gateway eines verknüpften Mandanten die Quelle
+`fleet-service`, so wie die Lage. Die Tür bringt die angemeldete Person
+zum Portal; nur der Besitzer genau dieses Mandanten darf Werkzeuge
+aufrufen, alle anderen sehen nur den Katalog. Der Betreiber des Gateways
+gibt die zwei Werkzeuge in eine Sicht frei, Senden wird im Chat bestätigt.
+Getestet ohne Knoten, noch nicht auf einem Knoten gemessen.
 
 **Über die Brücke gemessen (20.12., oaapx01):** ping, status.send erledigt,
 backup.run abgelehnt (nicht angenommen); Neustart von oaap-web-help durch
