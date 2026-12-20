@@ -10,7 +10,7 @@
   L9), §11 — built and tested without a broker, not yet measured.
   **L6 built 2026-12-20** (reference 0.1.528, Jörg: „Bau L6“), §11.5.
   **L8 built 2026-12-20** (reference 0.1.531, Jörg: „Ok“ to the order
-  L8 next), §12 — tested without a broker, not yet measured.
+  L8 next), §12 — measured on oaap-demo 2026-12-20.
 - **Date:** 2026-11-16
 - **Authors:** Jörg (the need: reboot, backup, later a service portal for
   tenant owners, "on the same event-broker path the health data comes to
@@ -680,9 +680,33 @@ door under „Schnittstellen“.
 Tested without a broker: `test_fleet_cmd_api.py` (rules, REST door, MCP
 face, the host's command number); six mutations — the role check, the
 tenant filter, the link check, the opened-verb check, the field check and
-the stripped tenant id — each turn checks red. Not measured on the real
-path yet: it needs the hub (oaap-demo) on 0.1.531 and a key of the linked
-test tenant's owner.
+the stripped tenant id — each turn checks red.
+
+**Measured 2026-12-20 on the real path** (hub oaap-demo on 0.1.531, node
+oaap-test on 0.1.529; hub tenant `oaap-ops` linked to `vuebung` there,
+only `instance.restart` opened for it; a one-day key of the existing
+tenant_admin `oaap-ops-admin` with the role tenant_admin only, kept on the
+hub, revoked afterwards):
+
+- REST list: only the oaap-ops link, verbs `instance.restart`, the 22
+  instances of vuebung, the tenant's earlier commands. Refused with `400`
+  and the sentence: `instance.wake` (not opened), a field `scope`, the node
+  verb `reboot.cancel`, a node not linked. Without a key: `303` to the
+  login (the gateway, as for every `/api/v1/tenant` route).
+- REST send `instance.restart vuebung-aprobe`: `202`, the job `done` with
+  `command`; the node accepted, then `done` („restarted“) in about a
+  minute; the node's log names „oaap-ops-admin (tenant_admin oaap-ops, hub
+  oaap-demo)“.
+- MCP: `initialize`, `tools/list` (list reads, send writes), the refusal
+  of `instance.wake` as `isError` with the sentence, a send answered with
+  the command's number, `done` a minute later in `fleet_service_list`;
+  `GET` is `405`.
+- A second key, of `ais-admin` (tenant `ais`, not linked): empty lists,
+  the same send refused „nicht verknüpft“.
+- **Finding (small, not fixed):** the list's `state` is the raw value
+  (`accepted`, `done`, `refused`, `failed`, „wartet“, „keine Antwort“),
+  while the description of `fleet_service_list` names German words
+  (angenommen, erledigt, …). To be aligned with the next change.
 
 ## Zusammenfassung (deutsch)
 
@@ -831,8 +855,15 @@ auf anderen Knoten“ kann, geht jetzt auch über die Verwaltungs-API
 Mandanten-Besitzer; der Server-Admin bleibt bei Seite und CLI. Beide Türen
 legen denselben Auftrag ab wie die Karte, der Host prüft die Verknüpfung
 neu. Keine fremden Felder, nichts von anderen Mandanten, höchstens zehn
-wartende Kommandos. Noch nicht auf dem echten Weg gemessen; der Chat findet
-die Werkzeuge noch nicht von selbst über das MCP-Gateway.
+wartende Kommandos. **Gemessen 20.12.** an oaap-demo (0.1.531) mit einem
+Tagesschlüssel von oaap-ops-admin: REST und MCP listen nur die eigene
+Verknüpfung, lehnen Nicht-Freigegebenes, fremde Felder, Knotenverben und
+fremde Knoten mit Satz ab; zwei Neustarts von vuebung-aprobe auf oaap-test
+erledigt, im Knotenprotokoll als tenant_admin oaap-ops. Ein Schlüssel von
+ais-admin sieht nichts und darf nichts. Kleiner Befund: Die Liste nennt die
+Zustände englisch (done, refused …), die Werkzeugbeschreibung deutsch.
+Offen: Der Chat findet die Werkzeuge noch nicht von selbst über das
+MCP-Gateway.
 
 **Gemessen (R14, 20.12., §11.6):** Zentrale oaap-demo und Knoten oaap-test auf
 0.1.528. Ablehnung durch den Knoten, Besitzer-Kommando abgelehnt und
