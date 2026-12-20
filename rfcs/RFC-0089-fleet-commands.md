@@ -573,9 +573,41 @@ The minute run on the hub (§11 L2) also queues a notification
   `fleet_command_settle`; test `test_fleet_cmd_notice.py` (27 checks, seven
   mutations each turned a check red).
 
-Measured with R14 on the real path: an owner's command refused by the
-node → a mail to the hub tenant's tenant_admins; a command to a node that
-is off → „keine Antwort“ after the expiry.
+To be measured with R14 on the real path: an owner's command refused by
+the node → a mail to the hub tenant's tenant_admins; a command to a node
+that is off → „keine Antwort“ after the expiry (done, §11.6).
+
+### 11.6 R14 measured (2026-12-20, hub oaap-demo and node oaap-test on 0.1.528)
+
+`command.failed` was routed to a test list (subject prefix „[MESSUNG]“) on
+the hub and in the hub tenant `test`, and taken away afterwards.
+
+| Step | Result |
+|---|---|
+| Operator's `reboot.cancel`, verb refused on the node | refused at once; mail to the node's list 60 s later, wording as §11.5 |
+| Owner's `backup.tenant` (hub tenant `test` → `zzz-probe` on oaap-test), not opened for that tenant | refused; „gesendet“ and „abgelehnt [denied]“ in `test`'s own log; mail to `test`'s list with „Mandant: OAAP Testmandant“ and the sender as tenant_admin |
+| The same once opened (`accept backup.tenant --tenant zzz-probe`) | accepted → done (0.21 GB in 20 s), three lines in `test`'s log, no mail |
+| `ping --ttl 1m` to the node with commands off | „keine Antwort“ at the first minute run after expiry + 120 s; one mail |
+| A throwaway hub tenant linked, then removed (L5) | its link gone 48 s later, audited „Mandant oder Schlüssel nicht mehr da“ |
+| `fleet command remove oaap-test` (L1) | key and its one link gone; enable, key carried by pipe, ping done in 17 s |
+
+The owner's command was issued by calling the card's own function
+(`_fleet_command_service`) on the hub, not by a click in the portal; the
+card itself, and L4 (switch on and show the key once from the card), are
+left for Jörg's tests with a portal login.
+
+**Found — a backlog on the first run (not fixed yet, Jörg's call):** the
+hub went from 0.1.526 straight to 0.1.528. Its sent list held commands from
+5–15 December without the field `answer` that L2 (0.1.527) writes. The first
+settle took every old answer as new and L6 mailed ten of them — nine to the
+node's mandatory list (Serverbesitzer), one to `oaap-ops`. Once only: the
+entries now carry `answer`. A hub that has sent commands before 0.1.527
+would do the same. Also seen: enabling commands again starts with the
+default verbs (ping, status.send); the operator opens the rest anew — as
+designed, worth a word in the scenario.
+
+Still open: a hub restart and a node away for an hour (stage 1); stages
+2–4 through the bridge to oaapx01 (needs Jörg's word for oaapx01).
 
 ## Zusammenfassung (deutsch)
 
@@ -716,6 +748,15 @@ Knotens. Ist der Mandant inzwischen gelöscht, bekommt der Knoten sie.
 „Keine Antwort“ wird als solche benannt, nicht als Ablehnung. Erledigt und
 angenommen lösen keine Nachricht aus.
 
-**Nicht gebaut:** L8 API oder MCP-Werkzeug für Integratoren. **Zu messen später:** R14 mit den neuen
-Schritten, Neustart der Zentrale, Knoten eine Stunde weg, Stufen 2–4 über
-die Brücke.
+**Nicht gebaut:** L8 API oder MCP-Werkzeug für Integratoren.
+
+**Gemessen (R14, 20.12., §11.6):** Zentrale oaap-demo und Knoten oaap-test auf
+0.1.528. Ablehnung durch den Knoten, Besitzer-Kommando abgelehnt und
+erledigt, „keine Antwort“, Waisen (48 s) und `remove` laufen wie beschrieben;
+die Mails kamen an, Erfolg bleibt still. Das Besitzer-Kommando lief über die
+Funktion der Karte, nicht per Klick; Karte und Schlüssel im Portal (L4)
+testet Jörg. **Befund:** Beim ersten Abgleich nach dem Sprung 0.1.526 → 0.1.528
+hielt die Zentrale alte Antworten (5.–15.12.) für neu und schickte zehn
+Mails, neun an den Verteiler „Serverbesitzer“. Nur einmal, aber jede
+Zentrale mit älteren Kommandos täte es auch. **Offen:** Neustart der
+Zentrale, Knoten eine Stunde weg, Stufen 2–4 über die Brücke nach oaapx01.
