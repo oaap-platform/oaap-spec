@@ -8,6 +8,7 @@
   Jörg: „Weiter wie empfohlen“), §10. All stages built.
   **Gaps closed 2026-12-20** (reference 0.1.527; Jörg chose L1–L5, L7,
   L9), §11 — built and tested without a broker, not yet measured.
+  **L6 built 2026-12-20** (reference 0.1.528, Jörg: „Bau L6“), §11.5.
 - **Date:** 2026-11-16
 - **Authors:** Jörg (the need: reboot, backup, later a service portal for
   tenant owners, "on the same event-broker path the health data comes to
@@ -530,8 +531,7 @@ Hub: `oaap fleet command remove <node>`. The rest is unchanged.
 
 ### 11.3 Not built (for later, Jörg's call)
 
-- **L6** — a notification (RFC-0080) to the sender on `failed`,
-  `refused` or „keine Antwort“; today the card shows it.
+- ~~L6~~ — built, §11.5.
 - **L8** — a way for integrators and the chat (management API or MCP
   tool) to issue a tenant owner's command; a new capability, its own
   stage.
@@ -545,6 +545,37 @@ answer in the hub tenant's log; remove the key and see the links go; a
 deleted test tenant's link cleared within a minute. Still open from
 stage 1: a hub restart and a node away for an hour; stages 2–4 through
 the bridge to oaapx01.
+
+### 11.5 L6 — A notification when a command does not succeed (2026-12-20, reference 0.1.528)
+
+The minute run on the hub (§11 L2) also queues a notification
+(`oaap.core.notifications` 0.24) for each settle event whose state is
+`refused`, `failed` or „keine Antwort“; `accepted` and `done` are no news.
+
+- **Type** `command.failed`: operations, scope `tenant`, an event (once per
+  command and state; a late `failed` after „keine Antwort“ is told too).
+  Subject „Kommando ohne Erfolg: <verb> an <node>: <answer>“; the body
+  names the verb and its target, the node, the answer and its reason,
+  who sent it, when, until when, and the id; the link leads to `/flotte`.
+- **Who hears it:** the scope the command was sent for. A tenant owner's
+  command (stage 4) goes to that hub tenant's lists — its mandatory list
+  holds its tenant_admins, so the sender is among them; the node hears it
+  only through an explicit type line, like every tenant-scope type. The
+  operator's command goes to the node's lists (Serverbesitzer). If the hub
+  tenant was deleted meanwhile, the node's lists hear it rather than
+  nobody. It is a list notification, not a personal one: who issued the
+  command stands in the text; a person-bound recipient (as RFC-0143 for
+  instances) would be its own step.
+- **„keine Antwort“ is worded as what it is:** the node did not answer by
+  the expiry — not a refusal; it may be unreachable or have commands
+  switched off; the command is void, send it again if needed.
+- The rule is one pure function (`fleet_cmd.notice`), the queueing in
+  `fleet_command_settle`; test `test_fleet_cmd_notice.py` (27 checks, seven
+  mutations each turned a check red).
+
+Measured with R14 on the real path: an owner's command refused by the
+node → a mail to the hub tenant's tenant_admins; a command to a node that
+is off → „keine Antwort“ after the expiry.
 
 ## Zusammenfassung (deutsch)
 
@@ -675,7 +706,16 @@ dem echten Weg gemessen.
 - **L9:** Toter Zweig entfernt, Auswahllisten für Mandant und Instanz im
   Formular des Server-Admins.
 
-**Nicht gebaut:** L6 Benachrichtigung bei Fehlschlag, L8 API oder
-MCP-Werkzeug für Integratoren. **Zu messen später:** R14 mit den neuen
+**L6 gebaut (20.12.2026, Referenz 0.1.528), §11.5:** Lehnt ein Knoten ein
+Kommando ab, schlägt es fehl oder kommt bis zum Ablauf keine Antwort,
+verschickt die Zentrale eine Nachricht (Typ `command.failed`, Kategorie
+Betrieb). Beim Kommando eines Mandanten-Besitzers geht sie an den Verteiler
+dieses Mandanten, also an seine Mandanten-Admins und damit auch an den
+Absender. Beim Kommando des Betreibers geht sie an den Verteiler des
+Knotens. Ist der Mandant inzwischen gelöscht, bekommt der Knoten sie.
+„Keine Antwort“ wird als solche benannt, nicht als Ablehnung. Erledigt und
+angenommen lösen keine Nachricht aus.
+
+**Nicht gebaut:** L8 API oder MCP-Werkzeug für Integratoren. **Zu messen später:** R14 mit den neuen
 Schritten, Neustart der Zentrale, Knoten eine Stunde weg, Stufen 2–4 über
 die Brücke.
