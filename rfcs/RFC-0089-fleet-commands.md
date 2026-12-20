@@ -627,8 +627,13 @@ from the broker by a local firewall rule, alerts on a test list):
   answered the 90-minute one `done` and refused the other „abgelaufen“;
   `node.silent` closed.
 - **Finding:** the late refusal was mailed as well — one command, two
-  mails ("keine Antwort", then "abgelehnt"). Not changed; Jörg's call
-  whether a refusal that follows a "keine Antwort" should still be told.
+  mails ("keine Antwort", then "abgelehnt").
+
+**Fixed (0.1.530), Jörg: one mail per command.** Once "keine Antwort" was
+told for a command (`silent` in the sent list), a later answer — refused
+„abgelaufen“ or failed — is recorded (fleet audit, tenant log, sent list)
+but not told again (`fleet_cmd.notice`). Test `test_fleet_cmd_notice.py`
+part E.
 
 Still open: stages 2–4 through the bridge to oaapx01 (needs Jörg's word
 for oaapx01).
@@ -787,5 +792,5 @@ Zentrale die Antwort weiter fest (Protokoll, Liste), schickt aber keine
 Mail mehr. Gemessen 20.12.: Neustart der Zentrale mit wartendem Kommando übersteht
 es (erledigt nach Rückkehr); Knoten eine Stunde weg: „keine Antwort“ mit
 einer Mail, nach Rückkehr erledigt bzw. „abgelaufen“ abgelehnt – das
-meldet eine zweite Mail (Befund, Jörgs Entscheidung). **Offen:** Stufen
+meldete eine zweite Mail; seit 0.1.530 nur noch eine Mail je Kommando. **Offen:** Stufen
 2–4 über die Brücke nach oaapx01.
