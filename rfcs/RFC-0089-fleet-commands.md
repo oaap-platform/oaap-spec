@@ -729,7 +729,13 @@ hub, revoked afterwards):
 - **Finding (small, not fixed):** the list's `state` is the raw value
   (`accepted`, `done`, `refused`, `failed`, „wartet“, „keine Antwort“),
   while the description of `fleet_service_list` names German words
-  (angenommen, erledigt, …). To be aligned with the next change.
+  (angenommen, erledigt, …). **Aligned in 0.1.532:** the API answers one
+  set of English codes — `waiting`, `accepted`, `done`, `failed`,
+  `refused`, `ignored`, `no_answer` (`unknown` for anything else); the
+  hub's own rows and the page keep their words. The tool's description
+  says in German what each code means (`oaap.core.management` 0.1.4).
+  Tested: every state the hub can write has a code, the description names
+  every code, the list carries codes only; three mutations turn it red.
 
 ## Zusammenfassung (deutsch)
 
@@ -885,6 +891,11 @@ fremde Knoten mit Satz ab; zwei Neustarts von vuebung-aprobe auf oaap-test
 erledigt, im Knotenprotokoll als tenant_admin oaap-ops. Ein Schlüssel von
 ais-admin sieht nichts und darf nichts. Kleiner Befund: Die Liste nennt die
 Zustände englisch (done, refused …), die Werkzeugbeschreibung deutsch.
+**Angeglichen in 0.1.532:** REST und MCP liefern jetzt durchgehend englische
+Codes (waiting, accepted, done, failed, refused, ignored, no_answer) statt
+eines Gemischs mit „wartet“ und „keine Antwort“; die Werkzeugbeschreibung
+erklärt jeden Code auf Deutsch. Die Seite „Flotte“ bleibt bei den deutschen
+Wörtern.
 Offen: Der Chat findet die Werkzeuge noch nicht von selbst über das
 MCP-Gateway.
 

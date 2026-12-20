@@ -1,8 +1,8 @@
 # oaap.core.management — The Tenant's Own Hand on the Platform, as an API
 
 - **ID:** `oaap.core.management`
-- **Version:** 0.1.3
-- **Maturity:** draft (0.1.3 adds a tenant owner's **service commands to other nodes**, REST and an MCP face — §2.9, RFC-0089 §12; 0.1.2 adds the **operator routes** for tenant builds — §2.8, RFC-0055 stage 2; 0.1.1 accepts a ZIP that holds the template in ONE
+- **Version:** 0.1.4
+- **Maturity:** draft (0.1.4 gives the command list ONE set of state codes — §2.9; 0.1.3 adds a tenant owner's **service commands to other nodes**, REST and an MCP face — §2.9, RFC-0089 §12; 0.1.2 adds the **operator routes** for tenant builds — §2.8, RFC-0055 stage 2; 0.1.1 accepts a ZIP that holds the template in ONE
   folder (§2.4), the way an explorer packs a folder; 0.1 is RFC-0046 stage 2: the cohort commands as a
   tenant-scoped JSON API, the job model they need, and the handout as a
   download. Users and single instances follow in later versions under the
@@ -238,6 +238,12 @@ tenant on another node (RFC-0089 §10) sends that node's opened tenant verbs
   caller's own tenant id.
 - **A brake.** With 10 of the tenant's commands still waiting for an
   answer, a new one is `429`.
+- **State codes.** A command's `state` in the list is one of `waiting`
+  (sent, no answer, not expired), `accepted` (the node works on it),
+  `done`, `failed`, `refused` (checked by the node and not run, with a
+  reason), `ignored`, `no_answer` (nothing came back before expiry — not a
+  refusal); `unknown` for anything else. Codes, not words: programs read
+  them, and the MCP tool's description says what each means (0.1.4).
 - **The MCP send waits** up to 12 seconds for the host's sentence and the
   command's number; then it says the request was handed over.
 
