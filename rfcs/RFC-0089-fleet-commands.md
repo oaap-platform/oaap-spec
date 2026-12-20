@@ -9,6 +9,8 @@
   **Gaps closed 2026-12-20** (reference 0.1.527; Jörg chose L1–L5, L7,
   L9), §11 — built and tested without a broker, not yet measured.
   **L6 built 2026-12-20** (reference 0.1.528, Jörg: „Bau L6“), §11.5.
+  **L8 built 2026-12-20** (reference 0.1.531, Jörg: „Ok“ to the order
+  L8 next), §12 — tested without a broker, not yet measured.
 - **Date:** 2026-11-16
 - **Authors:** Jörg (the need: reboot, backup, later a service portal for
   tenant owners, "on the same event-broker path the health data comes to
@@ -532,9 +534,7 @@ Hub: `oaap fleet command remove <node>`. The rest is unchanged.
 ### 11.3 Not built (for later, Jörg's call)
 
 - ~~L6~~ — built, §11.5.
-- **L8** — a way for integrators and the chat (management API or MCP
-  tool) to issue a tenant owner's command; a new capability, its own
-  stage.
+- ~~L8~~ — built, §12.
 
 ### 11.4 To be measured (with the later tests)
 
@@ -637,6 +637,52 @@ part E.
 
 Still open: stages 2–4 through the bridge to oaapx01 (needs Jörg's word
 for oaapx01).
+
+## 12. L8 — A tenant owner's commands for integrators and the chat (2026-12-20, reference 0.1.531)
+
+The card „Service auf anderen Knoten“ (§10) gets a second and a third
+door, both under the management API (`oaap.core.management` 0.1.3 §2.9) and
+with the same key from „Zugänge“:
+
+- **REST:** `GET /api/v1/tenant/fleet-commands` (the caller's links with
+  the verbs both accepted and opened there and the reported instances; the
+  last 30 commands sent for the caller's tenant), `POST` the same path with
+  `{node, tenant, verb, instance}` → `202` and a job whose result names the
+  command.
+- **MCP:** `POST /api/v1/tenant/mcp`, JSON-RPC with JSON answers and no
+  session (like the twin's door): `fleet_service_list` reads,
+  `fleet_service_send` writes (`readOnlyHint: false`, so a gateway approves
+  it and the chat confirms each call). The send waits up to 12 s for the
+  host's sentence and the command's number.
+
+**Decided here, as the card already does (Jörg may change them):**
+
+- **D11 — Only the tenant owner.** A `server_admin` gets `403` on all
+  three; the operator sends from the page or the CLI. A key cannot carry
+  `server_admin` anyway (RFC-0027 D2), so no key ever sends a node verb.
+- **D12 — One way in.** Both doors write the same spool request as the
+  card (`action: fleet-command`, `op: service`); the host finds the link of
+  the actor's tenant again and fixes the scope to it. The portal's card,
+  the REST door and the MCP face read the same function
+  (`fleet_api.service_view`).
+- **D13 — Nothing beyond the card, nothing of others.** Fields other than
+  `node`, `tenant`, `verb`, `instance` are refused (`scope`, `for` above
+  all); the answers carry no other tenant's link or command and not the
+  caller's own tenant id.
+- **D14 — A brake:** with 10 of the tenant's commands still „wartet“ a new
+  one is refused (`429`).
+
+**Not in this stage:** the hub portal as a source of the tenant's MCP
+gateway (so the chat finds the tools without a key of its own) — today a
+client connects to `/api/v1/tenant/mcp` with a key; a page listing of the
+door under „Schnittstellen“.
+
+Tested without a broker: `test_fleet_cmd_api.py` (rules, REST door, MCP
+face, the host's command number); six mutations — the role check, the
+tenant filter, the link check, the opened-verb check, the field check and
+the stripped tenant id — each turn checks red. Not measured on the real
+path yet: it needs the hub (oaap-demo) on 0.1.531 and a key of the linked
+test tenant's owner.
 
 ## Zusammenfassung (deutsch)
 
@@ -777,7 +823,16 @@ Knotens. Ist der Mandant inzwischen gelöscht, bekommt der Knoten sie.
 „Keine Antwort“ wird als solche benannt, nicht als Ablehnung. Erledigt und
 angenommen lösen keine Nachricht aus.
 
-**Nicht gebaut:** L8 API oder MCP-Werkzeug für Integratoren.
+**L8 gebaut (20.12.2026, Referenz 0.1.531), §12:** Was die Karte „Service
+auf anderen Knoten“ kann, geht jetzt auch über die Verwaltungs-API
+(`/api/v1/tenant/fleet-commands`, Liste und Senden) und als MCP-Tür
+(`/api/v1/tenant/mcp`, Werkzeuge `fleet_service_list` und
+`fleet_service_send`), mit einem Schlüssel aus „Zugänge“. Nur für
+Mandanten-Besitzer; der Server-Admin bleibt bei Seite und CLI. Beide Türen
+legen denselben Auftrag ab wie die Karte, der Host prüft die Verknüpfung
+neu. Keine fremden Felder, nichts von anderen Mandanten, höchstens zehn
+wartende Kommandos. Noch nicht auf dem echten Weg gemessen; der Chat findet
+die Werkzeuge noch nicht von selbst über das MCP-Gateway.
 
 **Gemessen (R14, 20.12., §11.6):** Zentrale oaap-demo und Knoten oaap-test auf
 0.1.528. Ablehnung durch den Knoten, Besitzer-Kommando abgelehnt und

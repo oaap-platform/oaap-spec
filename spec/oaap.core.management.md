@@ -1,8 +1,8 @@
 # oaap.core.management — The Tenant's Own Hand on the Platform, as an API
 
 - **ID:** `oaap.core.management`
-- **Version:** 0.1.2
-- **Maturity:** draft (0.1.2 adds the **operator routes** for tenant builds — §2.8, RFC-0055 stage 2; 0.1.1 accepts a ZIP that holds the template in ONE
+- **Version:** 0.1.3
+- **Maturity:** draft (0.1.3 adds a tenant owner's **service commands to other nodes**, REST and an MCP face — §2.9, RFC-0089 §12; 0.1.2 adds the **operator routes** for tenant builds — §2.8, RFC-0055 stage 2; 0.1.1 accepts a ZIP that holds the template in ONE
   folder (§2.4), the way an explorer packs a folder; 0.1 is RFC-0046 stage 2: the cohort commands as a
   tenant-scoped JSON API, the job model they need, and the handout as a
   download. Users and single instances follow in later versions under the
@@ -214,6 +214,33 @@ with stricter doors.
   result; without it the caller polling the job would be told "no such job"
   for ever (found in 0.1.2; it held for the cohort routes too).
 
+### 2.9 Service commands to other nodes (RFC-0089 §12)
+
+On a fleet hub, a tenant owner whose tenant the hub's operator linked to a
+tenant on another node (RFC-0089 §10) sends that node's opened tenant verbs
+— the card „Service auf anderen Knoten“ as an API.
+
+| Call | Does |
+| --- | --- |
+| `GET /fleet-commands` | the caller's links (node, tenant there, the verbs both accepted and opened there, the instances it reported) and the last 30 commands sent for the caller's tenant with their state |
+| `POST /fleet-commands` `{node, tenant, verb, instance}` | send; `202` with a job (2.3) whose result names the command (`command`) |
+| `POST /mcp` | the same as an MCP face (JSON-RPC, JSON answers, no session): `fleet_service_list` (reads) and `fleet_service_send` (writes, `readOnlyHint: false`) |
+
+- **Doors.** Role `tenant_admin` only — a `server_admin` gets `403` and
+  sends from the page „Flotte“ or the CLI. Session or key as in 2.1; the
+  MCP face counts as a change (a session needs `X-OAAP-API: 1`).
+- **Nothing beyond the card.** `verb` is one of the four tenant verbs;
+  `instance` is required for the instance verbs and refused for
+  `backup.tenant`; any other field (`scope`, `for`, …) is `400`. The link is
+  looked up for the caller's own tenant; the host looks it up again and
+  fixes the scope to it.
+- **Nothing of others.** No other tenant's link or command, and not the
+  caller's own tenant id.
+- **A brake.** With 10 of the tenant's commands still waiting for an
+  answer, a new one is `429`.
+- **The MCP send waits** up to 12 seconds for the host's sentence and the
+  command's number; then it says the request was handed over.
+
 ## 3. Security requirements
 
 - The tenant comes from the caller's record only (2.1); a name that
@@ -313,3 +340,15 @@ Rolle steht nicht in der Anfrage, der Host liest sie aus dem Benutzerspeicher.
 Die Daten einer Instanz löscht ein Rückbau nur bei dem JSON-Wert `true`. Ein
 Fehler dabei gefunden und behoben: eine vom Host vor ihrem Zweig abgelehnte
 Anfrage hinterließ keinen Job-Status.
+
+## Deutsche Zusammenfassung (v0.1.3 — Service-Kommandos an andere Knoten)
+
+Was die Karte „Service auf anderen Knoten“ kann, geht jetzt auch über die
+API: `GET /api/v1/tenant/fleet-commands` zeigt die Verknüpfungen des eigenen
+Mandanten mit den dort freigegebenen Kommandos und den letzten Kommandos,
+`POST` sendet eines (Mandant sichern, Instanz neu starten, schlafen legen,
+wecken). Unter `/api/v1/tenant/mcp` dasselbe als MCP-Tür mit zwei
+Werkzeugen, Senden ist schreibend und wird im Chat bestätigt. Nur für
+Mandanten-Besitzer, mit Anmeldung oder Schlüssel aus „Zugänge“; keine
+fremden Felder, kein Blick auf andere Mandanten, höchstens zehn wartende
+Kommandos.
