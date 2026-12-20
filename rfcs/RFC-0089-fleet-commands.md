@@ -596,7 +596,7 @@ The owner's command was issued by calling the card's own function
 card itself, and L4 (switch on and show the key once from the card), are
 left for Jörg's tests with a portal login.
 
-**Found — a backlog on the first run (not fixed yet, Jörg's call):** the
+**Found — a backlog on the first run (fixed in 0.1.529, below):** the
 hub went from 0.1.526 straight to 0.1.528. Its sent list held commands from
 5–15 December without the field `answer` that L2 (0.1.527) writes. The first
 settle took every old answer as new and L6 mailed ten of them — nine to the
@@ -605,6 +605,14 @@ entries now carry `answer`. A hub that has sent commands before 0.1.527
 would do the same. Also seen: enabling commands again starts with the
 default verbs (ping, status.send); the operator opens the rest anew — as
 designed, worth a word in the scenario.
+
+**Fixed (0.1.529):** news only while it is news. `fleet_cmd.notice` takes
+the settle run's time; a command whose expiry lies more than `NOTICE_LATE`
+(6 h) in the past is still recorded — fleet audit, the tenant's log, the
+answer in the sent list — but no longer told. This covers the upgrade from
+before 0.1.527 and a hub that was off for longer than that; a restart of a
+few hours still tells what came in meanwhile. Test
+`test_fleet_cmd_notice.py` part D.
 
 Still open: a hub restart and a node away for an hour (stage 1); stages
 2–4 through the bridge to oaapx01 (needs Jörg's word for oaapx01).
@@ -757,6 +765,8 @@ die Mails kamen an, Erfolg bleibt still. Das Besitzer-Kommando lief über die
 Funktion der Karte, nicht per Klick; Karte und Schlüssel im Portal (L4)
 testet Jörg. **Befund:** Beim ersten Abgleich nach dem Sprung 0.1.526 → 0.1.528
 hielt die Zentrale alte Antworten (5.–15.12.) für neu und schickte zehn
-Mails, neun an den Verteiler „Serverbesitzer“. Nur einmal, aber jede
-Zentrale mit älteren Kommandos täte es auch. **Offen:** Neustart der
+Mails, neun an den Verteiler „Serverbesitzer“. **Behoben in 0.1.529:**
+Liegt der Ablauf eines Kommandos mehr als sechs Stunden zurück, hält die
+Zentrale die Antwort weiter fest (Protokoll, Liste), schickt aber keine
+Mail mehr. **Offen:** Neustart der
 Zentrale, Knoten eine Stunde weg, Stufen 2–4 über die Brücke nach oaapx01.
