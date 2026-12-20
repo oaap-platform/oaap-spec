@@ -767,7 +767,40 @@ door blocks, rewrites on link changes, the refusal rule, the portal path
 for owner, user, server_admin, another tenant's owner and the machine
 principal); three mutations — the tenant check in the portal, the header
 the door sets, the rewrite after forgetting a key — each turn checks red.
-Not yet measured on a node.
+
+**Measured 2026-12-20 on oaap-demo (CS 1235),** with an MCP gateway and a
+chat installed for the hub tenant `oaap-ops` for the measurement and
+removed afterwards; `oaap-ops` linked to `vuebung` on oaap-test with only
+`instance.restart` opened; `command.failed` routed to the test list.
+
+- Linking rewrote the gateway's site at once (the door
+  `/platform/mcp/to/fleet-service` appeared); the gateway's sync named
+  „neu: fleet-service“ among 4 sources. Unlinking took the door off the
+  site again.
+- **Finding, fixed in 0.1.534:** the gateway could not read the catalogue —
+  identity answered `403` „the gateway's principal lacks a role of the
+  source's route“. The discovery door carries the gateway's machine
+  principal, whose only role is `user`; 0.1.533 asked `tenant_admin` there
+  too. Now the discovery door asks `tenant_admin,user`, the person's door
+  stays `tenant_admin` (D16 unchanged: the portal refuses every tool call
+  of a machine). After the update: „Katalog von ‚fleet-service‘ gelesen:
+  2 Tools … Als Gateway gelesen (Erkundungs-Tür)“.
+- The two tools were approved into a view for the platform's chats
+  (`fleet_service_list` read, `fleet_service_send` write). **Finding (not
+  changed):** the gateway rates a new source red, so the view turned red
+  and a green conversation could not use it; the operator sets the server
+  `fleet-service` to green (the data does not leave the node). The
+  scenario names this step.
+- **Not measured: a call by a person in the chat.** A chat uses only the
+  AI gateway of its own tenant, and `oaap-ops` has none; a destination to
+  the AI gateway of `ais` on the same node failed (`502`, the platform
+  gateway cannot reach the node's own LAN ports — the hardening, as
+  meant). Jörg decided to stop here; the chat step stays for a tenant with
+  a model of its own.
+- Cleaned up: the measurement key at `ais-mg` revoked, its file shredded,
+  the destination removed; link undone, `instance.restart` closed again on
+  oaap-test; gateway and chat of `oaap-ops` removed with their data; the
+  test list removed. No `command.failed` mail was sent.
 
 ## Zusammenfassung (deutsch)
 
@@ -934,7 +967,14 @@ Plattform jedem MCP-Gateway eines verknüpften Mandanten die Quelle
 zum Portal; nur der Besitzer genau dieses Mandanten darf Werkzeuge
 aufrufen, alle anderen sehen nur den Katalog. Der Betreiber des Gateways
 gibt die zwei Werkzeuge in eine Sicht frei, Senden wird im Chat bestätigt.
-Getestet ohne Knoten, noch nicht auf einem Knoten gemessen.
+**Gemessen 20.12. an oaap-demo (CS 1235):** Verknüpfen schreibt die Site
+des Gateways sofort neu, das Gateway findet die Quelle. Befund: Den Katalog
+durfte es zunächst nicht lesen, weil seine Maschinen-Kennung nur die Rolle
+`user` hat – behoben in 0.1.534, danach „2 Tools gelesen“. Zweiter Befund:
+Eine neue Quelle ist im Gateway rot; der Betreiber stellt `fleet-service`
+auf grün, sonst kann ein grünes Gespräch sie nicht nutzen. Nicht gemessen:
+der Aufruf im Chat selbst, weil oaap-ops kein eigenes KI-Gateway hat und
+das von ais für andere Mandanten gesperrt ist. Alles wieder abgebaut.
 
 **Über die Brücke gemessen (20.12., oaapx01):** ping, status.send erledigt,
 backup.run abgelehnt (nicht angenommen); Neustart von oaap-web-help durch

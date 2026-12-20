@@ -252,7 +252,9 @@ tenant on another node (RFC-0089 §10) sends that node's opened tenant verbs
   like `lage`); linking or unlinking rewrites the gateway's site. Its door
   asks identity for the role `tenant_admin` at the gateway's tenant, goes
   to the portal at `/fleet-service/mcp` and SETS `X-OAAP-Fleet-Tenant` to
-  that tenant. The portal serves the same two tools as `POST /mcp`, with
+  that tenant (its discovery door asks `tenant_admin` or `user`: it
+  carries the gateway's machine principal, whose role is `user` —
+  measured, reference 0.1.534). The portal serves the same two tools as `POST /mcp`, with
   the same rules: the catalogue for whoever the door lets through (also
   the discovery door's machine principal), a tool call only for a person
   who is `tenant_admin` of exactly the door's tenant — anyone else gets a
