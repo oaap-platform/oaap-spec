@@ -15,8 +15,9 @@
   measured on oaap-demo up to the gateway's catalogue; the call by a person
   in a chat not measured (no hub tenant with an AI gateway of its own).
   **Closed 2026-12-20** (Jörg: „RFC-0089 so abschließen“). Open by choice:
-  the chat call (measure it when a hub tenant gets a chat with a model),
-  401 instead of 303 without a key on `/api/v1/tenant`.
+  the chat call (measure it when a hub tenant gets a chat with a model).
+  401 instead of 303 without a key on `/api/v1/tenant` built afterwards
+  (§12.2, reference 0.1.536).
 - **Date:** 2026-11-16
 - **Authors:** Jörg (the need: reboot, backup, later a service portal for
   tenant owners, "on the same event-broker path the health data comes to
@@ -808,6 +809,20 @@ removed afterwards; `oaap-ops` linked to `vuebung` on oaap-test with only
   oaap-test; gateway and chat of `oaap-ops` removed with their data; the
   test list removed. No `command.failed` mail was sent.
 
+### 12.2 401 instead of 303 without a key (2026-12-20, reference 0.1.536)
+
+Jörg's call after closing („2“). A script calling `/api/v1/tenant/...` or
+`/api/v1/operator/...` without any credential was redirected (303) to the
+login form, like every portal path; a client following it saw 200 and HTML.
+Now the portal's default route carries `apis=/api/v1/tenant,/api/v1/operator`
+on its forward-auth call -- the mechanism apps have had since RFC-0147 F8
+(`oaap.core.gateway` 0.2.34). Identity answers such a request with 401 and
+`WWW-Authenticate: Bearer`; a browser navigating there still gets the login
+form; every other portal path is unchanged. Both places that write the
+portal's route (the base Caddyfile and `appctl._portal_site_body()`) name the
+same URI, `appctl.PORTAL_VERIFY_URI`; `test/test_portal_api_401.py` checks
+that they agree.
+
 ## Zusammenfassung (deutsch)
 
 **Kommandos auf dem Flottenweg zum Knoten.** Heute fließen Gesundheitsdaten
@@ -982,7 +997,7 @@ auf grün, sonst kann ein grünes Gespräch sie nicht nutzen. Nicht gemessen:
 der Aufruf im Chat selbst, weil oaap-ops kein eigenes KI-Gateway hat und
 das von ais für andere Mandanten gesperrt ist. Alles wieder abgebaut.
 
-**Abgeschlossen am 20.12.** (Jörg: „RFC-0089 so abschließen“). Bewusst offen: der Aufruf im Chat (messen, sobald ein Mandant auf einer Zentrale einen Chat mit Modell hat) und 401 statt 303 ohne Schlüssel unter `/api/v1/tenant`.
+**Abgeschlossen am 20.12.** (Jörg: „RFC-0089 so abschließen“). Bewusst offen: der Aufruf im Chat (messen, sobald ein Mandant auf einer Zentrale einen Chat mit Modell hat). 401 statt 303 ohne Schlüssel unter `/api/v1/tenant` danach gebaut (§12.2, Referenz 0.1.536): Ein Skript ohne Anmeldung bekommt unter `/api/v1/tenant` und `/api/v1/operator` jetzt 401 mit einem Satz statt der Weiterleitung zur Anmeldeseite; ein Browser, der dorthin navigiert, landet weiter auf der Anmeldung.
 
 **Über die Brücke gemessen (20.12., oaapx01):** ping, status.send erledigt,
 backup.run abgelehnt (nicht angenommen); Neustart von oaap-web-help durch
