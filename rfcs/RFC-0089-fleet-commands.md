@@ -614,8 +614,24 @@ before 0.1.527 and a hub that was off for longer than that; a restart of a
 few hours still tells what came in meanwhile. Test
 `test_fleet_cmd_notice.py` part D.
 
-Still open: a hub restart and a node away for an hour (stage 1); stages
-2–4 through the bridge to oaapx01 (needs Jörg's word for oaapx01).
+**Measured 2026-12-20 on 0.1.529** (hub oaap-demo, node oaap-test cut off
+from the broker by a local firewall rule, alerts on a test list):
+
+- **Hub restart with a command waiting:** a ping (expiry 30 min) sent to
+  the cut-off node, then the hub rebooted (back in about 3 min, all
+  containers up). The command still waited after the restart; once the
+  node was let through it was `done` within 2 min. No alert.
+- **Node away for an hour:** two pings, expiry 90 and 30 min. The node
+  fell silent (`node.silent` opened after 5 min); the 30-minute one went
+  to „keine Antwort“ at its expiry, one mail. Back after 61 min, the node
+  answered the 90-minute one `done` and refused the other „abgelaufen“;
+  `node.silent` closed.
+- **Finding:** the late refusal was mailed as well — one command, two
+  mails ("keine Antwort", then "abgelehnt"). Not changed; Jörg's call
+  whether a refusal that follows a "keine Antwort" should still be told.
+
+Still open: stages 2–4 through the bridge to oaapx01 (needs Jörg's word
+for oaapx01).
 
 ## Zusammenfassung (deutsch)
 
@@ -768,5 +784,8 @@ hielt die Zentrale alte Antworten (5.–15.12.) für neu und schickte zehn
 Mails, neun an den Verteiler „Serverbesitzer“. **Behoben in 0.1.529:**
 Liegt der Ablauf eines Kommandos mehr als sechs Stunden zurück, hält die
 Zentrale die Antwort weiter fest (Protokoll, Liste), schickt aber keine
-Mail mehr. **Offen:** Neustart der
-Zentrale, Knoten eine Stunde weg, Stufen 2–4 über die Brücke nach oaapx01.
+Mail mehr. Gemessen 20.12.: Neustart der Zentrale mit wartendem Kommando übersteht
+es (erledigt nach Rückkehr); Knoten eine Stunde weg: „keine Antwort“ mit
+einer Mail, nach Rückkehr erledigt bzw. „abgelaufen“ abgelehnt – das
+meldet eine zweite Mail (Befund, Jörgs Entscheidung). **Offen:** Stufen
+2–4 über die Brücke nach oaapx01.
