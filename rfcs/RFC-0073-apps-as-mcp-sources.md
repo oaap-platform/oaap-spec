@@ -7,8 +7,10 @@
   §13)**, rolled out to all five nodes; **stage 3 built and measured on `oaap-test`
   (reference 0.1.239, `mcp-gateway` 0.6.0, D9–D13, §14)**, not rolled out;
   **amendment §16 (discovery, D14–D16) accepted 2026-11-18**, built
-  (reference 0.1.300, `mcp-gateway` 0.10.0), measurement on `oaap-test` §16.7
-- **Date:** 2026-11-07 (amended 2026-11-18)
+  (reference 0.1.300, `mcp-gateway` 0.10.0), measurement on `oaap-test` §16.7;
+  **D15a (an app opens its catalog to the gateway's principal, manifest 0.34)
+  decided 2026-12-20**, built (reference 0.1.535, `fleetview` 1.2.3, §16.8)
+- **Date:** 2026-11-07 (amended 2026-11-18, 2026-12-20)
 - **Authors:** Jörg (direction: I-41 of 2026-11-05, "the manifest declares
   doors, the platform interprets nothing"), Claude (facts read in specs and
   reference code, design)
@@ -745,6 +747,7 @@ still blocks the entry (RFC-0065 §4.2).
 | **D14** | Within a tenant, the platform lets a gateway read a source's **catalog** without a person; **calls** stay bound to a person. An exception to §8.5, limited to the catalog set — including reading the views (`ui://`) of MCP Apps | yes (Jörg, 2026-11-18; `ui://` the same day after the measurement) |
 | **D15** | Only an MCP gateway of the same tenant, with its sources key; the app sees the gateway's machine principal. An app may list differently for it — stated in the spec and on the server page | yes (Jörg, 2026-11-18) |
 | **D16** | Form: amendment to RFC-0073 (same family of doors), not an RFC of its own | yes (Jörg, 2026-11-18) |
+| **D15a** | An app may open its **catalog** to the gateway's principal with `mcp_catalog: {roles: [...]}` (manifest 0.34): the discovery door then asks the route's roles **or** these. Calls keep the route's roles. Without the field D15 holds unchanged. Rejected: giving the gateway's principal a role (it would pass every route of that role, not only the catalog), reading as a person by hand (the periodic read keeps failing) | yes (Jörg, 2026-12-20: „Feld im Manifest“) |
 
 ### 16.7 Built and measured (2026-11-18, reference 0.1.300, `mcp-gateway` 0.10.0)
 
@@ -797,6 +800,49 @@ the line), **A3** (the app publishes its catalog as a file — maintained
 twice, goes stale, and the gateway is meant to notice changes), **B** (the
 operator reads with their own identity — needs rights in every source and a
 platform session in the gateway).
+
+### 16.8 Catalog roles: `mcp_catalog` (D15a, 2026-12-20, reference 0.1.535)
+
+**Found.** On `oaap-demo` (2026-12-20, while measuring RFC-0089 §12.1) the
+tenant's gateway read the catalog of `fleetview` and got 403: its route
+allows `admin` and `support`, the gateway's principal holds `user`. That is
+D15 working as written; the way out D15 named -- give the principal a role --
+would open every route of that role to the gateway's key, not only the
+catalog.
+
+**The field** (manifest 0.34, `oaap.apps.runtime` 2.32.8):
+
+```yaml
+mcp:
+  path: /mcp
+mcp_catalog:
+  roles: [user]
+```
+
+- The discovery door of this source asks `roles=<route roles ∪ catalog roles>`.
+  Only the gateway's machine principal ever passes that door, and only with the
+  catalog set (D14); identity checks it as before.
+- The door of procedure I (and so procedure A) keeps the route's roles: every
+  call still runs as the person, and the app still refuses what the person may
+  not do.
+- Valid only next to `mcp:`; an object with only `roles`, a non-empty list of
+  role names (`^[a-z][a-z0-9_]{1,31}$`), never `public` or `server_admin`
+  (they open nothing at a door that always carries the gateway's principal).
+  A public route stays public: catalog roles never narrow it.
+- The registry record keeps `mcp_catalog` (the sorted list, `[]` when none),
+  re-read on every install like `mcp`. The roles are part of the door
+  description, so a change makes the gateway's site stale and it is rewritten.
+- **Its own block**, like `mcp_store`: nodes before 0.34 skip it, and the
+  source stays closed to the gateway there, exactly as before.
+
+**Conformance** (each line with a bait, `test/test_mcp_catalog.py`, 21 checks):
+the discovery door asks route and catalog roles; the door with a person asks
+the route's roles only; without the field nothing changes; the manifest
+check refuses every invalid shape; the site marker changes with the roles.
+Baits: the door with a person taking the catalog roles (1 red), no
+`discover_roles` (2 red), no manifest check (7 red).
+
+**First user:** `fleetview` 1.2.3 (`mcp_catalog: {roles: [user]}`).
 
 ## Deutsche Zusammenfassung
 
@@ -921,3 +967,16 @@ genau diese Bytes. Die App sieht dabei das Gateway als Maschinen-Benutzer
 dessen Liste. Aufrufe laufen weiterhin immer als Person (Verfahren I oder A).
 Verworfen: die bestehende Tür ohne Person öffnen (A1), Katalog als Datei (A3),
 Lesen mit der Identität des Betreibers (B).
+
+### Nachtrag D15a (20.12.2026, Referenz 0.1.535)
+
+An oaap-demo bekam das MCP-Gateway beim Lesen der Werkzeugliste der
+Flottenansicht 403: Deren Route lässt nur `admin` und `support` herein, die
+Maschinenkennung des Gateways hat nur `user`. Das ist D15, wie entschieden.
+Neu (D15a, Jörg: „Feld im Manifest“): Eine App kann ihre **Werkzeugliste** mit
+`mcp_catalog: {roles: [user]}` (Manifest 0.34) für das Gateway öffnen. Die
+Erkundungs-Tür fragt dann Routenrollen oder diese Rollen; die Tür für
+Aufrufe mit Person bleibt bei den Routenrollen. Ohne das Feld ändert sich
+nichts, ältere Knoten überlesen es. Verworfen: der Kennung eine Rolle geben
+(öffnet alle Wege dieser Rolle) und von Hand als Person lesen (das
+regelmäßige Nachlesen scheitert weiter). Erste Nutzerin: `fleetview` 1.2.3.

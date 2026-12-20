@@ -315,6 +315,18 @@ case("mcp_store ohne MCP-Tür wird abgelehnt",
 case("mcp_store.kind in Großbuchstaben wird abgelehnt",
      app("0.23", mcp={"path": "/oaap/mcp"}, mcp_store={"kind": "BookStack"}), False)
 
+print("\n=== 0.34: mcp_catalog (oaap.apps.runtime 2.32.8, RFC-0073 D15a) ===")
+case("0.34 mit mcp_catalog.roles",
+     app("0.34", mcp={"path": "/oaap/mcp"}, mcp_catalog={"roles": ["user"]}), True)
+case("mcp_catalog braucht Manifest 0.34",
+     app("0.33", mcp={"path": "/oaap/mcp"}, mcp_catalog={"roles": ["user"]}), False)
+case("mcp_catalog ohne MCP-Tür wird abgelehnt",
+     app("0.34", mcp_catalog={"roles": ["user"]}), False)
+case("mcp_catalog.roles mit public wird abgelehnt",
+     app("0.34", mcp={"path": "/oaap/mcp"}, mcp_catalog={"roles": ["public"]}), False)
+case("mcp_catalog.roles leer wird abgelehnt",
+     app("0.34", mcp={"path": "/oaap/mcp"}, mcp_catalog={"roles": []}), False)
+
 files = sys.argv[1:]
 if files:
     print("\n=== echte Manifeste ===")
