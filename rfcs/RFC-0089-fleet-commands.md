@@ -11,6 +11,12 @@
   **L6 built 2026-12-20** (reference 0.1.528, Jörg: „Bau L6“), §11.5.
   **L8 built 2026-12-20** (reference 0.1.531, Jörg: „Ok“ to the order
   L8 next), §12 — measured on oaap-demo 2026-12-20.
+  **Chat without a key 2026-12-20** (reference 0.1.533, fix 0.1.534), §12.1 —
+  measured on oaap-demo up to the gateway's catalogue; the call by a person
+  in a chat not measured (no hub tenant with an AI gateway of its own).
+  **Closed 2026-12-20** (Jörg: „RFC-0089 so abschließen“). Open by choice:
+  the chat call (measure it when a hub tenant gets a chat with a model),
+  401 instead of 303 without a key on `/api/v1/tenant`.
 - **Date:** 2026-11-16
 - **Authors:** Jörg (the need: reboot, backup, later a service portal for
   tenant owners, "on the same event-broker path the health data comes to
@@ -975,6 +981,8 @@ Eine neue Quelle ist im Gateway rot; der Betreiber stellt `fleet-service`
 auf grün, sonst kann ein grünes Gespräch sie nicht nutzen. Nicht gemessen:
 der Aufruf im Chat selbst, weil oaap-ops kein eigenes KI-Gateway hat und
 das von ais für andere Mandanten gesperrt ist. Alles wieder abgebaut.
+
+**Abgeschlossen am 20.12.** (Jörg: „RFC-0089 so abschließen“). Bewusst offen: der Aufruf im Chat (messen, sobald ein Mandant auf einer Zentrale einen Chat mit Modell hat) und 401 statt 303 ohne Schlüssel unter `/api/v1/tenant`.
 
 **Über die Brücke gemessen (20.12., oaapx01):** ping, status.send erledigt,
 backup.run abgelehnt (nicht angenommen); Neustart von oaap-web-help durch
