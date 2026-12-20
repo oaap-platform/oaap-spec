@@ -844,6 +844,14 @@ Baits: the door with a person taking the catalog roles (1 red), no
 
 **First user:** `fleetview` 1.2.3 (`mcp_catalog: {roles: [user]}`).
 
+**Measured on `oaap-demo` (2026-12-20, reference 0.1.535):** `fleetview` 1.2.3
+redeployed in `oaap-ops`, the record holds `mcp_catalog: ["user"]`; a fresh
+gateway in the same tenant got the discovery door with
+`roles=admin,support,user`, the door with a person with `roles=admin,support`;
+`server read oaap-ops-fleetview` answered „Katalog … gelesen: 3 Tools, 2
+Prompts … Als Gateway gelesen (Erkundungs-Tür)“ -- before, 403. The gateway
+was removed again afterwards.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Schritt 2 der KI-Chat-Reihenfolge (I-41). Eine OAAP-App, die
@@ -980,3 +988,5 @@ Aufrufe mit Person bleibt bei den Routenrollen. Ohne das Feld ändert sich
 nichts, ältere Knoten überlesen es. Verworfen: der Kennung eine Rolle geben
 (öffnet alle Wege dieser Rolle) und von Hand als Person lesen (das
 regelmäßige Nachlesen scheitert weiter). Erste Nutzerin: `fleetview` 1.2.3.
+Gemessen an oaap-demo: Das Gateway las die Werkzeugliste der Flottenansicht
+(3 Werkzeuge, 2 Prompts) über die Erkundungs-Tür, vorher 403.
