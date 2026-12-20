@@ -6,6 +6,8 @@
   0.1.435), §8. **Stage 3 built 2026-12-05** (reference 0.1.436), §9.
   **Stage 4 built 2026-12-05** (reference 0.1.437, fix 0.1.438; D7–D10 as recommended —
   Jörg: „Weiter wie empfohlen“), §10. All stages built.
+  **Gaps closed 2026-12-20** (reference 0.1.527; Jörg chose L1–L5, L7,
+  L9), §11 — built and tested without a broker, not yet measured.
 - **Date:** 2026-11-16
 - **Authors:** Jörg (the need: reboot, backup, later a service portal for
   tenant owners, "on the same event-broker path the health data comes to
@@ -314,7 +316,8 @@ Where it differs from or adds to §2:
   `apps/fleet-command-view.json` every minute (no secret); a click goes
   through the spool (`fleet-command`) and the host judges the role again.
   **Enabling and carrying the key stay at the command line**: the key
-  text is the secret and is never on a page.
+  text is the secret and is never on a page. *(Superseded by §11 L4: the
+  card can switch on and show the key once.)*
 
 Tested without a broker: `test_fleet_cmd.py` (stage-2 block: status
 sent again, `accepted` then `done`, no third answer, the four-hour limit,
@@ -453,6 +456,96 @@ sending on the hub, the card); mutations of the owner check, the
 card's tenant filter, the fixed scope and the sender's list each turn a
 check red.
 
+## 11. Gaps closed (2026-12-20)
+
+A review of the built stages against §2–§10 found what was promised and
+missing, half built, or only reachable from the command line (an
+integrator or operator without a shell had no way in). Jörg chose L1–L5,
+L7 and L9: „Dazu auch L4“. Reference 0.1.527; `test_fleet_cmd_gaps.py`
+(rules, hub, card steps, page), nine mutations each turn a check red.
+Not measured on the real path yet (§11.4).
+
+### 11.1 What was built
+
+- **L1 — The hub forgets a node's key.** `oaap fleet command remove
+  <node>` and „Schlüssel entfernen“ per node on the card: the key goes
+  from `command-keys.json`, and with it every link of a hub tenant to that
+  node (it would send into nothing). Audit `command.key-remove` with the
+  number of links, and a line in each affected hub tenant's log. The sent
+  list and the logs stay. Before, a node that switched commands off stayed
+  on the hub's card for ever.
+- **L2 — The hub records answers (§2.6).** Once a minute (the view's
+  run) `fleet_cmd.settle` compares the sent list with the answers the
+  fleet service holds: each new state — `accepted`, then `done` — is one
+  audit line `command.answer` (id, node, verb, state, text), and „keine
+  Antwort“ once when the expiry has passed without one; a late answer
+  after that is still recorded. A tenant owner's command also goes into
+  that hub tenant's log, with the person, role tenant_admin, result
+  `ok`/`denied` and the answer's text — before, that log had only
+  „gesendet“.
+- **L3 — A tenant owner's list is not pushed out.** The hub kept the
+  last 200 sent commands of all kinds, and the fleet service the last 200
+  answers of all nodes; a busy operator pushed an owner's rows off the
+  card, although a comment promised otherwise. Now `fleet_cmd.trim` keeps
+  the last 200 *and* each hub tenant's own last 30, and `settle` copies
+  each answer into its entry of the sent list, so it outlives the fleet
+  service's 200. Two writers (a send, the minute's settle) take a lock.
+- **L4 — Switching on and carrying the key from the card.** This
+  changes §8's „never on a page“, decided by Jörg:
+  - on the node, the server_admin's card has „Kommandos einschalten“
+    (the same function as `oaap fleet command enable`: secret, accepted
+    list `ping`/`status.send`, the broker session), „Schlüssel für die
+    Zentrale zeigen“ and „Kommandos ausschalten“;
+  - the key text is **shown once, to the person who asked**: the host
+    writes it into the job's result (0600 in the 0700 job directory),
+    never into the view file the page reads; the portal shows it only if
+    the job's `by` is the caller, then shreds the result and writes it
+    again without the key — a reload, or another server_admin, sees only
+    the banner. Audit `command.key-show` with the person;
+  - on a hub (profile `fleet-hub`, also before its first key) the card
+    has „Schlüssel eines Knotens hinzufügen“: the pasted text goes
+    through the spool to the same function as `oaap fleet command add`
+    (line breaks ignored, at most 2048 characters); a key for a known
+    node replaces the old one. As with a pairing file, the request file
+    is removed once the host has handled it.
+  The rest of §8 holds: the role is judged again on the host; a
+  tenant_admin has none of these steps.
+- **L5 — Orphans are cleared,** in the same minute run: on a hub, a link
+  whose hub tenant was deleted or whose node has no key any more; on a
+  node, what was opened for a tenant label no tenant carries any more
+  (deleted, or renamed — the new label is opened anew, and the hub's link
+  must name it too). Each is audited. **Never on an empty tenant list:**
+  a failed read must not close everything.
+- **L7 — Documentation:** the scenario „Kommandos der Zentrale“ in
+  `oaap-docs/szenarien/` and a section in the hand-written CLI reference.
+- **L9 — Small things:** the dead branch „noch nicht (Stufe 2)“ in
+  `judge` is gone (all verbs are built); the server_admin's form „Mandant
+  oder Instanz“ offers the tenant labels and instances the node reported
+  (what is opened for owners, V37) as a choice list, free text still
+  allowed.
+
+### 11.2 CLI
+
+Hub: `oaap fleet command remove <node>`. The rest is unchanged.
+
+### 11.3 Not built (for later, Jörg's call)
+
+- **L6** — a notification (RFC-0080) to the sender on `failed`,
+  `refused` or „keine Antwort“; today the card shows it.
+- **L8** — a way for integrators and the chat (management API or MCP
+  tool) to issue a tenant owner's command; a new capability, its own
+  stage.
+
+### 11.4 To be measured (with the later tests)
+
+R14 (the hub half of stage 4 on the real path, oaap-demo), now with
+§11: switch on on oaap-test from the card, show the key once (reload
+shows nothing), paste it on oaap-demo, ping; an owner's command and its
+answer in the hub tenant's log; remove the key and see the links go; a
+deleted test tenant's link cleared within a minute. Still open from
+stage 1: a hub restart and a node away for an hour; stages 2–4 through
+the bridge to oaapx01.
+
 ## Zusammenfassung (deutsch)
 
 **Kommandos auf dem Flottenweg zum Knoten.** Heute fließen Gesundheitsdaten
@@ -554,3 +647,35 @@ nicht freigegeben“). Befund: Der Flottendienst der Zentrale verwarf die
 Freigaben aus „alive“; behoben in 0.1.438. Die Zentralen-Hälfte
 (Verknüpfung, Karte „Service“) ist ohne Broker getestet und wird nach dem
 Flottenlauf auf oaap-demo sichtbar.
+
+**Lücken geschlossen (20.12.2026, Referenz 0.1.527), §11.** Jörg hat L1–L5,
+L7 und L9 gewählt, „Dazu auch L4“. Ohne Broker getestet, noch nicht auf
+dem echten Weg gemessen.
+
+- **L1:** Die Zentrale kann den Schlüssel eines Knotens wieder entfernen
+  (`oaap fleet command remove <knoten>` oder Knopf „Schlüssel entfernen“).
+  Die Verknüpfungen von Mandanten zu diesem Knoten gehen mit.
+- **L2:** Die Zentrale protokolliert jede Antwort, und „keine Antwort“
+  einmal nach Ablauf. Das Kommando eines Mandanten-Besitzers steht mit
+  Ergebnis auch im Protokoll seines Mandanten, vorher nur „gesendet“.
+- **L3:** Die Liste des Besitzers wird nicht mehr verdrängt: Die
+  Zentrale behält die letzten 200 Kommandos und dazu je Mandant seine
+  letzten 30. Die Antwort wird in die Liste kopiert und überlebt so den
+  Flottendienst.
+- **L4:** Einschalten und Schlüssel tragen gehen auch im Portal. Der
+  Schlüssel erscheint **einmal**, nur für die Person, die ihn angefordert
+  hat. Danach löscht das Portal ihn aus dem Auftragsergebnis. An der
+  Zentrale fügt man ihn in ein Feld ein. Das ändert den Satz aus §8
+  „nie auf einer Seite“.
+- **L5:** Einmal pro Minute wird bereinigt: Verknüpfungen zu gelöschten
+  Mandanten oder Knoten ohne Schlüssel, Freigaben für Mandantenkürzel, die
+  es nicht mehr gibt. Nie bei leerer Mandantenliste.
+- **L7:** Szenario „Kommandos der Zentrale“ in `oaap-docs`, Abschnitt in
+  der CLI-Referenz.
+- **L9:** Toter Zweig entfernt, Auswahllisten für Mandant und Instanz im
+  Formular des Server-Admins.
+
+**Nicht gebaut:** L6 Benachrichtigung bei Fehlschlag, L8 API oder
+MCP-Werkzeug für Integratoren. **Zu messen später:** R14 mit den neuen
+Schritten, Neustart der Zentrale, Knoten eine Stunde weg, Stufen 2–4 über
+die Brücke.
