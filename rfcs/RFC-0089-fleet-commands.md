@@ -635,8 +635,31 @@ told for a command (`silent` in the sent list), a later answer — refused
 but not told again (`fleet_cmd.notice`). Test `test_fleet_cmd_notice.py`
 part E.
 
-Still open: stages 2–4 through the bridge to oaapx01 (needs Jörg's word
-for oaapx01).
+**Measured 2026-12-20 through the bridge** (Jörg: „Messung oaapx01
+bestätigt“; hub oaap-demo 0.1.531, node oaapx01 0.1.529, every command
+„über oaapx01“). Only what disturbs no tenant: `backup.run` (stops every
+app for minutes) and `reboot.plan` (announced to every tenant) were left
+out; the instance verbs only on `oaap-web-help`, the help of Jörg's own
+tenant oaap-web; `instance.restart` accepted and opened for oaap-web only
+for the measurement and refused again afterwards.
+
+- Stage 1–2: `ping` done in 4 s (version 0.1.529), `status.send` done,
+  `backup.run` refused „wird hier nicht angenommen“.
+- Stage 3: the operator's `instance.restart oaap-web-help` done (about a
+  minute); the same verb with `--scope oaap-web` for `ais-mg` refused
+  „Instanz außerhalb des Geltungsbereichs“ — nothing happened.
+- Stage 4, through the L8 face: hub tenant oaap-ops linked to oaap-web on
+  oaapx01; the opened verbs reached the hub over the bridge (the API listed
+  `instance.restart` and the two instances); an MCP `fleet_service_send`
+  of `instance.wake` refused with the sentence, of `instance.restart
+  oaap-web-help` done; oaap-web's own log on oaapx01 names „oaap-ops-admin
+  (Mandant oaap-ops, hub oaap-demo) — Kommando … (tenant_admin)“.
+- Notifications: the refusal of the scoped restart reached the test list.
+  **The refusal of `backup.run` went to the real mandatory list** (one
+  mail to Jörg) — the test list was set only after it; a slip in the
+  measurement, not in the code.
+
+With this every stage is measured on the LAN path and through the bridge.
 
 ## 12. L8 — A tenant owner's commands for integrators and the chat (2026-12-20, reference 0.1.531)
 
@@ -864,6 +887,14 @@ ais-admin sieht nichts und darf nichts. Kleiner Befund: Die Liste nennt die
 Zustände englisch (done, refused …), die Werkzeugbeschreibung deutsch.
 Offen: Der Chat findet die Werkzeuge noch nicht von selbst über das
 MCP-Gateway.
+
+**Über die Brücke gemessen (20.12., oaapx01):** ping, status.send erledigt,
+backup.run abgelehnt (nicht angenommen); Neustart von oaap-web-help durch
+den Betreiber erledigt, außerhalb des Geltungsbereichs abgelehnt; ein
+Besitzer-Kommando per MCP über die Brücke erledigt und im Protokoll von
+oaap-web vermerkt. backup.run und reboot.plan bewusst nicht ausgeführt
+(Kunden). Eine Ablehnungs-Mail ging versehentlich an den echten Verteiler.
+Damit sind alle Stufen im LAN und über die Brücke gemessen.
 
 **Gemessen (R14, 20.12., §11.6):** Zentrale oaap-demo und Knoten oaap-test auf
 0.1.528. Ablehnung durch den Knoten, Besitzer-Kommando abgelehnt und
