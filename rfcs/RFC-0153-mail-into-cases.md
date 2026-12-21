@@ -3,8 +3,9 @@
 - **Status:** **Accepted (2026-12-14)**. D1–D10 decided by Jörg one by one, all as
   recommended (§11); D2 also settles RFC-0076 D12 (the app is `konversationen`). **Stage 0
   measured 2026-12-21** (§14): the test mailbox is reached from an app on `oaap-test` through
-  two `tcp` destinations; IDLE, MOVE, UIDPLUS, QUOTA present; thread headers survive. Next is
-  stage 1.
+  two `tcp` destinations; IDLE, MOVE, UIDPLUS, QUOTA present; thread headers survive. **Stage 1
+  built 2026-12-21** (§15): app `konversationen` 0.1.0 and `vorgaenge` 0.35.0 (`op: note`/`read`
+  on the submit door); not yet measured, `oaap-test` was unreachable.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-79, 2026-11-26 (a mailbox fetched periodically into its own area; a
@@ -274,6 +275,47 @@ destinations stay unbound in `vuebung` for stage 1.
 **Not measured:** SMTP on 587 (STARTTLS; 465 was enough), the IDLE timeout of the server,
 bounces and delivery reports, a message larger than a few kB.
 
+## 15. Stage 1 built (2026-12-21, not yet measured)
+
+- **App `konversationen` 0.1.0** (`oaap-apps/apps/konversationen`, standard library only):
+  - fetch: IDLE on INBOX, and after every pass at most `idle_seconds` (default 300) before
+    fetching anyway by UID (`UID n:*`, filtered to `> n`, `BODY.PEEK[]`); UIDVALIDITY change
+    starts over, a `seen` table keyed `validity:uid` prevents doubles;
+  - only messages to the collected addresses (`KONV_ADDRESSES`, default the IMAP login); others
+    are not touched;
+  - raw message under `/data/raw/<sha256>.eml`;
+  - thread: `In-Reply-To`/`References` against stored Message-IDs, else the token
+    `[V-YYYY-NNNN]` in the subject; a message whose Message-ID is already stored (our own reply
+    coming back, a double) opens nothing;
+  - new conversation → case through `/platform/cases/submit`, kind `question`, queue
+    `KONV_QUEUE` (default `posteingang`), object `{kind: mail.conversation, id}`, the mail text
+    as a text block with the note that it is external content, attachments by name, type and
+    size; a missing queue is reported on the conversation; a failed submit is retried on the
+    next pass;
+  - a reply of the sender → entry in the same case (`op: note`);
+  - acknowledgement only with `KONV_ACK=on`, never for automatic mail (Auto-Submitted ≠ no,
+    Precedence bulk/list/junk, List-Id/List-Unsubscribe, multipart/report, mailer-daemon,
+    no-reply), never to our own addresses, at most one per sender and day, sent with
+    `Auto-Submitted: auto-replied`;
+  - after a message is taken: move to `\Archive` (`KONV_AFTER=move`, default), or mark seen,
+    or keep; nothing is deleted (stage 4);
+  - answer: the page of a conversation shows the messages as text and a draft with recipient
+    and subject; „Senden“ sends exactly that text in the same thread (`In-Reply-To`,
+    `References`, subject `Re: … [V-…]`), APPENDs a copy to `\Sent` (§14 finding 1), stores
+    it and writes an entry into the case with the sender's name;
+  - stage 1 grants the pages to the tenant administration (route `admin`); members of
+    „Posteingang“ follow with stage 2 through `/authz/effective`.
+- **`vorgaenge` 0.35.0:** the submit door takes `op: note` (an entry to a case that the same
+  app created; a case of anyone else answers 404 like an unknown number) and `op: read` (status
+  and queue). The entry stands under the app as reporter, so a case waiting for the reporter
+  goes back to „in Arbeit“.
+- **Tested locally:** 45 checks with stand-ins for mailbox, SMTP and cases
+  (`test_konversationen.py`), 5 new checks in `vorgaenge/test_stage2.py`.
+- **Not measured yet:** the whole flow against the test mailbox on `oaap-test` (a mail
+  becomes a case, the answer goes back in the same thread, the sender's reply lands in the same
+  case, our own reply coming back opens nothing, copy in „Sent Items“, messages in „Archive“).
+  `oaap-test` refused every connection on 2026-12-21 evening.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Ein Mandant schließt ein Postfach an. Die Plattform holt es regelmäßig ab.
@@ -323,3 +365,13 @@ Text. Die eigenen Schritte des Agenten (Kategorie wählen, Kind-Vorgang starten,
 schreiben) laufen aber nicht über das Gateway. Sie bleiben deshalb auf die Liste des Postfachs
 begrenzt, ein Mensch kann sie umsortieren, und nach außen geht nur ein Entwurf. Ob ein Modell
 einem Satz in einer Mail folgt, misst Stufe 2.
+
+**Stufe 1 gebaut (21.12., noch nicht gemessen):** Die App `konversationen` 0.1.0 holt das Postfach
+per IDLE ab und schaut zur Sicherheit alle fünf Minuten über die UID nach. Jede neue Mail an die
+gesammelten Adressen wird eine Konversation und ein Vorgang im Eingang `posteingang`. Antworten
+des Absenders (Faden-Köpfe oder Vorgangsnummer im Betreff) werden ein Eintrag im selben Vorgang.
+Gesendet wird nur aus einem Entwurf, den ein Mensch abschickt, im selben Faden, mit Kopie unter
+„Gesendet“. Die Mail wird danach ins Archiv verschoben, gelöscht wird nichts. Dafür nimmt
+`vorgaenge` 0.35.0 an der Tür `op: note` und `op: read` an, nur für eigene Vorgänge der App.
+Lokal 45 + 5 Prüfungen grün. Die Messung auf oaap-test fehlt noch, weil der Knoten am Abend
+nicht erreichbar war.
