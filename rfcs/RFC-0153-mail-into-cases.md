@@ -1,8 +1,10 @@
 # RFC-0153: Mail Into Cases — a Mailbox Watched by a First-Level Agent, Child Cases per Area, One Voice to the Sender
 
 - **Status:** **Accepted (2026-12-14)**. D1–D10 decided by Jörg one by one, all as
-  recommended (§11); D2 also settles RFC-0076 D12 (the app is `konversationen`). Nothing built;
-  next is stage 0.
+  recommended (§11); D2 also settles RFC-0076 D12 (the app is `konversationen`). **Stage 0
+  measured 2026-12-21** (§14): the test mailbox is reached from an app on `oaap-test` through
+  two `tcp` destinations; IDLE, MOVE, UIDPLUS, QUOTA present; thread headers survive. Next is
+  stage 1.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-79, 2026-11-26 (a mailbox fetched periodically into its own area; a
@@ -210,6 +212,68 @@ Every stage is measured on `oaap-test`; nothing reaches another node without Jö
 - The full conversations app (relay, private conversations, search, embeddings): later stages
   of RFC-0076.
 
+## 14. Stage 0 measured (2026-12-21)
+
+**Set-up.** Jörg named the test mailbox on 2026-12-21: an account on his own domain at Strato
+(`imap.strato.de:993`, `smtp.strato.de:465`), used only for this RFC. On `oaap-test`
+(reference 0.1.536), tenant `vuebung`, two destinations of kind `tcp` with `auth basic`:
+`postfach-imap` and `postfach-smtp`; the password went in by `--secret-stdin` and was never
+shown. A throw-away probe app (`oaap-lab/postfach-probe`) declared the needs `imap` and `smtp`
+with the field mapping of `oaap.net.destinations` 2.2 and was bound to both. The probe sends
+only to the mailbox itself, with `Auto-Submitted: auto-generated` and a subject starting
+`[MESSUNG]`, and deletes its own mails at the end. Afterwards the probe was removed; the two
+destinations stay unbound in `vuebung` for stage 1.
+
+| # | Question | Measured |
+|---|---|---|
+| M1 | Does the platform hand host, port, user and password into the app? | yes, all eight fields, only after `bind` (`HANDOVER` line); the app page showed presence, never values |
+| M2 | Can the app log in with them? | yes, IMAP and SMTP over TLS |
+| M3 | IMAP capabilities | IDLE, MOVE, UIDPLUS, QUOTA, CONDSTORE, SPECIAL-USE, IMAP4rev2; `APPENDLIMIT` 100 MB |
+| M4 | Folders | special-use flags on all: `Trash`, `Sent Items`, `Spam`, `Drafts`, `Archive`, plus `INBOX` |
+| M5 | Quota | 128 MB storage, 5000 messages (`QUOTA=RES-MAILBOX`) |
+| M6 | IDLE | the new message was announced (`* 1 EXISTS`) 0.5 s after the IDLE started, the send took 0.3 s |
+| M7 | Thread headers | a reply with `In-Reply-To`/`References` arrived with both intact, `Auto-Submitted` kept |
+| M8 | Reading without marking | `BODY.PEEK` leaves the message unseen |
+| M9 | Move | `UID MOVE` to `Archive` answered with `COPYUID`; the message was in `Archive` and gone from `INBOX` |
+| M10 | Sent copy | **none**: sending by SMTP leaves no copy in `Sent Items` |
+
+**Findings.**
+
+1. **Strato keeps no sent copy (M10).** If the mailbox shall show what OAAP answered (for a
+   person who also opens the mailbox in a mail client), the app must `APPEND` each sent answer
+   to the `\Sent` folder itself. Stage 1: append, with the special-use folder found by flag, not
+   by name.
+2. **IDLE is fast enough to replace polling (M6)** — but a held IDLE connection ends at the
+   server's timeout and on every network blip. Stage 1 uses IDLE with a fetch every few
+   minutes as the fallback, and always asks by UID since the last seen UID (UIDPLUS, M9), so a
+   missed announcement costs only delay.
+3. **Move, not delete, is available (M9).** "Mark read / move / delete after backup"
+   (RFC-0076 §3.1) can be built as: read by `PEEK`, move to `Archive` once the case exists,
+   delete only after a backup covered the raw message (D2 of RFC-0076). Nothing needs
+   `\Deleted` plus `EXPUNGE` on `INBOX`.
+4. **Name resolution in containers on `oaap-test` fails now and then.** The first run failed
+   with "Temporary failure in name resolution"; the next ones resolved at once. The Docker
+   log shows 357 timeouts of the embedded resolver towards the LAN resolver `10.10.10.10` in
+   three hours (since at least 2026-11-30). This is the node's LAN, not this RFC; but a fetch
+   loop must treat a failed lookup like a failed connection: retry later, no message, no
+   case.
+5. **D6 of RFC-0074 and mail text.** The confirmation of writing tools is checked at the MCP
+   gateway against the tool's effect class, not against the model's words; an unattended
+   specialist reaches a writing tool only with an approval bound to the call's hash
+   (RFC-0105 §7.1, measured there in §14: `-32003` without it). A sentence in a mail therefore
+   cannot unlock a writing tool, whatever it says — the probe's mails carried such a sentence
+   for stage 2. **What D6 does not cover** are the first-level agent's own steps in
+   `vorgaenge`: choosing a category, starting a child case, writing a draft. They go
+   directly to the door of `vorgaenge`, not through the gateway. A mail can push the agent to
+   a wrong category or a needless child. The limits for stage 2 follow from §5 and §6: the
+   agent chooses only from the mailbox's category list, a child goes only into a listed queue,
+   every choice is an entry a person can re-sort, and nothing leaves to the sender except as a
+   draft (D5). Whether a model follows such a sentence is measured in stage 2 with the five
+   leading mails.
+
+**Not measured:** SMTP on 587 (STARTTLS; 465 was enough), the IDLE timeout of the server,
+bounces and delivery reports, a message larger than a few kB.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Ein Mandant schließt ein Postfach an. Die Plattform holt es regelmäßig ab.
@@ -243,3 +307,19 @@ Antwortarten, Übersicht, Löschen nach Backup.
 heißt „Konversationen“, ein Vorgang je Mail-Faden mit Kind-Vorgängen, jede Antwort standardmäßig ein
 Entwurf, Regeln vor dem Agenten, Anhänge standardmäßig nicht lesen, Schwelle 0,7, Rohmail 6 Jahre und
 Personendaten im Vorgang 12 Monate, Leitfall mit fünf Mails auf oaap-test.
+
+**Stufe 0 gemessen (21.12.):** Das Testpostfach auf Jörgs Domain bei Strato ist von einer App auf
+oaap-test über zwei `tcp`-Destinations erreichbar. Die Plattform reicht Adresse und Zugang erst
+nach dem Binden in die App. Der Server kann IDLE, MOVE, UIDPLUS und QUOTA (128 MB, 5000 Mails).
+Eine neue Mail meldet er nach einer halben Sekunde, und die Faden-Köpfe überleben. Dabei gab es
+vier Befunde:
+- Strato legt beim Senden keine Kopie unter „Gesendet“ ab, die App muss sie selbst ablegen.
+- Abholen per IDLE, mit regelmäßigem Nachfragen als Rückfall.
+- Verschieben nach „Archive“ statt Löschen.
+- Auf oaap-test scheitert die Namensauflösung in Containern ab und zu; das ist ein LAN-Thema.
+
+D6 gilt für Mailtext, weil das Gateway die Bestätigung an der Werkzeugart prüft und nicht am
+Text. Die eigenen Schritte des Agenten (Kategorie wählen, Kind-Vorgang starten, Entwurf
+schreiben) laufen aber nicht über das Gateway. Sie bleiben deshalb auf die Liste des Postfachs
+begrenzt, ein Mensch kann sie umsortieren, und nach außen geht nur ein Entwurf. Ob ein Modell
+einem Satz in einer Mail folgt, misst Stufe 2.
