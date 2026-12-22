@@ -1,8 +1,9 @@
 # oaap.data.backup — Platform Backup & Restore
 
 - **ID:** `oaap.data.backup`
-- **Version:** 0.9
-- **Maturity:** draft (0.9: the archives carry the adopted **guest
+- **Version:** 0.10
+- **Maturity:** draft (0.10: an app may learn **until when its data is in an
+  archive** -- 2.10, manifest 0.35 `backup.covered`, RFC-0076 §5; 0.9: the archives carry the adopted **guest
   stacks** of their tenants under `tenants/<id>/stacks/`, and unpacking
   leaves them in the archive -- 2.9, `oaap.apps.stacks` §9; 0.8: **one instance back** from a tenant or node
   archive into the same instance, the data of before kept beside it, refused
@@ -454,6 +455,37 @@ stack's volumes are not platform data and stay in the archive. The
 completeness check (2.2) is unchanged; a ticked volume that is gone is
 reported, not a failure.
 
+### 2.10 The signal "covered until" (0.10, RFC-0076 §5, manifest 0.35)
+
+```yaml
+backup:
+  covered: data        # the name of one of the app's storages
+```
+
+An app that deletes at a source only what a backup holds (a mailbox, say)
+needs to know when a backup covered it. After every **successful** archive
+the platform writes `.oaap-backup.json` into the named storage of each
+instance the archive carries:
+
+```json
+{"schema": "0.1", "covered_until": "2026-12-22T07:41:03Z"}
+```
+
+- `covered_until` is the **start** of the run, taken before the first app is
+  stopped: what the app had written durably before that time is in the archive.
+- Node archive and tenant archive (2.1.1) both count. An instance that the
+  archive left out -- a tenant left out (2.1.2), a test instance (2.6) -- is
+  not told. A failed run tells nobody; the old time stays.
+- Only an archive in the node's **backup directory** counts. One written
+  elsewhere (`--output`, a stick, a move) may be gone the next minute.
+- The file lies in the app's storage, so an archive carries the file as it
+  was before that run: a restored instance reads the time of an older archive,
+  never of a later one.
+- An app MUST treat a missing or unreadable file and a time in the future as
+  "not covered". The signal says that an archive was written, not that it
+  still exists or that an off-site copy was made; RFC-0076 D6's switch
+  "off-site copy too" is not built.
+
 ### 2.5 Relocation procedure
 
 The documented Umzug flow, built from the two operations above:
@@ -654,3 +686,17 @@ Was darin liegt und wie ein Stack zurückkommt, steht in `oaap.apps.stacks`
 diese Verzeichnisse **nicht** aus: Die Volumes eines Gast-Stacks sind keine
 Plattformdaten. Sie kommen mit `oaap stacks restore` zurück, wenn der
 Betreiber das will.
+
+
+## Deutsche Zusammenfassung (Nachtrag v0.10)
+
+Eine App kann im Manifest (0.35) mit `backup: {covered: <Speicher>}` sagen,
+dass sie wissen will, bis wann ihre Daten gesichert sind. Nach jeder
+erfolgreichen Sicherung schreibt die Plattform den **Beginn** des Laufs als
+`covered_until` in die Datei `.oaap-backup.json` in diesem Speicher. Es zählen
+das Knoten- und das Mandantenarchiv, aber nur im Sicherungsverzeichnis des
+Knotens. Wer im Archiv fehlt, etwa eine Test-Instanz, erfährt nichts; nach
+einem Fehlschlag bleibt die alte Zeit stehen. Erste Nutzerin ist die App
+Konversationen: Sie löscht eine Mail auf dem Mailserver erst, wenn die Mail in
+einer Sicherung liegt. Ob das Archiv später noch da ist oder eine Kopie außer
+Haus hat, sagt das Signal nicht.

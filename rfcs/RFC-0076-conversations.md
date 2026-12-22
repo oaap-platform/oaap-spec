@@ -203,6 +203,10 @@ performs server-side deletes only for messages `stored` before that time.
 - Per mailbox: whether `covered` means the local archive (default) or the
   off-site copy (§12 D6).
 
+**Built 2026-12-22** (reference 0.1.537, first user `konversationen` 0.5.0, RFC-0153 §19): a file
+in the app's storage, `.oaap-backup.json`, asked for with manifest 0.35 `backup.covered`
+(`oaap.data.backup` 2.10). `offsite_until` and the switch of D6 are not built.
+
 ## 6. Who an address belongs to
 
 - Exact match of a normalized address against twin objects of the tenant

@@ -12,7 +12,10 @@
   and measured 2026-12-22** (§17): `konversationen` 0.3.0 and `vorgaenge` 0.36.0; child cases per
   area, a question to the sender and back into the child, results as a draft answer a person
   sends. Since `konversationen` 0.4.0 the draft carries the words of the areas unchanged, no model
-  writes to the sender (§18). Next is stage 4.
+  writes to the sender (§18). **Stage 4 built and measured 2026-12-22** (§19): `konversationen`
+  0.5.0 and reference 0.1.537; interim notes, automatic sending as a switch that is off by
+  default, review of a sample, the watching view, deletion on the mail server after a backup.
+  All stages of §12 are built; what is not measured stands in §19.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-79, 2026-11-26 (a mailbox fetched periodically into its own area; a
@@ -553,6 +556,69 @@ background pass runs at a time. 54 checks in `test_stufe3.py` pass.
 text of an area would then go out without a second reader. That is a decision for stage 4, not
 settled here.
 
+## 19. Stage 4 built and measured (2026-12-22)
+
+`konversationen` 0.5.0 on reference 0.1.537 (manifest 0.35).
+
+**Interim note (§4).** The promise runs from the first unanswered message of the sender, in
+working days (Monday to Friday, no public holidays; default 3, 0 = none). When it is over and the
+areas are still working, the app writes a draft with a fixed text and no date. A sent note starts
+the time again, so there is at most one per period. A result or a question replaces the draft. While
+the sender owes us an answer, no time runs.
+
+**What leaves (§6, D5).** Per mailbox `entwurf` (default) or `automatisch`; an unknown value means
+`entwurf`. The receipt of stage 1 is its own switch, so the three modes of §6 are combinations. In
+`automatisch` the app sends its **own** drafts (question, interim note, answer; an answer closes the
+case), marked `Auto-Submitted`. A draft waits for a person all the same when it carries a hint
+(internal case number), when an automatic mail already left for this case today (§9, read
+strictly; the receipt does not count), when the partner is one of our own addresses, when automatic sending is
+stopped, or when sending failed. A failed send is never repeated: the mail may have left.
+
+**Review.** The first ten automatic mails always, then a share (default 20 %). An objection needs a
+text, becomes an entry in the case and **stops automatic sending** until the tenant admin
+switches it on again.
+
+**Watching (§10).** The list shows who is next and filters by it, including an overdue promise.
+The page "Auswertung" shows messages per day, the shares of rule, agent and people, how often a
+person corrected the agent, and the time to the first answer.
+
+**Deletion after a backup (§9, RFC-0076 D2, §5).** `KONV_AFTER=delete` archives the mail and
+deletes it there once `covered_until` (`oaap.data.backup` 2.10) is later than the time it was
+stored. Conditions: fetched since the switch was set, the raw mail lies unchanged in the app, the
+copy on the server is the same byte for byte, the server can expunge a single UID. Otherwise the
+mail stays and the page says why. Without a reported backup nothing is deleted and the page warns.
+
+**Measured on `oaap-test`, tenant vuebung** (`messung_stufe4.py`, one run):
+
+| Step | Result |
+|---|---|
+| Order `V-2026-0078`, result from the area | answer left without a person, in the words of the area; case closed, entry says „automatisch gesendet“, waiting for review |
+| Objection | entry, automatic sending stopped |
+| Order `V-2026-0080`, aged by 7 days in the database | draft interim note with the hint that sending is stopped; sent by hand, case stays open |
+| Delete before a backup | 29 mails in the archive folder, nothing deleted |
+| Tenant archive (47 s, apps down 41 s), next fetch | exactly the three mails of the run deleted, 26 others untouched |
+
+62 checks in `test_stufe4.py`, 14 in `test_backup_covered.py`.
+
+**Findings:**
+
+1. *Fixed.* The answer of the first order came back undeliverable: the measurement used a
+   sub-address that the server does not know. The bounce reopened the case and triggered no mail,
+   as intended, but the new view called the conversation „beantwortet“. It now says „automatische
+   Mail auf unsere Antwort“, checked with the same bounce.
+2. The delete step runs with the fetch, so it comes up to five minutes after a backup. The script
+   had waited four; the deletion was confirmed right after it.
+3. A **test instance** is left out of the node archive by default, so it never gets the signal from
+   there. The tenant archive counts.
+
+**Not measured:** an automatic answer to a real external sender, sending by itself over a longer
+time, the signal from a node archive (only in tests), the pages through the real gateway, access for
+members of "Posteingang" (the pages are still for the tenant admin only). Not built: the switch
+"off-site copy too" (RFC-0076 D6) and working-day calendars with public holidays.
+
+**Advice:** leave `automatisch` off until the areas have written results in whole sentences for a
+while; the mode sends their words without a second reader.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Ein Mandant schließt ein Postfach an. Die Plattform holt es regelmäßig ab.
@@ -671,3 +737,21 @@ besteht aus festen Sätzen und dem Text der Bereiche im Wortlaut, bei mehreren B
 Kategorie davor. Er braucht keine Modellzeit und entsteht auch ohne Modell. Der Preis: Was ein Bereich zu knapp schreibt,
 muss glätten, wer sendet. Der Kind-Vorgang sagt dem Bereich deshalb, dass sein Text wörtlich
 hinausgeht. Ob solche Antworten später auch automatisch gehen dürfen, ist eine Frage für Stufe 4.
+
+**Stufe 4 gebaut und gemessen (22.12., `konversationen` 0.5.0, Referenz 0.1.537):**
+- **Zwischenstand:** Ist die zugesagte Zeit um (Vorgabe drei Werktage) und arbeiten die Bereiche noch,
+  liegt ein Entwurf mit festem Text bereit, höchstens einer je Frist.
+- **Antwortarten:** Vorgabe bleibt der Entwurf, den ein Mensch sendet. Wer auf „automatisch“ stellt,
+  lässt die Entwürfe der App selbst hinausgehen, höchstens einen je Vorgang und Tag. Bei einem Hinweis,
+  einer eigenen Adresse oder einem Sendefehler wartet der Entwurf doch auf einen Menschen.
+- **Nachprüfung:** die ersten zehn Mails immer, danach eine Stichprobe. Eine Beanstandung hält das
+  automatische Senden an.
+- **Übersicht:** Filter danach, wer dran ist, und eine Auswertung.
+- **Löschen auf dem Mailserver:** erst, wenn eine Sicherung die Mail enthält. Dafür meldet die Plattform
+  der App jetzt, bis wann sie gesichert ist.
+
+Auf oaap-test ging eine Antwort automatisch hinaus, die Beanstandung hielt die Automatik an, und der
+Zwischenstand entstand. Vor der Sicherung wurde nichts gelöscht, danach genau die drei Mails der Messung
+von 29. Behoben: Eine unzustellbare Antwort stand in der Übersicht als „beantwortet“. Nicht gemessen
+sind ein fremder Absender, der Dauerbetrieb und die Seiten über das echte Gateway. Rat: „automatisch“
+erst einschalten, wenn die Bereiche verlässlich in ganzen Sätzen antworten.

@@ -327,6 +327,12 @@ case("mcp_catalog.roles mit public wird abgelehnt",
 case("mcp_catalog.roles leer wird abgelehnt",
      app("0.34", mcp={"path": "/oaap/mcp"}, mcp_catalog={"roles": []}), False)
 
+print("\n=== 0.35: backup.covered (oaap.data.backup 2.10, RFC-0076 §5) ===")
+case("0.35 mit backup.covered", app("0.35", backup={"covered": "data"}), True)
+case("backup braucht Manifest 0.35", app("0.34", backup={"covered": "data"}), False)
+case("backup ohne covered wird abgelehnt", app("0.35", backup={}), False)
+case("backup mit fremdem Feld wird abgelehnt", app("0.35", backup={"covered": "data", "x": 1}), False)
+
 files = sys.argv[1:]
 if files:
     print("\n=== echte Manifeste ===")

@@ -731,6 +731,58 @@
       }
     },
     {
+      "$comment": "Same rule for the 0.35 field: 'backup' only in a manifest declaring at least 0.35 (RFC-0076 §5).",
+      "if": {
+        "properties": {
+          "oaap_manifest": {
+            "enum": [
+              "0.1",
+              "0.2",
+              "0.3",
+              "0.4",
+              "0.5",
+              "0.6",
+              "0.7",
+              "0.8",
+              "0.9",
+              "0.10",
+              "0.11",
+              "0.12",
+              "0.13",
+              "0.14",
+              "0.15",
+              "0.16",
+              "0.17",
+              "0.18",
+              "0.19",
+              "0.20",
+              "0.21",
+              "0.22",
+              "0.23",
+              "0.24",
+              "0.25",
+              "0.26",
+              "0.27",
+              "0.28",
+              "0.29",
+              "0.30",
+              "0.31",
+              "0.32",
+              "0.33",
+              "0.34"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "backup"
+          ]
+        }
+      }
+    },
+    {
       "$comment": "Same rule for the 0.34 field: 'mcp_catalog' only in a manifest declaring at least 0.34 (RFC-0073 §16 D15a).",
       "if": {
         "properties": {
@@ -1021,9 +1073,10 @@
         "0.31",
         "0.32",
         "0.33",
-        "0.34"
+        "0.34",
+        "0.35"
       ],
-      "$comment": "MAJOR.MINOR. A new MINOR only adds; a new MAJOR is the only thing a node may refuse (RFC-0012 §8.2). Deliberately not the semver 0.x reading, where the minor would carry breaking changes. 0.2 adds app.class. 0.3 adds data_model/contributes/consumes (oaap.data.model 0.1 §2.2, RFC-0031 §5) and the data_models artefact shape (§2.8). 0.4 adds the 'launchpad' section (RFC-0036). 0.5 adds the 'destinations' section (oaap.net.destinations 0.1, RFC-0033 stage 1). 0.6 adds the 'authorization' section (oaap.core.authorization 0.1, RFC-0045 stages 1-2). 0.7 adds services.<name>.shm (oaap.apps.runtime 2.20). 0.8 adds services.<name>.tun (oaap.apps.runtime 2.23, RFC-0060). 0.9 adds the 'cases' section (cases.submit: an app's backend opens a case in its tenant, oaap.apps.runtime 2.24, RFC-0061 §3.2). 0.10 adds the 'care' section (care.rebuild: self | release -- the author's promise that a rebuild on a fresh base changes nothing but the base, oaap.apps.runtime 2.31, RFC-0071 §15). 0.11 adds 'mcp' (one MCP door, a local path under one of the app's routes) and 'mcp_sources' (a gateway app reads the MCP sources of its tenant), oaap.apps.runtime 2.32, RFC-0073; 'openapi' stays reserved and is refused (I-39). 0.12 adds 'mcp_client' (use: true -- a chat app acts at its tenant's MCP gateways as the person speaking to it, procedure A), oaap.apps.runtime 2.32.3, RFC-0074. 0.13 adds 'ui_sandbox' (path: a page the app serves for the views of MCP Apps; the platform gives it a second, cookie-less origin <instance>--ui.<tenant>.<node>), oaap.apps.runtime 2.32.4, RFC-0075. 0.14 adds 'link_state' (path: where the node asks a tunnel app how its tunnel and its targets are -- names and ok/down, never an address), oaap.apps.runtime 2.33, RFC-0087 §8.1. 0.15 adds 'assets' (path: where the node asks an app for its assets -- model names, sources, the destination a source goes through; names and ok/down/idle only), oaap.apps.runtime 2.34, RFC-0087 §8.2. 0.16 adds 'identity' (identity.oidc_client: redirect_paths, groups_claim -- the app asks for its own confidential client in its tenant's realm, made by a connector on an operator's request), oaap.apps.runtime 2.35, oaap.core.tenant 2.9.2, RFC-0091 stage 3. 0.17 adds 'docs' (help products the app brings: folder, title, language, audience, readers, folder -> document type, media) and 'docs_sources' (help reads its tenant's), oaap.apps.runtime 2.36, RFC-0094. 0.18 adds 'setup' (path: the app's setup door for a tenant build), 'ai_client' (use: true -- a chat reaches its tenant's model gateways) and 'ai_gateway' (serve: true -- be one of them), oaap.apps.runtime 2.39, RFC-0104 stage 2. 0.19 adds 'mcp_content' (untrusted: true -- the MCP door delivers foreign content), oaap.apps.runtime 2.32.6, RFC-0116 stage 2. 0.20 adds 'assistant_templates' (path: a folder of assistant templates in the package; only with an MCP door), oaap.apps.runtime 2.41, RFC-0119 stage 1. 0.21 adds 'events' (publishes/subscribes/endpoint -- the app publishes through /platform/events and receives what the tenant admin granted it), oaap.apps.runtime 2.42, oaap.events.bus, RFC-0127. 0.22 adds 'people' (invite: true -- the app invites people without platform authority), oaap.apps.runtime 2.43, RFC-0126 stage 1. 0.23 adds 'mcp_store' (kind: the MCP door is a store connector of that kind; the portal offers 'Für den Chat freigeben'), oaap.apps.runtime 2.32.7, RFC-0121. 0.24 adds 'shortlinks' (create: true -- the app asks for short links at /platform/shortlinks) and 'provides' (a list of services the app offers its tenant: shortlinks), oaap.apps.runtime 2.44, RFC-0144 stage 1. 0.25 adds 'open' (where a person enters the app from the portal: a list of {path, roles}, the first entry whose roles meet the caller's), oaap.apps.runtime 2.45. 0.29 adds routes[].may_be_public (the tenant admin or the operator may open this route without login per instance, with a second confirmation; never the catch-all, never a public route, never in an app holding the Docker socket), oaap.apps.runtime 2.50, RFC-0146 §14. 0.30 adds 'apis' (an app's own API as an offering: name, title, a prefix under a route with sign-in, an OpenAPI file in the package, writes -- a subscription key reaches only these prefixes), oaap.apps.runtime 2.51, RFC-0147 §11. 0.31 adds services.<name>.calls (the path under which other apps of the tenant call the service without a person, through a destination app:<instance>), oaap.apps.runtime 2.52, RFC-0146 §15. 0.32 adds apis[].when (an API only where the instance configuration matches). 0.33 adds 'front' (the app may be its tenant's front), oaap.apps.runtime 2.53, RFC-0115 §18. 0.34 adds 'mcp_catalog' (roles: roles that may read the catalog at the discovery door besides the route's -- the gateway's principal; every call still runs as the person), oaap.apps.runtime 2.32.8, RFC-0073 §16 D15a."
+      "$comment": "MAJOR.MINOR. A new MINOR only adds; a new MAJOR is the only thing a node may refuse (RFC-0012 §8.2). Deliberately not the semver 0.x reading, where the minor would carry breaking changes. 0.2 adds app.class. 0.3 adds data_model/contributes/consumes (oaap.data.model 0.1 §2.2, RFC-0031 §5) and the data_models artefact shape (§2.8). 0.4 adds the 'launchpad' section (RFC-0036). 0.5 adds the 'destinations' section (oaap.net.destinations 0.1, RFC-0033 stage 1). 0.6 adds the 'authorization' section (oaap.core.authorization 0.1, RFC-0045 stages 1-2). 0.7 adds services.<name>.shm (oaap.apps.runtime 2.20). 0.8 adds services.<name>.tun (oaap.apps.runtime 2.23, RFC-0060). 0.9 adds the 'cases' section (cases.submit: an app's backend opens a case in its tenant, oaap.apps.runtime 2.24, RFC-0061 §3.2). 0.10 adds the 'care' section (care.rebuild: self | release -- the author's promise that a rebuild on a fresh base changes nothing but the base, oaap.apps.runtime 2.31, RFC-0071 §15). 0.11 adds 'mcp' (one MCP door, a local path under one of the app's routes) and 'mcp_sources' (a gateway app reads the MCP sources of its tenant), oaap.apps.runtime 2.32, RFC-0073; 'openapi' stays reserved and is refused (I-39). 0.12 adds 'mcp_client' (use: true -- a chat app acts at its tenant's MCP gateways as the person speaking to it, procedure A), oaap.apps.runtime 2.32.3, RFC-0074. 0.13 adds 'ui_sandbox' (path: a page the app serves for the views of MCP Apps; the platform gives it a second, cookie-less origin <instance>--ui.<tenant>.<node>), oaap.apps.runtime 2.32.4, RFC-0075. 0.14 adds 'link_state' (path: where the node asks a tunnel app how its tunnel and its targets are -- names and ok/down, never an address), oaap.apps.runtime 2.33, RFC-0087 §8.1. 0.15 adds 'assets' (path: where the node asks an app for its assets -- model names, sources, the destination a source goes through; names and ok/down/idle only), oaap.apps.runtime 2.34, RFC-0087 §8.2. 0.16 adds 'identity' (identity.oidc_client: redirect_paths, groups_claim -- the app asks for its own confidential client in its tenant's realm, made by a connector on an operator's request), oaap.apps.runtime 2.35, oaap.core.tenant 2.9.2, RFC-0091 stage 3. 0.17 adds 'docs' (help products the app brings: folder, title, language, audience, readers, folder -> document type, media) and 'docs_sources' (help reads its tenant's), oaap.apps.runtime 2.36, RFC-0094. 0.18 adds 'setup' (path: the app's setup door for a tenant build), 'ai_client' (use: true -- a chat reaches its tenant's model gateways) and 'ai_gateway' (serve: true -- be one of them), oaap.apps.runtime 2.39, RFC-0104 stage 2. 0.19 adds 'mcp_content' (untrusted: true -- the MCP door delivers foreign content), oaap.apps.runtime 2.32.6, RFC-0116 stage 2. 0.20 adds 'assistant_templates' (path: a folder of assistant templates in the package; only with an MCP door), oaap.apps.runtime 2.41, RFC-0119 stage 1. 0.21 adds 'events' (publishes/subscribes/endpoint -- the app publishes through /platform/events and receives what the tenant admin granted it), oaap.apps.runtime 2.42, oaap.events.bus, RFC-0127. 0.22 adds 'people' (invite: true -- the app invites people without platform authority), oaap.apps.runtime 2.43, RFC-0126 stage 1. 0.23 adds 'mcp_store' (kind: the MCP door is a store connector of that kind; the portal offers 'Für den Chat freigeben'), oaap.apps.runtime 2.32.7, RFC-0121. 0.24 adds 'shortlinks' (create: true -- the app asks for short links at /platform/shortlinks) and 'provides' (a list of services the app offers its tenant: shortlinks), oaap.apps.runtime 2.44, RFC-0144 stage 1. 0.25 adds 'open' (where a person enters the app from the portal: a list of {path, roles}, the first entry whose roles meet the caller's), oaap.apps.runtime 2.45. 0.29 adds routes[].may_be_public (the tenant admin or the operator may open this route without login per instance, with a second confirmation; never the catch-all, never a public route, never in an app holding the Docker socket), oaap.apps.runtime 2.50, RFC-0146 §14. 0.30 adds 'apis' (an app's own API as an offering: name, title, a prefix under a route with sign-in, an OpenAPI file in the package, writes -- a subscription key reaches only these prefixes), oaap.apps.runtime 2.51, RFC-0147 §11. 0.31 adds services.<name>.calls (the path under which other apps of the tenant call the service without a person, through a destination app:<instance>), oaap.apps.runtime 2.52, RFC-0146 §15. 0.32 adds apis[].when (an API only where the instance configuration matches). 0.33 adds 'front' (the app may be its tenant's front), oaap.apps.runtime 2.53, RFC-0115 §18. 0.34 adds 'mcp_catalog' (roles: roles that may read the catalog at the discovery door besides the route's -- the gateway's principal; every call still runs as the person), oaap.apps.runtime 2.32.8, RFC-0073 §16 D15a. 0.35 adds 'backup' (covered: the storage that gets the time of the last archive carrying it), oaap.apps.runtime 2.32.9, oaap.data.backup 2.10, RFC-0076 §5."
     },
     "must_understand": {
       "type": "array",
@@ -2541,6 +2594,20 @@
         "kind": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]{1,23}$"
+        }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "description": "Manifest 0.35, oaap.apps.runtime 2.32.9, oaap.data.backup 2.10 (RFC-0076 §5): 'covered' names one of the app's storages; after every successful archive that carries the instance the platform writes .oaap-backup.json there with 'covered_until', the start of the run. Missing or unreadable means not covered.",
+      "additionalProperties": false,
+      "required": [
+        "covered"
+      ],
+      "properties": {
+        "covered": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
