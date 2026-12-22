@@ -3,7 +3,8 @@
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D10 (§11: „Wie empfohlen“).
   F1 closed: `help` 0.11.0 (§12.1). Stage 0 measured on `oaap-test` (§12.2); open: a private GitHub
   repository with a token of its own. **Stage 1 built and measured: `help` 0.12.0 (§12.3).** **Stage 2 built
-  and measured: `help` 0.13.0 (§12.4).** Stage 3 not built.
+  and measured: `help` 0.13.0 (§12.4).** **Stage 3 built and measured: `help` 0.14.0, `webbau` 0.13.0
+  (§12.5).**
 - **Date:** 2026-12-22
 - **Authors:**
   - Jörg: the wish to make help "universell einsatzbar", as seven questions: switch the OAAP
@@ -409,6 +410,59 @@ Tests: `test_written.py` (160, among them 19 refused paths and 21 refused packag
 The key was neither in the app's log nor in `/data`. From outside, the public address answers `401`
 without a key. Upload with preview was tried in a real browser against a local instance.
 
+### 12.5 Stage 3: `help` 0.14.0 and `webbau` 0.13.0
+
+Built: the appearance and search engine parts of §7, and §8 as written.
+
+Where the build fills a gap:
+
+- **Accent colour:** one colour is chosen; help shifts it per background (light, dark) until text in it
+  reaches a contrast of 4.5:1. Logo: PNG, JPEG or WebP up to 512 KB, no SVG.
+- **Search engines:** without an own `https` name everything stays `noindex` even after the tick,
+  because there is no canonical address to give. Search results stay `noindex` always. Help
+  serves no `robots.txt`; that file belongs to the platform.
+- **The reading door** is `/_seite/v1/info` and `/logo`, declared as `calls`. It answers from the
+  *published* site only: name, colours, logo, and the pages of menu and footer. An editorial office
+  answers `404`, a test outlet says that it is one.
+- *Von der Webseite übernehmen* takes only what is ticked, and only addresses under the site's own
+  `https` address. Help looks once an hour whether they still exist and marks those that do not.
+- **Two kinds of "no" from help:** `404`/`410` means *not public any more*. Everything else (`5xx`,
+  `403`, a redirect, no connection) means *not reachable*, and the last fetched text stays.
+- **A withdrawn article is remembered.** Otherwise an older version of the site, brought back while
+  help is down, would publish the text again. The memory ends when help answers with the article.
+- The consent to leave a block out names exactly the blocks the question named. The assistant in the
+  chat cannot give it; it gets a sentence that points to the editor.
+- *Auf Produktiv übernehmen* sends a finished version and fetches nothing. It is refused if an article
+  in that version has been withdrawn since.
+- **A withdrawn article leaves the site at the next publication, not by itself** (publishing stays a
+  person's step). Whoever has to take a text down at once must publish the site as well.
+- Images in SVG are not copied; the light says so. Up to 30 images of 4 MB and 200,000 characters per
+  article; longer ones by section.
+- Relative links between help pages lead to help's public pages; links that lead nowhere stay text.
+- The block uses the same destination family as the outlets of an editorial office. `webbau` asks
+  `/status` to tell a help from an outlet.
+
+Tests: `test_look.py` (54) in `help`, `test_hilfeartikel.py` (81) in `webbau`, the latter with an
+editorial office and two outlets as real processes; all files of both apps green. The dialogs were
+tried in a real browser with both apps running locally.
+
+Measured on `oaap-test`, tenant `vuebung`, with two instances made for it (removed afterwards) and
+destinations `app:<instance>` in both directions, through the gateway:
+
+| case | result |
+|---|---|
+| choose, publish | article on the page, image copied to the site, link to the FAQ leads to help's public page |
+| article changed | yellow, "seit der Veröffentlichung geändert"; new text only after publishing |
+| help stopped | gateway `502` → yellow; publishing works, the last text stays |
+| article deleted; source set back to *signed in* | red; `409` with the question; left out only after consent |
+| article public again | published again |
+| take over from the site | imprint and privacy page in the footer, with the site's addresses |
+| through `app:` with forged roles: internal document, `/admin`, `/edit` | `404`, `403`, `404`/`403` |
+| released for search engines | `noindex` gone from the article, canonical address, sitemap; search results still `noindex` |
+| accent `#ffcc00` | `#8c7000` on light, `#ffcc00` on dark |
+
+Finding, not changed: help's own reading page shows a nested list flat; `webbau` shows it nested.
+
 ## Non-goals
 
 - Editing help pages with an editor in the browser beyond today's text field.
@@ -448,3 +502,7 @@ without a key. Upload with preview was tried in a real browser against a local i
 - **Stufe 2 gebaut (22.12., `help` 0.13.0):** Geschriebene Quellen, per REST mit Abo-Schlüssel oder als
   ZIP im Browser mit Vorschau. Ein Abo schreibt in genau eine Quelle. Die letzten zehn Stände lassen
   sich zurückholen. Entfernen einer solchen Quelle ist endgültig, denn es gibt sie nur dort.
+- **Stufe 3 gebaut (22.12., `help` 0.14.0, `webbau` 0.13.0):** Logo, Akzentfarbe und Freigabe für
+  Suchmaschinen in der Hilfe; Impressum, Datenschutz, Logo und Farbe von der Webseite übernehmen;
+  Baustein „Hilfeartikel“ im Webbaukasten. Ein zurückgezogener Artikel verschwindet beim nächsten
+  Veröffentlichen von der Webseite, nicht von selbst; das Veröffentlichen fragt dann nach.
