@@ -79,6 +79,11 @@ connector says in `note` whether the product keeps the document in its history.
 
 `history` stays a reserved name.
 
+**Read** may add two fields (clarified 2026-12-22, BookStack 0.4.0): `converted: true` when the
+product holds another format and the connector translated it to Markdown without loss, and
+`only_read` with a sentence when it cannot and the document stays `html`. A write to such a
+document is refused with the same reason. A connector never drops formatting silently.
+
 A refusal is a tool result with `isError: true` and one sentence in German for
 the person — never a stack trace, never an address or credential.
 

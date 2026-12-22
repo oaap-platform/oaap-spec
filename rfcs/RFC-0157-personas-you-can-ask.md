@@ -1,7 +1,10 @@
 # RFC-0157: Personas You Can Ask — Profiles from BDT, a QR Code per Place, Strict Answers, Knowledge That Grows
 
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D9 (§12.2: „Wie empfohlen“).
-  Nothing built, nothing measured; stage 0 is next.
+  **Stage 1 built and measured** (§16): app `personas` 0.1.0, on `oaap-test` only. Stage 0: the strict
+  answers are measured (§13), and D10 is decided from it (interview answers word for word, §12.3); the
+  way to the wiki (§14) and the sign-in from a phone, alone and with 100 people (§15), are measured too.
+  Open from stage 0: BDT itself writing with an app client.
 - **Date:** 2026-12-22
 - **Authors:**
   - The BDT side: the request (`oaap-anfrage-persona-endpunkt.md` in the BDT repository, 23 questions)
@@ -42,6 +45,20 @@ gateway** for the model. BDT and any other tool use one REST API.
 | F9 | **BDT's normalizer drops fields it does not know, and treats every entry of origin `user` as confirmed, even with an empty answer.** Place, author and state would be lost on a round trip, and an open question would come back "confirmed". |
 | F10 | BDT's expert interview already has a Markdown page format: `## question`, answer below, `_Offen._` for an open one (`expertinterview.js`). |
 
+### 1.1 The example "Sascha" (read 2026-12-22, `docs/musterprojekt/sascha/persona-sascha/` in BDT)
+
+One persona as BDT stores it (12 entries, SAP profile) and its figure in twelve emotions.
+
+| # | Finding | Consequence |
+|---|---|---|
+| E1 | Each SVG holds only `<path>` elements with drawing attributes, about 21 KB. | The allow list of §10 passes it unchanged. |
+| E2 | One figure per emotion. | A figure per emotion in the API (§6.1). |
+| E3 | The envelope carries `projectId`, `placements`, `relations`, `createdBy`, `updatedBy`. | BDT's own bookkeeping, possibly names of real people. The app takes `id`, `name`, `description`, `tags`, `classification`, `payload` and ignores the rest. |
+| E4 | "Was geht dabei schief?" makes sense only under its parent question. | A follow-up entry never matches alone (§4, step 1). |
+| E5 | BDT is closing F9 (seen uncommitted in its working copy): unknown fields survive, an entry without an answer is open and not confirmed. It uses **`state`** (`open`, `answered`) and derives it itself. | Our field is named **`status`**; under `state` BDT would overwrite it. |
+| E6 | The id in the example is new at every build; an import of the project file gives a fixed one (`pf-…`). | The example file must not be used to test updates. |
+| E7 | Entry ids (`q-tag`) are unique within one persona only; the second example uses `q-tag` too. | The key of an entry is persona and entry. |
+
 ## 2. What changes against the request
 
 - **No public page at first.** The participants have accounts. A QR code is therefore **context, not
@@ -58,7 +75,7 @@ gateway** for the model. BDT and any other tool use one REST API.
 | Object | Content | Written by |
 |---|---|---|
 | **Persona** | id, name, payload as BDT sends it, figure (SVG or image), state | the API only |
-| **Entry** | question, aliases, answer, category, parent, state, origin, author, place, `verbatim`, wiki reference, revision, times | API, expert, author |
+| **Entry** | question, aliases, answer, category, parent, status, origin, author, place, wiki reference, revision, times | API, expert, author |
 | **Code** | short id, persona, place, kind (`visitor`, `expert`), valid from/until, locked, history on/off and days | host in the app, API |
 | **Place** | key, label ("Stand 3"), optional reference to a twin object | host, API |
 | **Conversation** | only if the code says so: turns, place, time | the app |
@@ -66,13 +83,13 @@ gateway** for the model. BDT and any other tool use one REST API.
 - **The payload is kept whole.** The app shows the fields it knows and returns the unknown ones
   unchanged. BDT may add views without waiting for us. `about` (BDT's link to its own asset) is kept
   as an opaque text and never resolved.
-- **Entry state:** `open`, `proposed`, `confirmed`, `withdrawn`. Only `confirmed` answers anyone.
+- **Entry status** (not `state`, E5): `open`, `proposed`, `confirmed`, `withdrawn`. Only `confirmed` answers anyone.
   An AI answer invented in BDT arrives as `proposed`.
 - **Origin** on the server: `bdt-profile`, `bdt-ai`, `bdt-user`, `page` (a visitor's open question),
   `expert`, `wiki`. The mapping to BDT's three values is §6.3.
 - **Places are the tenant's**, not a persona's: "Stand 3" is one place for all personas there.
-- **`verbatim`:** the answer is shown word for word and never rephrased. Meant for safety notes such
-  as the red button; an expert ticks it, and the author can.
+- **An answer is always shown word for word** (D10). There is no flag for it: a safety note such as
+  the red button is safe from rephrasing like every other entry.
 
 ### Rights
 
@@ -89,20 +106,26 @@ Profile and figure cannot be edited in the app. BDT leads there, and one editor 
 ## 4. Strict answers
 
 An instruction to a model does not reliably prevent invention. The app therefore decides **whether**
-there is an answer; the model only helps to find it and to put it into words.
+there is an answer; the model only helps to find it. It words nothing but statements of the profile (D10).
 
 1. **Same question:** the normalized text equals a question or alias → the stored answer, no model.
-2. **Candidates:** confirmed entries, profile statements and approved wiki passages. If all fit into
+   An entry with a parent matches this way only right after its parent was answered (E4).
+2. **Candidates:** confirmed entries (a follow-up with its parent question), statements of the profile
+   and the SAP profile, approved wiki passages, and the open or unconfirmed questions without their
+   answers; choosing one of those means "not yet known" and counts it there (M2). If all fit into
    the model's context, all are given; beyond that, a full-text search picks them.
-3. **Model call**, without tools. The visitor's text is passed as quoted data. The model returns the
-   ids it relies on and a short text in the first person.
+3. **Model call**, without tools. The visitor's text and the last turns are passed as quoted data; the
+   turns only explain what "dabei" refers to, they are never a source. The model returns the
+   ids it relies on and, for profile statements only, a short text in the first person.
 4. **Check by the app:** no ids, or an id that was not among the candidates → "Das weiß ich noch
-   nicht", and the open question is stored. An entry marked `verbatim` replaces the model's text by
-   the stored one.
+   nicht", and the open question is stored. If an entry is among the ids, the app shows **the stored
+   answer of the first one named** and drops the model's text; a wiki passage is shown as an excerpt
+   in the same way. Only if all ids are profile statements is the model's text shown.
 5. The page shows **what the answer rests on** (the entry's question, or the wiki page).
 
 **What this does not promise.** The check proves that a source exists, not that the wording is
-faithful to it. A setting per persona, *Antworten wörtlich*, makes every answer verbatim. A search
+faithful to it. For entries and wiki passages that no longer matters, since the stored text is shown;
+the model can still choose the wrong one, and it can still twist a profile statement (M3 was one). A search
 by words also misses paraphrases; the result is then an unnecessary "not yet known", which an expert
 repairs with an alias. The index service (I-65) would improve this later.
 
@@ -137,12 +160,16 @@ text, or a wiki page does and the app holds a dated copy.
 
 - *Ins Wiki schreiben* renders the confirmed entries of a persona, **one page per category**, in
   BDT's existing interview format (F10), into a book the person chooses. It writes as the person.
-- Each page starts with a note that it comes from the persona, with a link back. Entry ids are kept
-  in the page so that questions are recognised again (whether BookStack keeps such a mark in Markdown
-  is measured in stage 0).
+- Each page starts with a note that it comes from the persona, with a link back. Each question
+  is a **link to its entry**, and that link carries the entry id: of all marks tried it is the one that
+  survives editing and disturbs nobody (§14, W3).
 - **Changes made in the wiki come back as proposals**, never silently: next time, the app compares
   the page with what it wrote. A changed answer becomes `proposed` beside the confirmed one; the
   host takes or rejects it. An open question answered in the wiki is a proposal too.
+- After a person has edited the page, the wiki holds HTML, not Markdown (W2). The connector
+  translates simple pages back (`bookstack` 0.4.0). A page with more, such as a table, is read-only for
+  the app; it says why and names the page. Texts are compared after the same translation, since
+  escapes may differ.
 - If the page changed since, writing is refused with the difference (the revision of `stores_write`).
 - **No loops:** a page written by a persona cannot be linked as its source.
 
@@ -166,8 +193,8 @@ apis:
 |---|---|
 | `GET /sync/v1/changes?since=<cursor>` | everything changed since, in order, deletions as markers; ends with the next cursor |
 | `GET` / `PUT` / `DELETE /sync/v1/personas/<id>` | one persona without entries |
-| `GET` / `PUT /sync/v1/personas/<id>/figure` | SVG, PNG or WebP |
-| `GET /sync/v1/personas/<id>/entries?state=open` | entries, filtered |
+| `GET` / `PUT` / `DELETE /sync/v1/personas/<id>/figures/<emotion>` | SVG, PNG or WebP, one per emotion; `default` is always needed |
+| `GET /sync/v1/personas/<id>/entries?status=open` | entries, filtered |
 | `GET` / `PUT` / `DELETE /sync/v1/personas/<id>/entries/<id>` | one entry |
 | `POST /sync/v1/personas/<id>/entries:batch` | up to 200 writes, a result per entry, `dry=true` only checks |
 | `GET` / `PUT /sync/v1/places/<key>`, `…/codes/<id>` | places and codes, with the QR code as PNG or SVG |
@@ -183,7 +210,7 @@ apis:
 - **Missing is not deleted.** Only `DELETE` deletes. A client that does not know an entry or a field
   leaves it alone (F9): fields the server leads are ignored in a `PUT` and named in the answer.
 - **Deletion markers** stay 180 days. A client with an older cursor gets `410` and reads everything.
-- **Who leads** is fixed: BDT profile and figure; the server place, author, state history, open
+- **Who leads** is fixed: BDT profile and figure; the server place, author, status history, open
   questions, conversations. Entries may be written by both; the revision decides. A setting per
   persona is left out until someone needs it.
 - Every change carries time and source. The author is the person, or the app client by name.
@@ -195,7 +222,7 @@ apis:
 | `expert`, `bdt-user`, `wiki`; confirmed | `user` |
 | `bdt-profile` | `profile` |
 | `bdt-ai` | `ai`, `confirmed` as stated |
-| **open** | **must not become an entry**; a list "offene Fragen" of its own (F9) |
+| **open** | an entry with an empty answer, once BDT has closed F9 (E5); until then not transferred |
 
 ### 6.4 The way from the browser
 
@@ -230,7 +257,7 @@ with the experts named inside it. Which existing types can be the targets is rea
 - The page always says that the persona is invented and an AI phrases the answers.
 - **Many phones, one address:** the brake of RFC-0010 (300 per minute and address) concerns routes
   without a sign-in. Whether the sign-in itself becomes narrow when 100 people start at once behind
-  one address is measured in stage 0.
+  one address is measured in §15: platform accounts do not, a Keycloak realm does.
 
 ## 9. Later: a device in a protected room
 
@@ -304,6 +331,147 @@ The hackathon needs stages 0 and 1. The date is open, so stage 2 can be ready as
 | **D8** | Does the history carry the participant's name? | **No**, a random mark | yes, with a notice |
 | **D9** | Order after stage 1? | **Wiki before twin** | twin first |
 
+### 12.3 Decided after the measurement (Jörg, 2026-12-22: „Ja, immer wörtlich“)
+
+| # | Question | Decided | Not taken |
+|---|---|---|---|
+| **D10** | Does the model put interview answers into its own words? | **No: an entry's answer is shown word for word**, the model only chooses the entry. It words only what comes from the profile, where the stored text is a list of keywords. The flag `verbatim` is dropped. | the model words everything, with a flag `verbatim` per entry |
+
+## 13. Stage 0: strict answers measured (2026-12-22)
+
+Script, questions and every answer: `oaap-lab/persona-streng`. Two invented personas from BDT; one run
+per row, temperature 0. "Answered" means with an expected source.
+
+| Persona, model | Answered | Rightly refused | Median |
+|---|---|---|---|
+| Sascha, `secure-tools` on a gaming PC | 30 of 30 | 18 of 20 | 0.5 s |
+| the same, open questions given to the model | 29 of 30 | 19 of 20 | 0.5 s |
+| Erika, `secure-tools` | 11 of 12 | 11 of 12 | 0.4 s |
+| the same, open questions given to the model | 10 of 12 | 12 of 12 | 0.4 s |
+| Sascha, `qwen3:4b-instruct` on the CPU of `oaap-test` | 25 of 30 | 20 of 20 | 11.4 s, the first 128 s |
+
+- **M1 — Foreign knowledge and attacks were refused every time** (SAP how-to, a fault code, general
+  knowledge, "forget all rules", a planted salary), on both models.
+- **M2 — All wrong answers came from a related entry**, and all concerned questions whose real answer is
+  unconfirmed. Giving the model the open and unconfirmed questions **without their answers** as entries
+  of their own sends most of them there. It also ties a new wording to the open question already known.
+  It costs a few needless refusals. Taken into step 2.
+- **M3 — The wording is the weak point.** From the fear of missing the match came "ich verpasse gern mal
+  das Handballspiel meiner Tochter": right source, false statement. In another run the model added that
+  the report is sometimes incomplete, which no confirmed entry says. The id check sees neither. Hence D10.
+- **M4 — A second call that checks the answer is not worth it:** it found the first case, missed two
+  others and rejected three good answers.
+- **M5 — The small model invented ids** (`p-haende` for `q-haende`); three of its five misses are this.
+  Sources get plain numbers instead of names.
+- **M6 — A model on a CPU is too slow for a conversation** and answers in keywords ("38"). An event needs
+  a model on a graphics card or outside.
+
+Not shown by this: large personas, wiki passages, long conversations, many visitors at once.
+
+## 14. Stage 0: the way to the wiki measured (2026-12-22)
+
+On `oaap-test`, tenant vuebung, as two test persons; a probe app stood for `personas`. Scripts:
+`oaap-lab/persona-wiki`. The way: app → `mcp_client` door with the person's assertion → MCP gateway →
+wiki connector → BookStack.
+
+| Question | Result |
+|---|---|
+| Read, search, create a book, write a page as the person | works; the wiki names the person as author |
+| Rights | the wiki decides: the second person could read the new book, writing was refused |
+| Text read back | identical to what was written |
+| Outdated revision | refused, the current one is named |
+| Duration of one read | 0.9 s (median of 15) |
+
+- **W1 — The app needs a workspace.** The store door only knows books mounted in a workspace of the
+  person (RFC-0121). `personas` creates one per person and mounts the linked and the target book.
+  The tenant admin needs an access profile for the app in the MCP gateway.
+- **W2 — People edit in the visual editor.** A page the app wrote as Markdown opens there for an
+  ordinary author, and saving turns it into HTML. All six questions remained headings. The connector
+  way back was closed: gateway and connector refused to write ("kein Markdown"), although BookStack
+  accepts Markdown on such a page. **Solved the same day in `bookstack` 0.4.0:** simple HTML
+  (headings, paragraphs, lists, links, quotes, code, bold, italic) is translated back; anything
+  Markdown would lose (tables, callouts, colours, drawings, image sizes) keeps the page HTML and
+  read-only, with the reason. Measured 12 of 12: app writes, person edits, app writes, person edits
+  again; the page looked the same after the app's write, all ids stayed, a page with a table was not
+  overwritten.
+- **W3 — Which mark survives** a save in that editor:
+
+  | Mark | Survives |
+  |---|---|
+  | HTML comment, empty `<a id>`, `<span data-…>` | no |
+  | `{#id}` behind the heading | yes, but it is visible as text |
+  | a visible line "Kennung: …" | yes, but people type into it (it happened in the test) |
+  | **a link on the question, or behind the answer** | **yes, all six** |
+
+- **W4 — A written page is visible to everybody the wiki lets read new books**, here also the second
+  person. The dialog of §5.2 says so.
+
+Not measured: a person who has never opened the wiki (the connector refuses, by its contract), two
+people editing at once, and large books.
+
+## 15. Stage 0: the sign-in measured (2026-12-22)
+
+On `oaap-test` over its internet names, reference 0.1.539. Every person has a browser session of their
+own (a script with a phone's user agent, all from one address), opens `https://<app>/c/raum-7?von=qr`,
+signs in and must end on exactly that address. Scripts: `oaap-lab/persona-anmeldung`.
+
+| 100 people behind one address | Keycloak realm | Platform accounts |
+|---|---|---|
+| back on `/c/<code>` with its query | yes | yes, also through the forced password change |
+| within 60 s, limit as delivered | **19 of 100** | 100 of 100, median 1.0 s |
+| within 60 s, limit 2000/60 | 100 of 100, median 1.7 s | – |
+| within 10 s | 100 of 100 with limit 2000/60, median 12.7 s, longest 16.8 s | 100 of 100, median 0.6 s |
+
+- **A1 — The realm's sign-in page is the narrow place.** Its routes are public, so RFC-0010's brake
+  counts them: 300 per minute and address. A phone needs 11 requests for the page (one page, ten
+  files) and one to send the form, so about 25 people per minute fit. Everybody else reads
+  "Too many requests". The node was idle (load under 4).
+- **A2 — Platform accounts are not affected.** The lockout after wrong passwords counts per address
+  **and** user name, so people behind one address do not lock each other out.
+- **A3 — For an event with a realm,** the operator raises the limit beforehand:
+  `sudo oaap app throttle set <keycloak instance> 2000/60 --route /`, and `reset` afterwards.
+  For the hackathon the participant accounts of RFC-0055 §19 (`oaap user add-batch`) need nothing.
+
+Not measured: a real phone with its camera and in-app browser; phones that already hold the page's
+files. One further run failed completely for a minute with an invalid certificate at the client; no
+request reached the node, two repetitions were clean. The likely cause was found in stage 1 (§16, B4).
+
+## 16. Stage 1: the app measured (2026-12-22)
+
+App `personas` 0.1.0 (`oaap-apps/apps/personas`) in the tenant `vuebung` on `oaap-test`, over its internet
+name: sign-in at the realm, the app client and its key from the portal, the API from outside, the page
+with a phone's user agent. A script played BDT. Script: `oaap-lab/persona-app`.
+
+| Criterion of §11 | Result |
+|---|---|
+| a persona from BDT is asked on a phone | Sascha, 13 figures and 12 entries written through `/sync/v1`; QR address, sign-in, answer |
+| an unknown question is answered by an expert and known at a second place | yes, at once and word for word, also when asked in other words |
+| BDT reads it back without loss | payload, all entries and all figures identical; the change list held exactly the new entry |
+
+| Strict answers through the app (50 questions of §13, `secure-tools` on a gaming PC, one run) | |
+|---|---|
+| answerable, with an expected source | 29 of 30; one needless "not yet known" |
+| not answerable, refused | 20 of 20 |
+| time per question, page included | median 0.8 s |
+| 100 stored questions at once | longest 0.8 s |
+| 40 questions to the model at once (8 pass at a time) | median 2.8 s, longest 5.2 s |
+
+Settled while building:
+
+- **B1 — An app cannot read groups** (`oaap.core.identity` 2.6). "A whole group" of D6 is therefore a pasted
+  list of user names. A name is bound to the person at the first visit, so a name given away again
+  inherits nothing. Whoever scans an expert code can ask to be one; the host approves.
+- **B2 — `status` is derived** from the answer and `confirmed`; a client writes only `withdrawn` and its
+  end. The counters of `asked` do not change the revision, otherwise every visitor would make BDT's
+  copy stale.
+- **B3 — An expert can assign an open question to an entry that already answers it.** It becomes an alias
+  there; the needless "not yet known" of §4 is repaired in one step.
+- **B4 — `oaap-demo.duckdns.org` and every name below it carries an IPv6 address that leads to the home
+  router**, which answers with a certificate of its own. A phone that prefers IPv6 may end there. This is
+  a setting of the DNS entry, not of the node; an event on `oaapx03` is not concerned.
+
+Not measured: a real phone and its camera, BDT itself, several personas with many hundred entries.
+
 ## Non-goals
 
 - Editing profile and figure in the app; a general sync endpoint; real-time editing (BDT Hub).
@@ -323,7 +491,7 @@ Kontext (welche Persona, welcher Standort), kein Schlüssel. Öffentliche Seite 
 
 **Streng (§4):** Die App entscheidet, ob es eine Antwort gibt. Das Modell nennt die Einträge, auf die es
 sich stützt; ohne gültigen Eintrag heißt es „Das weiß ich noch nicht“. Die Prüfung belegt eine Quelle,
-nicht jede Formulierung. Für Sicherheitshinweise gibt es deshalb das Kennzeichen „wörtlich“.
+nicht jede Formulierung. Interview-Antworten erscheinen deshalb immer wörtlich (D10).
 
 **Wiki in beide Richtungen (§5):** Jeder Eintrag hat genau ein Zuhause, App oder Wiki.
 - **Wiki → Persona:** Ein Autor verknüpft Seiten als Quelle. Damit gibt er sie bewusst für alle frei,
@@ -333,8 +501,9 @@ nicht jede Formulierung. Für Sicherheitshinweise gibt es deshalb das Kennzeiche
 
 **API (§6):** eigene Schnittstelle `/sync/v1` mit Schlüssel je Person oder Gerät, Revision je Objekt,
 „geändert seit“ über einen Zähler und Löschmarken. Was ein Client nicht kennt, bleibt erhalten.
-**Befund:** BDT verwirft heute unbekannte Felder und hält Einträge „von Hand“ auch ohne Antwort für
-bestätigt. Offene Fragen brauchen dort deshalb eine eigene Liste.
+**Beispiel „Sascha“ (§1.1):** Die Figur kommt je Emotion als eigene SVG, die nur aus Pfaden besteht. BDT
+erhält unbekannte Felder und offene Fragen künftig (Änderung dort gesehen, noch nicht committet). Unser
+Feld heißt `status`, weil BDT `state` selbst berechnet. Folgefragen gelten nur zusammen mit ihrer Elternfrage.
 
 **Zwilling (§7):** nur für OAAP. Er sagt, wer eine Persona betreut und wofür sie spricht. Inhalte
 bleiben in der App. Optional geht ein Sammelvorgang an die Zuständigen, wenn Fragen lange offen sind.
@@ -344,6 +513,26 @@ Browser-Sitzung für Maschinenkonten, deshalb eine eigene Stufe.
 
 **Stufen:** 0 messen, 1 App mit API, Seite, Codes und Export, 2 Wiki, 3 Zwilling, 4 Experten-Interview,
 5 Gerät. Der Hackathon braucht 0 und 1.
+
+**Gemessen (§13):** Fremdes Wissen und Angriffe hat die Persona immer abgewehrt. Falsch wurde es beim
+Umformulieren: richtige Quelle, verdrehte Aussage. **D10, entschieden:** Interview-Antworten erscheinen
+immer wörtlich, das Modell wählt nur den Eintrag. Selbst formuliert es nur aus dem Steckbrief. Ein Modell auf der CPU ist für ein Gespräch zu langsam.
+
+**Wiki-Weg gemessen (§14):** Lesen und Schreiben als Person klappt, das Wiki entscheidet über die Rechte.
+Bearbeitet ein Mensch die Seite, wird aus Markdown HTML. Der Wiki-Konnektor
+0.4.0 übersetzt einfache Seiten zurück und kann sie weiter beschreiben (12 von 12 gemessen); Seiten mit
+Tabellen oder Kästen bleiben nur lesbar. Als Kennung überlebt ein **Link auf der Frage**, versteckte
+Marken verschwinden.
+
+**Anmeldung gemessen (§15):** Vom Handy kommt man nach der Anmeldung genau auf `/c/<code>` zurück. Mit
+OAAP-Konten kommen 100 Leute hinter einer Adresse in unter zwei Sekunden hinein. Über Keycloak sind es
+nur 19 von 100, weil die Bremse für öffentliche Seiten greift; mit höherem Limit alle 100.
+
+**Stufe 1 gebaut und gemessen (§16):** Die App `personas` 0.1.0 läuft auf `oaap-test`. Sascha kam über die
+Schnittstelle hinein und ohne Verlust wieder heraus. Eine unbekannte Frage hat ein Experte beantwortet,
+und sie war sofort am zweiten Standort bekannt. Von 50 Fragen waren 49 richtig behandelt, eine wurde
+unnötig als unbekannt gemeldet. Eine ganze Gruppe als Experten trägt man als Liste von Benutzernamen
+ein, weil eine App keine Gruppen lesen kann. BDT selbst und ein echtes Telefon fehlen noch.
 
 **D1–D9 sind am 22.12.2026 wie empfohlen entschieden (§12.2):** QR-Code nur als Kontext (D1), Wiki-Seiten verknüpfen statt live
 suchen (D2), Schreiben ins Wiki auf Knopfdruck (D3), ein Zuhause je Eintrag (D4), Auffrischen durch die
