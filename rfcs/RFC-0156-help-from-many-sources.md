@@ -1,7 +1,8 @@
 # RFC-0156: Help from Many Sources — Visibility per Source, Git Repositories, Writing from Outside, the Site Builder
 
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D10 (§11: „Wie empfohlen“).
-  Nothing built.
+  F1 closed: `help` 0.11.0 (§12.1). Stage 0 measured on `oaap-test` (§12.2); open: a private GitHub
+  repository with a token of its own. Stages 1–3 not built.
 - **Date:** 2026-12-22
 - **Authors:**
   - Jörg: the wish to make help "universell einsatzbar", as seven questions: switch the OAAP
@@ -156,6 +157,8 @@ apis:
 | `PUT /pflege/v1/package` | a ZIP that **replaces** the whole source |
 | `POST /pflege/v1/fetch` | for a `git` source: fetch now |
 
+- **The key reaches the app (F6, §12.2).** On an ordinary route the gateway passes `Authorization` on.
+  Help reads the principal from `X-OAAP-User` only, and never logs, stores or forwards that header.
 - **One key, one source (D5).** The administrator issues a subscription in the portal and enters its
   name at the source. The app admits only `X-OAAP-User = api:…` whose name stands at a source; a
   person with the role `user` gets `403`, and so does a key that stands nowhere. No new kind of key,
@@ -282,6 +285,49 @@ released before stage 1 if a help with `HELP_PUBLIC=on` runs in a tenant with ap
   the article has changed since. The alternative, loading them live, makes the site depend on help.
 - **D10 — Public pages hidden from search engines until released?** *Recommendation: yes.*
 
+## 12. Built and measured (2026-12-22, `oaap-test`)
+
+### 12.1 F1 closed: `help` 0.11.0
+
+The public path reads an index of its own (`/data/public.db`) that holds only the platform
+documentation; every door, counter, path and suggestion works on it, so none can name what is not in
+it. Three side doors closed with it: `/p/<source>/<path>` told by `303` that a hidden document
+exists, the suggestion of `help_request_guide` could name one, and `/public/api/v1/status` listed the
+state of apps and notes. A note that shadows a platform text counts for signed-in people; the public
+sees the original. Links in public answers now lead to `/public/…`, before they led to the sign-in.
+
+Tests: `test_public.py` (46, a bait word per source behind every door), the four others green.
+Measured on the instance `help` (public, 16 apps with documentation in its tenant):
+
+| | 0.10.0 | 0.11.0 |
+|---|---|---|
+| documents answered without a sign-in | 194: 135 platform, 59 of apps | 135, platform only |
+| app documents reachable by their address (92, two doors each) | 118 answers `200` | 0 |
+| signed in | 135 + 92 | 135 + 92 |
+
+### 12.2 Stage 0
+
+Two instances of the throwaway app `oaap-lab/hilfe-probe` in `vuebung`, removed afterwards.
+
+- **M1, private repositories: Forgejo works, GitHub half.** Forgejo 15 gives the archive of a private
+  repository through a destination with `bearer`, on both addresses, without a redirect; without the
+  token `404`. GitHub: `api.github.com/…/tarball` answers `302` to `codeload.github.com`, which help
+  refuses (F3); `codeload` without a token is `404`. Whether `codeload` takes a bearer token is
+  **not measured**: it needs a read-only token made for this.
+- **M2, `calls` under a `public` route: works.** `calls: /public/api/v1` answers another app of the
+  tenant; forged identity and source headers, `Authorization` and `Cookie` do not arrive, the source
+  headers are the gateway's. Leaving the prefix is `403`. From outside the public path carries no
+  forged headers either.
+- **M3, a key for one of two offerings: works.** The reading key gets `403` under `/pflege/v1`, the
+  writing key `403` under `/api/v1`; no key `401`; another instance `403`; after removal `401`. The
+  app sees `api:<instance>.<label>` with the role `user`.
+- **F6 (found by M3):** the subscription key itself arrives in the app in `Authorization`. The spec
+  does not promise otherwise, and the key opens nothing but this app's own prefixes, but an app has
+  no use for it. Whether the gateway should remove it is a question for the platform, not for this
+  RFC (gateway, identity).
+- **M4, images: they arrive.** PNG and SVG lie byte-identical and read-only in help's documentation
+  directory; undeclared HTML and GIF do not. No package of `oaap-apps` brings an image yet.
+
 ## Non-goals
 
 - Editing help pages with an editor in the browser beyond today's text field.
@@ -309,3 +355,8 @@ released before stage 1 if a help with `HELP_PUBLIC=on` runs in a tenant with ap
 - **Stufen:** 0 messen, 1 Quellen mit Git, Bildern und Fußzeile, 2 Schreiben, 3 Webbaukasten. Das
   Schließen der Lücke kann vorgezogen werden.
 - **Entschieden (22.12., Jörg):** D1–D10 wie empfohlen (§11).
+- **Lücke geschlossen (22.12.):** `help` 0.11.0 hat für den öffentlichen Pfad einen eigenen Index nur mit
+  der Plattform-Doku. Auf oaap-test antworteten vorher 59 App-Dokumente ohne Anmeldung, jetzt keines.
+- **Stufe 0 gemessen:** private Forgejo-Repos, Aufruf durch eine andere App, ein Schlüssel für nur eine
+  Schnittstelle und Bilder der Apps funktionieren. Offen ist ein privates GitHub-Repo; dafür fehlt ein
+  eigenes Lese-Token. Befund F6: Der Abo-Schlüssel kommt im Klartext bei der App an.
