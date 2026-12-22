@@ -2,8 +2,8 @@
 
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D10 (§11: „Wie empfohlen“).
   F1 closed: `help` 0.11.0 (§12.1). Stage 0 measured on `oaap-test` (§12.2); open: a private GitHub
-  repository with a token of its own. **Stage 1 built and measured: `help` 0.12.0 (§12.3).** Stages 2
-  and 3 not built.
+  repository with a token of its own. **Stage 1 built and measured: `help` 0.12.0 (§12.3).** **Stage 2 built
+  and measured: `help` 0.13.0 (§12.4).** Stage 3 not built.
 - **Date:** 2026-12-22
 - **Authors:**
   - Jörg: the wish to make help "universell einsatzbar", as seven questions: switch the OAAP
@@ -372,6 +372,43 @@ private Forgejo repository behind a bearer destination (removed afterwards):
 The fourth setting (public, filter on) and app images are covered by the tests, not measured on the
 node. No token appeared in the app's log.
 
+### 12.4 Stage 2: `help` 0.13.0
+
+Built: §5 as written, except for the MCP tools it excludes. A source of the kind `written` keeps its
+states in `/data/written/<id>/` (contents once, by digest; a state is a list of path and digest).
+
+Where the build fills a gap:
+
+- **Pages one subscription writes within ten minutes are one state.** Otherwise a pipeline with fifty
+  pages would push every older state out of the ten.
+- Up to ten written sources; the kept states of one source together at most 200 MB, older ones give
+  way first, the current one never.
+- `PUT …/package?strip=true` leaves out the top folder when everything lies in one.
+- The index follows a write **within seconds, in the background**, so that fifty writes do not wait
+  fifty times. The answer to the write itself does not wait for it.
+- Preview and confirmation are bound to the state shown and the package shown; if a pipeline wrote in
+  between, the confirmation is refused (`409`).
+- *Zurück zu diesem Stand* makes the old content a **new** state, so going back can be undone as well.
+- **Removing a written source is final** and says so: unlike a Git source it exists nowhere else.
+- At a Git source the subscription named there may only call `source` and `fetch`; pages answer `409`.
+- A refusal is sent before the body is read, and the rest of the body is then discarded within
+  limits. Closing at once would break the connection, and the caller would never see the reason.
+
+Tests: `test_written.py` (160, among them 19 refused paths and 21 refused packages), all seven files
+540. Measured on `oaap-test`, instance `vuebung-help`, with real subscription keys through the gateway
+(removed afterwards):
+
+| case | answer |
+|---|---|
+| key not entered at any source / key for `docs` only | `403` from help / `403` from the platform |
+| no key; `X-OAAP-User` forged with no key / with another key | `401`; `401` / `403` |
+| page created, wrong `If-Match`, `If-None-Match: *` on an existing one | `201`, `412`, `412`; readable after about 1 s |
+| package of 40 MB / of 60 MB | `200` in 0.3 s / `413` |
+| back to state 1, delete, revoke the key | content back; `200`; `401` |
+
+The key was neither in the app's log nor in `/data`. From outside, the public address answers `401`
+without a key. Upload with preview was tried in a real browser against a local instance.
+
 ## Non-goals
 
 - Editing help pages with an editor in the browser beyond today's text field.
@@ -408,3 +445,6 @@ node. No token appeared in the app's log.
   Bilder, Links in der Fußzeile. Vor dem Öffentlichstellen zeigt die Hilfe die Titel und fragt nach.
   Eine feste Quelle folgt der Konfiguration, bis sie auf der Seite gespeichert wird. Neu: Ist die
   OAAP-Doku öffentlich, sehen auch Angemeldete sie ganz. Aussehen und `noindex` kommen mit Stufe 3.
+- **Stufe 2 gebaut (22.12., `help` 0.13.0):** Geschriebene Quellen, per REST mit Abo-Schlüssel oder als
+  ZIP im Browser mit Vorschau. Ein Abo schreibt in genau eine Quelle. Die letzten zehn Stände lassen
+  sich zurückholen. Entfernen einer solchen Quelle ist endgültig, denn es gibt sie nur dort.
