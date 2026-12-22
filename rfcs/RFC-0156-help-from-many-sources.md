@@ -4,7 +4,7 @@
   F1 closed: `help` 0.11.0 (§12.1). Stage 0 measured on `oaap-test` (§12.2); open: a private GitHub
   repository with a token of its own. **Stage 1 built and measured: `help` 0.12.0 (§12.3).** **Stage 2 built
   and measured: `help` 0.13.0 (§12.4).** **Stage 3 built and measured: `help` 0.14.0, `webbau` 0.13.0
-  (§12.5).**
+  (§12.5); search engine switches brought in step: `help` 0.15.0, `webbau` 0.13.1 (§12.6).**
 - **Date:** 2026-12-22
 - **Authors:**
   - Jörg: the wish to make help "universell einsatzbar", as seven questions: switch the OAAP
@@ -463,6 +463,35 @@ destinations `app:<instance>` in both directions, through the gateway:
 
 Finding, not changed: help's own reading page shows a nested list flat; `webbau` shows it nested.
 
+### 12.6 In step with the search engine switches that already exist: `help` 0.15.0, `webbau` 0.13.1
+
+Jörg pointed out that instances and the site builder already had switches for search engines; §12.5 had
+not been compared with them. Now help has a card *Gefunden werden* with the words of the site
+builder's tab *Sichtbarkeit*:
+
+- `/robots.txt` and `/llms.txt` at the root, as routes without a sign-in; `404` while `HELP_PUBLIC` is
+  off. This replaces "help serves no `robots.txt`" in §12.5: before, the address led to the sign-in page.
+  `robots.txt` names the sitemap and **never shuts search engines out**, because an engine that may not
+  fetch a page does not see its `noindex`.
+- The choice for AI services (yes, answers only, no) with the lists of the site builder (a test
+  compares them); `/llms.txt` once released, unless the choice is *no*.
+- Confirmation codes for Google and Bing on the public pages. The property to register is the address
+  with `/public/`, since the page before it is behind the sign-in.
+
+**The instance's switches go first:** a test or rehearsal instance stays out of search engines whatever
+help says, and help now says so (`OAAP_INSTANCE_CHANNEL`). When the operator shuts AI fetchers out, the
+platform answers `/robots.txt` itself, without the sitemap.
+
+`docs/<id>` says `findable`; the site builder's light then names a **whole** article that search engines
+find in help as well (one text, two addresses). It blocks nothing.
+
+Not taken over: IndexNow, share image. The two new public routes widen the envelope (RFC-0037), so
+every production instance asks for a confirmation at the update.
+
+Measured on `oaap-test` with an instance of its own through the gateway: production (`robots.txt` with
+sitemap, `llms.txt`, canonical, code in the head), AI fetchers shut out (platform's `robots.txt`, GPTBot
+`403`), test channel (`noindex` from the platform and from help, no sitemap, no `llms.txt`).
+
 ## Non-goals
 
 - Editing help pages with an editor in the browser beyond today's text field.
@@ -506,3 +535,6 @@ Finding, not changed: help's own reading page shows a nested list flat; `webbau`
   Suchmaschinen in der Hilfe; Impressum, Datenschutz, Logo und Farbe von der Webseite übernehmen;
   Baustein „Hilfeartikel“ im Webbaukasten. Ein zurückgezogener Artikel verschwindet beim nächsten
   Veröffentlichen von der Webseite, nicht von selbst; das Veröffentlichen fragt dann nach.
+- **Angeglichen (22.12., `help` 0.15.0, `webbau` 0.13.1):** Karte „Gefunden werden“ mit denselben Wörtern wie
+  die „Sichtbarkeit“ des Webbaukastens: robots.txt mit Sitemap, KI-Wahl, llms.txt, Bestätigungscodes. Die
+  Schalter der Instanz im Portal gehen vor. Der Webbaukasten nennt Artikel, die doppelt gefunden werden.
