@@ -1,7 +1,7 @@
 # oaap.fleet.status — Read-Only Fleet Status Document
 
 - **ID:** `oaap.fleet.status`
-- **Version:** 0.12 (an `app` row names an app's assets and how they hang together -- model names, sources, the destination a source goes through -- RFC-0087 §8.2, 2026-11-15); 0.11 (a `through` row says what its tunnel app says of its tunnel and the target -- `through.state`, RFC-0087 §8.1, reference 0.1.288, 2026-11-15; 0.10: the node's half-edges `links` and its `tenants`, within what the node and
+- **Version:** 0.13 (`host.app_ports`, how far the per-instance ports reach, and the attention kind `app_ports_public`; reference 0.1.539, 2026-12-22); 0.12 (an `app` row names an app's assets and how they hang together -- model names, sources, the destination a source goes through -- RFC-0087 §8.2, 2026-11-15); 0.11 (a `through` row says what its tunnel app says of its tunnel and the target -- `through.state`, RFC-0087 §8.1, reference 0.1.288, 2026-11-15; 0.10: the node's half-edges `links` and its `tenants`, within what the node and
   each tenant give away -- RFC-0087, reference 0.1.281, 2026-11-14; 0.9: what the node calls itself -- `alias`, `place`, `tags` beside `node`, `oaap.core.host` 2.6, RFC-0082, 2026-11-12; 0.8: the images in the `host` block — counts per state
   word and the oldest date, never an instance, a base or a package — and
   the attention kind `images_open`, `oaap.core.updates` 2.9, RFC-0071,
@@ -71,6 +71,7 @@ minutes → 1 attempt/minute), in a throttle namespace of their own.
     "auto_updates_last_run": "2026-11-05T06:42:00Z",
     "reboot_window": "04:15",
     "gateway_mptcp": "off",
+    "app_ports": "closed",
     "advisories": {"open": 13, "oldest": "2026-08-14", "stale": false,
                    "read_at": "2026-11-05T21:15:00Z", "unknown": 4},
     "reboot_plan": {"at": "2026-11-07T03:15:00Z",
@@ -228,6 +229,10 @@ Rules:
      public listeners negotiate Multipath TCP (`oaap.core.gateway`
      0.2.18 says they must not). A fact about the listeners in the
      gateway's own network namespace, not a reachability claim.
+   - `app_ports` (0.13) — `closed | lan | internet | unknown`, how far
+     the node's per-instance ports reach (`oaap.core.updates` 2.6.1).
+     **Absent** on a node of an earlier version: a consumer MUST show
+     that as unknown, never as closed.
    - `reboot_plan` (0.6, `oaap.core.updates` 2.7) — omitted when there
      is none; else `at` (ISO-8601 UTC), `at_local` (the node's own
      clock, for a human), `urgency` (`care | critical`), `source`
@@ -270,6 +275,8 @@ Rules:
    derive from it: `reboot_required` (detail: running and installed
    kernel), `auto_updates_off` (detail: which of the three parts is
    missing), `gateway_mptcp` (detail: the listeners that negotiate it).
+   Since 0.13 a fourth: `app_ports_public` (detail: the address), only
+   for the state `internet`.
    A 0.4 consumer ignores the block and the kinds, as rule 4 requires.
 
 ### What the node calls itself (0.9, RFC-0082)
@@ -483,6 +490,12 @@ noch kaputt — also nie ein `attention`-Eintrag, und der automatische
 Name einer schlafenden Instanz bleibt `ok` (er antwortet mit der
 Weckseite). Kerndienste und Namen kennen den Wert nicht. Ein 0.3-
 Konsument, der ihn nicht kennt, behandelt ihn als `unknown`.
+
+**Seit 0.13** sagt der Block `host` mit `app_ports`, wie weit die
+App-Ports 8100–8199 reichen: von außen geschlossen, im lokalen Netz, aus
+dem Internet oder nicht feststellbar. Aus dem Internet erreichbar ist
+zugleich ein Hinweis `app_ports_public`. Ein älterer Knoten sendet das
+Feld nicht; das heißt unbekannt, nie geschlossen.
 
 **Seit 0.8** (RFC-0071) trägt der Block `host` die **Abbilder** als Zahlen:
 wie viele Instanzen, wie viele mit offenen Meldungen im Abbild, Basis

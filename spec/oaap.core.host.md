@@ -1,8 +1,8 @@
 # oaap.core.host — Platform Installer & Node Baseline
 
 - **ID:** `oaap.core.host`
-- **Version:** 0.3.11
-- **Maturity:** draft (0.3.11: the `fleet-hub` minute job **restarts its broker when one of its bridges is stuck** -- down 10 minutes without a connect attempt, every 30 minutes doubling to 6 hours; a pairing's bridge file is rewritten in the form of A4 once; a `broker` node that is an entry **judges the nodes paired through it** while their hub is away, RFC-0085 A4 §18; 0.3.10: profile **`fleet-hub`**, 2.5, RFC-0085 stage 2; 0.3.9: **what the node calls itself** -- alias, place, tags, 2.6, `oaap node alias|place|tags`, RFC-0082 stage 1; 0.3.8: reboot plan and protection verbs under
+- **Version:** 0.3.12
+- **Maturity:** draft (0.3.12: adding or removing **`gateway-only`** brings the gateway back into every app network before it reports success, 2.5, reference 0.1.539; 0.3.11: the `fleet-hub` minute job **restarts its broker when one of its bridges is stuck** -- down 10 minutes without a connect attempt, every 30 minutes doubling to 6 hours; a pairing's bridge file is rewritten in the form of A4 once; a `broker` node that is an entry **judges the nodes paired through it** while their hub is away, RFC-0085 A4 §18; 0.3.10: profile **`fleet-hub`**, 2.5, RFC-0085 stage 2; 0.3.9: **what the node calls itself** -- alias, place, tags, 2.6, `oaap node alias|place|tags`, RFC-0082 stage 1; 0.3.8: reboot plan and protection verbs under
   `oaap node care`, 2.3, RFC-0069; 0.3.7: `oaap status` states the node's care
   state and `oaap node care` sets it, 2.3, per `oaap.core.updates` 2.6;
   0.2.1 adds the `oaap user` rescue commands, 2.3;
@@ -333,7 +333,11 @@ The listeners themselves, the routes, 80 and 443 are unchanged. Without
 the profile the range is published on all interfaces, as before.
 Implementations MUST apply it to every way the gateway is (re)created —
 an update included — and MUST NOT depend on a per-caller file set for
-that. A node SHOULD carry it when it has a public address and no host
+that. Recreating the gateway drops its links to the app networks
+(RFC-0016): whatever recreates it MUST restore them in the same step, and
+MUST report each network it could not restore and end with an error
+(0.3.12). All apps are away for that time — measured 26 to 38 s with 78
+networks. A node SHOULD carry it when it has a public address and no host
 firewall in front. It is **not** a firewall: it does not govern 80, 443,
 the `exposed` ports or any other service. Verification MUST happen from
 another machine; a scan from the node itself passes either way.

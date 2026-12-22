@@ -1,7 +1,7 @@
 # oaap.core.updates — Platform Updates
 
 - **ID:** `oaap.core.updates`
-- **Version:** 0.18 (**a movable origin** -- the platform ships the addresses of its repositories (`origin.json`, roles primary/mirror/next/previous); an update whose recorded source does not answer fetches from the other addresses, fast-forward only, and names the one that delivered; the recorded source itself moves only away from an address the platform marks `previous`, once the primary holds the installed revision, 2.2; RFC-0148 stages 1+2, reference 0.1.509/0.1.510). 0.17 (**apt's own `upgrade`** -- `apt-get upgrade --with-new-pkgs` instead of `install --only-upgrade --no-remove`: still never a removal, but a package that would need one is kept back and named with what would go, instead of refusing the whole run; Docker without the tick pinned for the one run, 2.12; RFC-0139 §13, reference 0.1.433). 0.16 (**the planned reboot one day later, from the phone** -- the spool action `care-reboot` `op: postpone {at, to}`, the `server_admin`'s: the plan that stands moves to the same hour of the node's clock one day later, as a hand-made plan, filed and announced as `reboot.moved`; refused when the plan moved meanwhile, 2.7.1, RFC-0142 §19; reference 0.1.421). 0.15 (**the images that wait for the grace** -- the plan and `oaap node care space` say how many images without an instance are still inside the 7 days, how large, and from which day the first is class C; before, they were invisible and class C read 0, 2.10; reference 0.1.404). 0.14 (**the portal's section „Updates“** on the health page -- server_admin at the node's own address only: the waiting packages by kind, a tick for Docker, „Jetzt einspielen“ as a spool order `upgrade` that starts the very run of 2.12, the running unit's log and the last result, §2.13; RFC-0139 stage 3, reference 0.1.394). 0.13 (**installing on the administrator's word** -- `oaap node care upgrade [--docker]`: backup first, apt in its own unit `oaap-upgrade`, only upgrades and never a removal, a check that every container runs again, audit and the notification `host.upgraded`, §2.12; RFC-0139 stage 2, reference 0.1.393). 0.12 (**the packages that wait** -- host care counts what `apt list --upgradable` offers (waiting, of them security, Docker, other; Docker by package name), a line in `oaap status` and on the health page, the daily matter `host.updates`, a line in the weekly report, and `oaap node care upgrade --dry-run` naming the packages; nothing is installed beyond what unattended-upgrades does, §2.11; RFC-0139 stage 1, reference 0.1.392). 0.11 (**freeing disk space** -- a care measure that removes images the node no longer needs, in classes: build cache, older versions of an image it built, images without an instance after seven days; foreign images only by a person one by one; data never; nightly after the backup, on disk pressure before the mail, by hand in the portal and with `oaap node care space`; journald capped at 2 GB, 2.10; RFC-0128, reference 0.1.387). 0.10 (the node door of a cases inbox also carries a tenant's **request to the operator** -- `object: request`, `from` naming tenant and person -- and answers `op: read` with state and replies, never an internal entry, 2.7.6, `oaap.core.tenant` 1.14, RFC-0109 §13; reference vorgaenge 0.12.0). 0.9
+- **Version:** 0.19 (**how far the app ports reach** -- the care state always says whether the per-instance ports are closed from outside, reachable on the local network, reachable from the internet, or not determinable, 2.6.1; reference 0.1.539). 0.18 (**a movable origin** -- the platform ships the addresses of its repositories (`origin.json`, roles primary/mirror/next/previous); an update whose recorded source does not answer fetches from the other addresses, fast-forward only, and names the one that delivered; the recorded source itself moves only away from an address the platform marks `previous`, once the primary holds the installed revision, 2.2; RFC-0148 stages 1+2, reference 0.1.509/0.1.510). 0.17 (**apt's own `upgrade`** -- `apt-get upgrade --with-new-pkgs` instead of `install --only-upgrade --no-remove`: still never a removal, but a package that would need one is kept back and named with what would go, instead of refusing the whole run; Docker without the tick pinned for the one run, 2.12; RFC-0139 §13, reference 0.1.433). 0.16 (**the planned reboot one day later, from the phone** -- the spool action `care-reboot` `op: postpone {at, to}`, the `server_admin`'s: the plan that stands moves to the same hour of the node's clock one day later, as a hand-made plan, filed and announced as `reboot.moved`; refused when the plan moved meanwhile, 2.7.1, RFC-0142 §19; reference 0.1.421). 0.15 (**the images that wait for the grace** -- the plan and `oaap node care space` say how many images without an instance are still inside the 7 days, how large, and from which day the first is class C; before, they were invisible and class C read 0, 2.10; reference 0.1.404). 0.14 (**the portal's section „Updates“** on the health page -- server_admin at the node's own address only: the waiting packages by kind, a tick for Docker, „Jetzt einspielen“ as a spool order `upgrade` that starts the very run of 2.12, the running unit's log and the last result, §2.13; RFC-0139 stage 3, reference 0.1.394). 0.13 (**installing on the administrator's word** -- `oaap node care upgrade [--docker]`: backup first, apt in its own unit `oaap-upgrade`, only upgrades and never a removal, a check that every container runs again, audit and the notification `host.upgraded`, §2.12; RFC-0139 stage 2, reference 0.1.393). 0.12 (**the packages that wait** -- host care counts what `apt list --upgradable` offers (waiting, of them security, Docker, other; Docker by package name), a line in `oaap status` and on the health page, the daily matter `host.updates`, a line in the weekly report, and `oaap node care upgrade --dry-run` naming the packages; nothing is installed beyond what unattended-upgrades does, §2.11; RFC-0139 stage 1, reference 0.1.392). 0.11 (**freeing disk space** -- a care measure that removes images the node no longer needs, in classes: build cache, older versions of an image it built, images without an instance after seven days; foreign images only by a person one by one; data never; nightly after the backup, on disk pressure before the mail, by hand in the portal and with `oaap node care space`; journald capped at 2 GB, 2.10; RFC-0128, reference 0.1.387). 0.10 (the node door of a cases inbox also carries a tenant's **request to the operator** -- `object: request`, `from` naming tenant and person -- and answers `op: read` with state and replies, never an internal entry, 2.7.6, `oaap.core.tenant` 1.14, RFC-0109 §13; reference vorgaenge 0.12.0). 0.9
 - **Maturity:** draft — accepted by Jörg 2026-08-06 (CLI trigger
   implemented and validated on real hardware); 0.1.1 (2026-08-07)
   updates the reserved portal-trigger role to `server_admin` per
@@ -194,6 +194,25 @@ is a small set of facts, each with the rule that produces it:
   negotiate Multipath TCP, read from the gateway's own network
   namespace (`oaap.core.gateway` 0.2.18 says they must not; on the day
   of the CVE they did, by a language default nobody had chosen).
+- **How far the app ports reach** (0.19) — the per-instance ports
+  (default 8100–8199), read from the **running gateway's** published
+  ports and the node's own interfaces, never from the node's profile.
+  Exactly one of four states, and the care state always shows it, the
+  good one included:
+
+  | State | Measured | Shown as |
+  |---|---|---|
+  | `closed` | bound to loopback only | fine |
+  | `lan` | bound to a private address; no public address on this machine | a hint, no warning |
+  | `internet` | bound to a public address of this machine | a **warning** with the command that closes them (`gateway-only`, `oaap.core.host` 2.5) and the word that all apps are away for a moment |
+  | `unknown` | the container runtime gave no answer, no address was found, or the node is on the internet through a router (a name of its own, no edge in front, no public address) | not determinable |
+
+  `unknown` MUST NOT be shown as `closed`. No text may claim more than
+  was measured: a firewall in front, and what a router forwards, are out
+  of the node's sight, and the texts say so. The node only reports; it
+  MUST NOT switch by itself, and the portal offers no switch. `internet`
+  is also the matter `host.app_ports` (`oaap.core.notifications` 0.25)
+  and reaches the fleet (`oaap.fleet.status` 0.13).
 - **The time of the measurement.** A fact without its time is a
   trap: a status read right after a reboot describes the old kernel.
 
@@ -1404,3 +1423,13 @@ Uhrzeit am nächsten Tag, als Plan von Hand gespeichert, damit der
 berechnete ihn nicht in der nächsten Minute zurückholt. Dringlichkeit und
 Grund bleiben, die Ankündigung auch. Hat sich der Plan inzwischen bewegt,
 geschieht nichts. Alle Mandanten hören es wie bei der Kommandozeile.
+
+## Deutsche Zusammenfassung (0.19 — wie weit die App-Ports reichen)
+
+Der Pflegestand sagt jetzt immer, wie weit die App-Ports 8100–8199
+reichen: von außen geschlossen, im lokalen Netz erreichbar (ein Hinweis),
+aus dem Internet erreichbar (eine Warnung mit dem Befehl zum Schließen)
+oder nicht feststellbar. Gemessen wird am laufenden Gateway und an den
+eigenen Adressen des Knotens, nicht am gesetzten Profil. Ein Knoten, der
+über einen Router im Internet steht, kann es nicht wissen und sagt das,
+statt „geschlossen“ zu melden. Umgestellt wird nichts von selbst.
