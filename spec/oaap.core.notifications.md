@@ -209,7 +209,8 @@ statistics (`site.json`, `oaap.core.portal` 2.23) -- nothing new is measured.
   tenant's own for the tenant (the checks of `oaap.net.destinations`
   2.11 apply), else the node's with the tenant's name as sender name.
   To and Cc stand in the headers, Bcc never. The mail carries
-  `Auto-Submitted: auto-generated`.
+  `Auto-Submitted: auto-generated`. The node sets `Date` itself (RFC 5322
+  3.6; reference 0.1.538) and does not rely on the mail server to add it.
 - **Every address once**, in its strongest field (To over Cc over Bcc),
   at most 25.
 - **Nobody reachable** in a tenant's lists: the notification goes to the

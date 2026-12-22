@@ -666,8 +666,9 @@ refuses an `.exe` attachment on submission (550 5.7.1).
 case one second after it was sent. The first had no text besides a signature: the agent chose
 "Sonstiges" (0.90) and left it to a person. Sorted by hand, answered by the area, one answer sent
 from the draft, in the same thread (`V-2026-0085`). The second was an order: sorted as "Bestellung" (1.00), the
-child case in the sales queue carries article, quantity and date correctly (`V-2026-0086`, child 0088). No
-bounce within the first minute. Open: whether the answer reached the inbox and a reply comes back.
+child case in the sales queue carries article, quantity and date correctly (`V-2026-0086`, child 0088). The
+answer reached the sender's inbox, not the spam folder. His reply came back one second after it
+was sent into the same conversation, as an entry in the same case, and reopened it.
 
 ## Deutsche Zusammenfassung
 
