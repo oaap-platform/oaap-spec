@@ -656,6 +656,12 @@ app, which then decides. People who are not responsible may see the tile on the 
 "Kein Zugang" with the reason. The page for the person responsible for the first-level agent (last
 row of §8) is not separate; the figures are open to everyone who may re-sort.
 
+**An HTML mail with attachments, measured 2026-12-22** (`messung_html.py`, against the real mail
+server, case `V-2026-0083`): an HTML-only mail with a remote image, a script, a link, umlauts in
+name, subject and file name arrives as readable text; on the page nothing is loaded or run, and a
+file name with markup is shown as text. The target of a link is not shown, only its words. Strato
+refuses an `.exe` attachment on submission (550 5.7.1).
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Ein Mandant schließt ein Postfach an. Die Plattform holt es regelmäßig ab.
