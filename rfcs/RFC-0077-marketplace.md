@@ -16,6 +16,8 @@
   pasted link, `publish.py sync`, partner light; N1–N10 green. Not yet:
   Jörg's browser test, rollout to `oaapx01`, the real run (§15.5, oaapx01 →
   oaapx02) and stages 3–4.
+  **§16 (2026-12-22):** entries of vendors, kept over REST by an AI, readable without a sign-in:
+  marketplace 0.6.0, measured on `oaap-test`.
 - **Date:** 2026-11-10
 - **Authors:** Jörg (the idea: a marketplace / download centre next to the
   package catalog; OAAP apps only one kind of asset; cards, details, images,
@@ -960,9 +962,61 @@ landscapes and categories); a reviewer with a model (the AI gateway is not
 on `oaapx01`, RFC-0064); real screenshots for the templates; the follow-up
 RFC "marketplace as a platform" (§15.8.10).
 
+## 16. Entries kept by an AI: vendors, drafts, editions (2026-12-22, marketplace 0.6.0)
+
+Jörg wants an AI to keep the marketplace over REST: a vendor (BDT, a partner), categories such as sample
+projects, texts in several languages, pictures, versions; readable and searchable without a sign-in; the
+public pages to be switched off for now. Accepted as recommended ("Ja, wie empfohlen").
+
+### 16.1 Decisions
+
+- **D13 Vendor.** The operator creates it and names the users who keep it; a user belongs to exactly one.
+  An entry's id begins with the vendor's id, and no vendor id may be the beginning of another. Anything
+  that belongs to someone else is `404`.
+- **D14 Categories** are created by an AI only where the operator allows it for that vendor.
+- **D15 Draft first.** A new entry is public nowhere, nor are its pictures, not even in the operator's own
+  catalogue view. Per vendor the operator decides whether publishing takes effect at once
+  (`may_publish`) or waits. The operator decides, not a reviewer; `MARKET_REVIEW` (§15.8.5) keeps
+  governing packages and files only.
+- **D16 An edition freezes everything**: texts, pictures with captions, files, links. It is a release
+  with a document (`release.doc`), so channel, yank, download and history work as before.
+- **D17 Switch for the public pages** in the settings, not in the instance's configuration: no restart. Off
+  means `/` and `/assets/…` lead to the sign-in; the read API, `/img` and `/d` stay.
+
+### 16.2 Shape
+
+New asset type `entry`. The asset's columns, read by search, pages and MCP, always show the highest
+edition in force (`materialise`); the draft lives in its own column. An entry with no edition in force
+does not exist for `access.can_see`, before any role is looked at. The feed for package catalogs
+and the check-in of packages are unchanged.
+
+- Write: `/api/v1/me`, `/entries` (draft, `blobs`, `publish`, `withdraw`, `versions/{v}/restore`),
+  `/vendors/{id}`, `/categories`. `rev` guards against two writers. Too long or too many is refused, never
+  cut. Publishing an unchanged draft creates nothing. A newer edition supersedes a waiting one.
+- Read: `/api/public/v1/assets` with `vendor`, `sort`, `limit` (100, at most 200), `offset`, `total`,
+  `facets=1`; `/vendors`; CORS `*` on the public API only.
+- Both are described by OpenAPI documents the app serves.
+
+### 16.3 Measured on `oaap-test`
+
+An instance of its own, two machine users with keys of one instance, through the gateway: `me` names the
+vendor; a forged `X-OAAP-User` changes nothing; the other vendor's key gets `404`; draft, picture, ZIP and
+a 30 MB PDF; `409` on an old `rev`; nothing public before the approval, everything after it; search,
+pages off after a restart while API, picture and file answer; a revoked key `401`. The example of the
+briefing ran twice as printed, the second run created nothing. `market-test` upgraded from 0.5.2 with its two
+assets. Everything of the measurement was removed. 91 new checks, 225 old ones unchanged.
+
+**Not yet:** `oaapx01` (`oaap-web-market` is 0.5.2 and supplies `oaapx03`); editing entries in the
+browser (the operator reads, approves, withdraws); an entry's older texts for the public; storage
+quotas per vendor.
+
 ---
 
 ## Deutsche Zusammenfassung (für Jörg)
+
+**Neu (22.12., §16, `marketplace` 0.6.0):** Eine KI pflegt Einträge eines Urhebers über REST: Entwurf, Bilder,
+Dateien, Fassungen, auf Wunsch mit deiner Freigabe. Lesen und Suchen geht ohne Anmeldung, die
+öffentlichen Seiten lassen sich in den Einstellungen abschalten. Der Paketweg ist unverändert.
 
 **Worum es geht:** Eine neue App **Marketplace** verteilt digitale Assets.
 OAAP-Apps sind ein Asset-Typ unter mehreren. Ein Asset hat **Releases**

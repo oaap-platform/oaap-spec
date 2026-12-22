@@ -1,14 +1,15 @@
 # oaap.dist.marketplace — Digital Assets with Channels, Visibility and Entitlements
 
 - **ID:** `oaap.dist.marketplace`
-- **Version:** 0.3 (RFC-0077 §15.8/§15.9: landscapes and categories, the
+- **Version:** 0.4 (RFC-0077 §16: vendors, entries with drafts and editions, the public
+  read API, the switch for public pages, §6c); 0.3 (RFC-0077 §15.8/§15.9: landscapes and categories, the
   asset type `oaap-profile`, texts per language, the secret gate, review with
   four eyes, share link, partner light, the catalog's follow list, §6b);
   0.2: the store front -- search and facets after the access rule, images,
   Markdown, access requests; 0.1: model, the access rule, publishing API, feed,
   the catalog's mirror mode
 - **Maturity:** draft
-- **Reference:** `oaap-apps/apps/marketplace` 0.3.0,
+- **Reference:** `oaap-apps/apps/marketplace` 0.6.0,
   `oaap-apps/apps/package-catalog` 0.3.0
 - **RFC:** RFC-0077 (Accepted 2026-11-11)
 
@@ -206,7 +207,26 @@ states, entitlement × channel, mirror → store → install, update, yank →
 unrelease with the instance untouched, a large package through the
 destination proxy, `hold`, hidden assets.
 
+## 6c. Vendors, entries, public reading (0.4)
+
+- A **vendor** has an id, a profile and members. A user MUST belong to at most one vendor and MUST only
+  reach that vendor's entries; others answer `404`.
+- An **entry** (asset type `entry`) has a draft and editions. A draft, including its pictures and files,
+  MUST NOT be reachable by anyone but its vendor and the operator.
+- An **edition** freezes texts, pictures, files and links. Its version MUST be higher than every earlier
+  one and MUST NOT be reused. Publishing an unchanged draft MUST NOT create an edition.
+- Unless the operator lets the vendor publish, an edition and a change of the profile wait for the
+  **operator**. The vendor MUST be able to read the decision and its reason.
+- Input over a limit MUST be refused with the field and the limit, never cut.
+- The public read API MUST show only editions in force, page its results and state the total. It MUST stay
+  reachable when the operator switches the public pages off.
+
 ## Deutsche Zusammenfassung
+
+**0.4 (Einträge von Urhebern):** Ein Urheber pflegt nur seine Einträge. Entwürfe sind nirgends öffentlich,
+Fassungen unveränderlich. Ohne eigenes Recht zum Veröffentlichen wartet alles auf den Betreiber. Die
+Lese-API bleibt erreichbar, wenn die öffentlichen Seiten abgeschaltet sind.
+
 
 **0.3 (MVP Aufbau-Vorlagen):** Landschaften (`oaap` fest) und Kategorien
 (auch übergreifend über `default`) sind Facetten, dazu der Inhaltstyp. Neuer
