@@ -16,6 +16,8 @@
   0.5.0 and reference 0.1.537; interim notes, automatic sending as a switch that is off by
   default, review of a sample, the watching view, deletion on the mail server after a backup.
   All stages of §12 are built; what is not measured stands in §19.
+  **Access for the members of "Posteingang" (§8) built and measured 2026-12-22** (§20):
+  `konversationen` 0.6.0 and `vorgaenge` 0.37.0, through the real gateway.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-79, 2026-11-26 (a mailbox fetched periodically into its own area; a
@@ -619,6 +621,41 @@ members of "Posteingang" (the pages are still for the tenant admin only). Not bu
 **Advice:** leave `automatisch` off until the areas have written results in whole sentences for a
 while; the mode sends their words without a second reader.
 
+## 20. The members of "Posteingang" work in the app (2026-12-22)
+
+§8 gives the work to the members of the queue; until 0.5.0 only the tenant admin could open the
+pages. Earlier text pointed to `/authz/effective`. That door answers only for grants of the
+asking app, and the members of a queue are kept in `vorgaenge` (RFC-0103 D2), so it would have
+needed a second list. **Built instead: the case decides.** `vorgaenge` 0.37.0 answers a new
+operation on the submit door:
+
+```json
+{"op": "access", "user": "<user id>", "number": "V-…"}
+{"ok": true, "user": "…", "access": {"V-…": ["read", "comment", "triage", "move", "close", "work"]}}
+```
+
+- only cases the asking app opened, only those the person sees; nothing about other queues or cases;
+- the same rules as on the pages of `vorgaenge`: members, grants from "Rollen & Rechte", assignee,
+  people who were asked, observing queues. A moved case takes its access along.
+- `work` = may work on it: triage in the queue, or assignee.
+- The door cannot know a role of the platform; the app checks the tenant admin itself.
+
+`konversationen` 0.6.0 asks on every request, without a cache: `read` opens a conversation, `work`
+drafts, sends, answers questions and reviews, `triage` re-sorts, `close` closes. The page "Postfach"
+and conversations without a case stay with the tenant admin. A conversation someone may not see
+answers like an unknown one. When `vorgaenge` does not answer, only the tenant admin gets in.
+
+**Measured on `oaap-test`, tenant vuebung, through the gateway** with three people signed in at
+Keycloak (`messung_zugang.py`, 15 checks, 13 s, case `V-2026-0082`): a user without a queue gets 403
+and no subject; entered as a member in `vorgaenge` she sees the list at once, re-sorts and sends
+under her own name, the entry in the case names her; an assignee may answer but not re-sort, not
+even past the button; removed, she is out at once.
+
+**Consequence:** the route of the app now lets every signed-in person of the tenant through to the
+app, which then decides. People who are not responsible may see the tile on the launchpad and get
+"Kein Zugang" with the reason. The page for the person responsible for the first-level agent (last
+row of §8) is not separate; the figures are open to everyone who may re-sort.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Ein Mandant schließt ein Postfach an. Die Plattform holt es regelmäßig ab.
@@ -755,3 +792,11 @@ Zwischenstand entstand. Vor der Sicherung wurde nichts gelöscht, danach genau d
 von 29. Behoben: Eine unzustellbare Antwort stand in der Übersicht als „beantwortet“. Nicht gemessen
 sind ein fremder Absender, der Dauerbetrieb und die Seiten über das echte Gateway. Rat: „automatisch“
 erst einschalten, wenn die Bereiche verlässlich in ganzen Sätzen antworten.
+
+**Zugang für die Zuständigen des Posteingangs gebaut und gemessen (22.12., `konversationen` 0.6.0,
+`vorgaenge` 0.37.0):** Es gibt keine zweite Liste. Die App fragt bei jeder Anfrage die App Vorgänge, was
+die Person an ihren Vorgängen darf. Zuständige lesen, sortieren um und senden; wem ein Vorgang
+zugewiesen ist, der antwortet; wer ihn nur sieht, liest mit. Einstellungen bleiben bei der
+Administration. Gemessen mit drei angemeldeten Personen über das echte Gateway: Eintragen und Austragen
+wirken sofort, und der Eintrag im Vorgang nennt, wer gesendet hat. Folge: Die Kachel können auch Leute
+sehen, die nicht zuständig sind; sie bekommen dann „Kein Zugang“ mit dem Grund.
