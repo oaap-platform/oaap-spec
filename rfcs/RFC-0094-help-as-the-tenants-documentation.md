@@ -257,6 +257,9 @@ installiert". Uploads (§7) carry their own versions.
 
 ## 7. Uploads and an API (stage 3)
 
+> Replaced by RFC-0156 §5 (accepted 2026-12-22): a subscription key good for one source, no scope of
+> its own.
+
 - The page for `admin` (help's admin, i.e. the tenant_admin in its tenant)
   gets "Hilfsprodukte": upload a **product package** (ZIP) — a `help.yaml`
   with exactly the fields of one `docs:` entry plus `version`, and the

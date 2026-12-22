@@ -1,6 +1,7 @@
 # RFC-0156: Help from Many Sources — Visibility per Source, Git Repositories, Writing from Outside, the Site Builder
 
-- **Status:** **Draft (2026-12-22)**. Nothing built. D1–D10 (§11) wait for Jörg.
+- **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D10 (§11: „Wie empfohlen“).
+  Nothing built.
 - **Date:** 2026-12-22
 - **Authors:**
   - Jörg: the wish to make help "universell einsatzbar", as seven questions: switch the OAAP
@@ -12,7 +13,7 @@
 - **Depends on:** RFC-0078 (help), RFC-0094 (products, stage 1), RFC-0147 §11 (`apis` and
   subscription keys), `oaap.net.destinations` (`any: true`), `oaap.apps.runtime` 2.52 (`calls`).
 - **Relates to:** RFC-0151 (outlets of the site builder), I-84, I-97.
-- **Replaces, once accepted:** RFC-0094 §7 (uploads and an API) and the "editable source list" left
+- **Replaces:** RFC-0094 §7 (uploads and an API) and the "editable source list" left
   open by RFC-0078 stage 2. The other open stages of RFC-0094 stay as they are.
 
 ## Summary
@@ -260,7 +261,7 @@ that answers through the same function.
 **F1 can go first.** The closing of the public path is small and stands on its own; it can be
 released before stage 1 if a help with `HELP_PUBLIC=on` runs in a tenant with apps.
 
-## 11. Decisions for Jörg
+## 11. Decisions (all taken as recommended, Jörg, 2026-12-22)
 
 - **D1 — The source list on help's administration page, not in the instance's configuration?**
   *Recommendation: yes.* The tenant's administrator keeps it without the operator.
@@ -307,4 +308,4 @@ released before stage 1 if a help with `HELP_PUBLIC=on` runs in a tenant with ap
   öffentlichen Artikeln.
 - **Stufen:** 0 messen, 1 Quellen mit Git, Bildern und Fußzeile, 2 Schreiben, 3 Webbaukasten. Das
   Schließen der Lücke kann vorgezogen werden.
-- **Zu entscheiden:** D1–D10 (§11).
+- **Entschieden (22.12., Jörg):** D1–D10 wie empfohlen (§11).
