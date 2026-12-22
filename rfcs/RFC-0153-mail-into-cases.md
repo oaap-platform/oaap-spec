@@ -11,7 +11,8 @@
   an instruction to the agent were sorted correctly and recorded in their cases. **Stage 3 built
   and measured 2026-12-22** (§17): `konversationen` 0.3.0 and `vorgaenge` 0.36.0; child cases per
   area, a question to the sender and back into the child, results as a draft answer a person
-  sends. Next is stage 4.
+  sends. Since `konversationen` 0.4.0 the draft carries the words of the areas unchanged, no model
+  writes to the sender (§18). Next is stage 4.
 - **Date:** 2026-12-14
 - **Authors:**
   - Jörg: the idea I-79, 2026-11-26 (a mailbox fetched periodically into its own area; a
@@ -117,7 +118,8 @@ when conversations come. Decision D1.
    the parent. The first-level agent puts it to the sender, and the answer flows back into
    the child. A child never writes to the sender.
 7. **Result.** A child closes with its closing text and result fields; they come back to the
-   parent as an entry. When all children are closed, the first-level agent drafts the answer.
+   parent as an entry. When all children are closed, the app drafts the answer (built from
+   the areas' own words since §18, not written by a model).
 8. **Answer and close.** The answer leaves through the mailbox the message came in on
    (RFC-0076 D10). The incoming case closes; review as RFC-0134 (sample, limits).
 
@@ -505,6 +507,52 @@ bounces and delivery reports, a message larger than a few kB.
   of „Posteingang“); review by sample when the incoming case closes (§4 step 8); the child links to
   no attachment, it only names them.
 
+## 18. Drafts in the words of the area (2026-12-22)
+
+§17 finding 1 left open how a draft becomes reliable. Measured with 20 pairs of mail and result,
+two ways to write the answer, the same local model (`standard`), script
+`oaap-lab/postfach-probe/messung_entwuerfe.py`; every draft was read by the developing agent, one
+run per case:
+
+| Way | Result |
+|---|---|
+| **free** (0.3.0): the model writes the whole answer from mail and results | **7 of 20 false or misleading**, none with a hint from the number check; 6–71 s per draft |
+| **verbatim with an opening sentence**: the model sees only the mail and writes one sentence of thanks, the program adds the results unchanged | results correct by construction; 4 of 20 opening sentences clumsy or wrong in language, for example „Rücktritt des Geldes“; 4–15 s |
+
+The seven: a delivery „bis zum 15.01.“ denied although it comes on 14.01.; „keine Lieferung in
+dieser Woche“, which nobody said; an application called „erledigt“; an order that cannot be
+„gestört“, with the way out (refuse the parcel) lost; an invoice „nicht korrigiert“ although a
+credit note comes; two future deliveries in the past tense; a complaint „erledigt“ while the area
+still waits for a photo.
+
+**Built: `konversationen` 0.4.0, without the model in any mail to the sender.** The opening sentence
+says nothing the sender does not know, so its errors buy nothing. A draft now consists of fixed
+sentences (salutation, thanks, closing) and the texts of the areas, unchanged:
+
+- with several areas the category stands before each text; a rejection starts with „Leider ist das
+  nicht möglich.“; an empty result becomes „Ihr Anliegen ist erledigt.“;
+- a question to the sender is built the same way. This was not measured separately; the reason is
+  the same;
+- the child case tells the area that its text goes out word for word and asks for whole sentences;
+- the only check left is for internal case numbers; a number can no longer be invented or lost;
+- writing a draft takes no model time and works without a model. The model still sorts (§16) and writes the
+  short version for the area, where a person of the house reads it next to the mail.
+
+The price: a text the area wrote too tersely reaches the draft as it is, and the person who
+sends has to smooth it.
+
+**Measured on `oaap-test`, tenant vuebung**, with 0.4.0 and `messung_stufe3.py` (whole flow of §17,
+this time with a rejected child): order `V-2026-0073` with child 0074, answered, sent, closed; mixed
+mail `V-2026-0075` with children 0076 (vertrieb) and 0077 (service, rejected), question out, reply back
+in the asking child after 3 s, one draft with both results. All results stood word for word in the
+drafts; nothing was sent without a person. 183 s instead of 378 s, the rest is sorting and the
+short versions. A draft can still wait for a model call that prepares another mail, because one
+background pass runs at a time. 54 checks in `test_stufe3.py` pass.
+
+**What this means for "automatic after review" (§6):** the reason against it from §17 is gone, but the
+text of an area would then go out without a second reader. That is a decision for stage 4, not
+settled here.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Ein Mandant schließt ein Postfach an. Die Plattform holt es regelmäßig ab.
@@ -615,3 +663,11 @@ Zwei Befunde:
 
 Nicht gemessen sind die Seiten über das echte Gateway, ein fremder Absender und eine größere Zahl von
 Entwürfen. Weiter offen ist der Zugang für die Leute des Posteingangs.
+
+**Entwürfe im Wortlaut der Bereiche (22.12., `konversationen` 0.4.0):** An 20 Fällen gemessen, war das
+freie Formulieren durch das Modell in 7 Fällen falsch oder irreführend, und die Zahlenprüfung merkte
+keinen davon. Darum schreibt das Modell jetzt an keiner Mail an den Absender mehr mit. Der Entwurf
+besteht aus festen Sätzen und dem Text der Bereiche im Wortlaut, bei mehreren Bereichen mit der
+Kategorie davor. Er braucht keine Modellzeit und entsteht auch ohne Modell. Der Preis: Was ein Bereich zu knapp schreibt,
+muss glätten, wer sendet. Der Kind-Vorgang sagt dem Bereich deshalb, dass sein Text wörtlich
+hinausgeht. Ob solche Antworten später auch automatisch gehen dürfen, ist eine Frage für Stufe 4.
