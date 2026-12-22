@@ -2,7 +2,8 @@
 
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D10 (§11: „Wie empfohlen“).
   F1 closed: `help` 0.11.0 (§12.1). Stage 0 measured on `oaap-test` (§12.2); open: a private GitHub
-  repository with a token of its own. Stages 1–3 not built.
+  repository with a token of its own. **Stage 1 built and measured: `help` 0.12.0 (§12.3).** Stages 2
+  and 3 not built.
 - **Date:** 2026-12-22
 - **Authors:**
   - Jörg: the wish to make help "universell einsatzbar", as seven questions: switch the OAAP
@@ -328,6 +329,49 @@ Two instances of the throwaway app `oaap-lab/hilfe-probe` in `vuebung`, removed 
 - **M4, images: they arrive.** PNG and SVG lie byte-identical and read-only in help's documentation
   directory; undeclared HTML and GIF do not. No package of `oaap-apps` brings an image yet.
 
+### 12.3 Stage 1: `help` 0.12.0
+
+Built: §2, §3, §4, §6 and the footer links of §7. The visitor without a sign-in is a person without
+roles; `UNFILTERED` is gone. The public path keeps its own index, so `reach` is decided when the index
+is built and `visible()` decides the rest behind every door.
+
+Where the build differs from the text above, or fills a gap:
+
+- **A fixed source follows the configuration until someone saves it** on the page (instead of "after
+  the first start the list counts"). A tenant built from a profile gets its configuration at about
+  the same time as its first start; a race there would have frozen the wrong value.
+- **An unreadable `sources.json` makes nothing public.** The first save after it writes the safe
+  state down and keeps the damaged file beside it.
+- **A new source always starts signed in.** Making it public asks with the titles, for every kind of
+  source, also when only the role filter goes off; the confirmation is good for exactly that list.
+- **A new Git source has priority 40**, below the platform's 50, so it shadows nothing by itself.
+- **`product` in `help.yaml` does not count.** If an installed app brings the same product, the app
+  keeps the name and the source is shown as `<product>-<id>`.
+- **An app's image must lie in the app's own folder**: otherwise one app could release the picture of
+  another by referring to it.
+- An archive also has a limit unpacked (500 MB, counted while reading). An unusable image is left out
+  and counted at the source; it does not refuse the archive.
+- Removing a Git source asks once and also deletes its fetched state, which can be fetched again.
+- `covered_by` of the request tool names only what the asking person may see.
+- **Not in stage 1:** `noindex`, sitemap, logo and colour (§7, D10) go to stage 3. `noindex` without
+  its switch would take a public help out of the search engines with no way back.
+
+**A visible consequence of §3:** where the platform documentation is public without a role filter,
+signed-in people now see all of it as well. Before, they saw less than a visitor did.
+
+Tests: `test_sources.py` (110: four settings behind 17 doors, images, fetch refusals, inputs,
+footer, damage), the five others green, 380 in all. Measured on `oaap-test`, instance `help`, with a
+private Forgejo repository behind a bearer destination (removed afterwards):
+
+| setting | `user` | without a sign-in |
+|---|---|---|
+| signed in, filter on | own page and its image; internal page and image `404` | all `404` |
+| signed in, filter off | all | all `404` |
+| public, filter off, after the question with both titles | all | all, page and image through the gateway |
+
+The fourth setting (public, filter on) and app images are covered by the tests, not measured on the
+node. No token appeared in the app's log.
+
 ## Non-goals
 
 - Editing help pages with an editor in the browser beyond today's text field.
@@ -360,3 +404,7 @@ Two instances of the throwaway app `oaap-lab/hilfe-probe` in `vuebung`, removed 
 - **Stufe 0 gemessen:** private Forgejo-Repos, Aufruf durch eine andere App, ein Schlüssel für nur eine
   Schnittstelle und Bilder der Apps funktionieren. Offen ist ein privates GitHub-Repo; dafür fehlt ein
   eigenes Lese-Token. Befund F6: Der Abo-Schlüssel kommt im Klartext bei der App an.
+- **Stufe 1 gebaut (22.12., `help` 0.12.0):** Quellenliste auf der Verwaltungsseite, bis zu 20 Git-Repos,
+  Bilder, Links in der Fußzeile. Vor dem Öffentlichstellen zeigt die Hilfe die Titel und fragt nach.
+  Eine feste Quelle folgt der Konfiguration, bis sie auf der Seite gespeichert wird. Neu: Ist die
+  OAAP-Doku öffentlich, sehen auch Angemeldete sie ganz. Aussehen und `noindex` kommen mit Stufe 3.
