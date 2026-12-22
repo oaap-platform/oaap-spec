@@ -662,6 +662,13 @@ name, subject and file name arrives as readable text; on the page nothing is loa
 file name with markup is shown as text. The target of a link is not shown, only its words. Strato
 refuses an `.exe` attachment on submission (550 5.7.1).
 
+**An external sender, measured 2026-12-22**: two mails from Jörg's account at another provider, each a
+case one second after it was sent. The first had no text besides a signature: the agent chose
+"Sonstiges" (0.90) and left it to a person. Sorted by hand, answered by the area, one answer sent
+from the draft, in the same thread (`V-2026-0085`). The second was an order: sorted as "Bestellung" (1.00), the
+child case in the sales queue carries article, quantity and date correctly (`V-2026-0086`, child 0088). No
+bounce within the first minute. Open: whether the answer reached the inbox and a reply comes back.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Ein Mandant schließt ein Postfach an. Die Plattform holt es regelmäßig ab.
