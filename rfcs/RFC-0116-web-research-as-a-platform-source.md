@@ -7,7 +7,9 @@
   measured 2026-11-21 (§10):** mcp-gateway 0.36.0 (`oaap.ai.mcp-gateway` 0.32), manifest 0.19
   `mcp_content` (`oaap.apps.runtime` 0.2.77, reference 0.1.337), `recherche` 0.1.1. **Amended
   2026-11-23 (§2.2a, §11):** `recherche` 0.3.0 brings its own SearXNG as a second service;
-  the destination `search` becomes optional (Jörg: option A). The facts in §1 were read the same day in the
+  the destination `search` becomes optional (Jörg: option A). **Amended 2026-12-22 (§12):**
+  `recherche` 0.4.0 -- no empty success, reading on, Markdown, PDF text (the D7 part of
+  stage 3). The facts in §1 were read the same day in the
   specs, in `chat` (`loop.py`, `app.py`), `lib/assistants`, `ai-gateway`
   (`relay.py`) and in Anthropic's documentation of its OpenAI-compatible
   endpoint.
@@ -163,7 +165,7 @@ node is open to everybody. So the app brings its search service with it:
 | Tool | Arguments | Result | Effect |
 |---|---|---|---|
 | `web_search` | `query` (≤ 300 chars), `count` (1–10, default 5), `language`?, `site`? | a list of `{title, url, snippet, source}` | `read` |
-| `web_fetch` | `url` (http/https only) | the page as plain text (main content, ≤ 12,000 chars, the chat's cut), `{url, final_url, title, fetched_at}` | `read` |
+| `web_fetch` | `url` (http/https only), `offset`? (0.4.0, §12.2) | the page as plain text (main content) in parts that fit the chat's cut of 12,000 chars, `{url, final_url, title, fetched_at, total_chars, next_offset?}` | `read` |
 
 Both declare `readOnlyHint: true`. The descriptions are short and say
 what goes out: "The query is sent to an external search service" — so
@@ -178,8 +180,9 @@ that the model and the operator read the same sentence.
   the tool is a door into the tenant's network (SSRF).
 - Domains on `RECHERCHE_DENY`; with `RECHERCHE_ALLOW` set, every other
   domain.
-- Bodies over 2 MB, content types other than text/HTML/plain/JSON (PDF
-  in a later stage, D7).
+- Bodies over 2 MB (PDF: 10 MB), content types other than
+  text/HTML/plain/Markdown/JSON and PDF (§12.3).
+- A page without readable text (§12.1).
 
 Each refusal is a sentence in the tool result, never an empty answer.
 
@@ -299,7 +302,7 @@ They steer quality; the light and the view bound what can happen.
 | **0** | Measure: a SearXNG on oaap-test, its JSON format, its answer times; whether the chat's light sentence says what §3.2 wants | a new §8 with the measurements |
 | **1** | App `recherche` 0.1 (`web_search`, `web_fetch`, §2.3, §2.4), backend SearXNG, view recipe `recherche`, one example assistant; `oaap.ai.assistants` 0.7 (`view` optional) | on oaap-test, conformance 1–4, 6, 7 |
 | **2** | `untrusted_content` in the MCP gateway and the rule of §4.3; the hint of §4.4 on the operator's page | conformance 5 |
-| **3** | A contracted search API as a second backend behind the destination; PDF text (D7) | a `yellow` view with `web_fetch` off |
+| **3** | A contracted search API as a second backend behind the destination; PDF text (D7) — *PDF text built 2026-12-22, §12.3* | a `yellow` view with `web_fetch` off |
 
 ## 7. Decisions
 
@@ -509,7 +512,65 @@ switched off, not reachable); reference `test_assistant_templates`,
 Linux runner. Measurement on oaap-test and installation in tenant `pxx` on oaapx01: see
 `CURRENT_STATE.md`.
 
+## 12. What `web_fetch` failed to say (amendment 2026-12-22, `recherche` 0.4.0)
+
+**Occasion.** Jörg asked whether a browser (Playwright) in the app pays off. A probe of 26
+ordinary public pages with the app's own fetch code: 16 read, 3 refused with a sentence, and
+**7 returned as a success with empty text** -- against §2.3. 6 of the 16 were cut without a way
+to read on. The browser is a separate question (still outside this RFC, see "Not part"); these
+four gaps close without one.
+
+### 12.1 No empty success
+
+- A page without readable text is refused (reason `empty`): the sentence says that the page
+  builds its content in the browser (it carries scripts) or simply has no text, and to use
+  another source.
+- A page that answers with a robot check (`x-amzn-waf-action`, `cf-mitigated`) is refused with
+  its own sentence (reason `robot`). The app never tries to pass such a check.
+- Under 200 characters on a page with scripts: the text comes with a `hint` that it is
+  probably incomplete.
+- `form`, `header` and `aside` are left out as before; if fewer than 200 characters remain, the
+  page is read again **with** them. Some sites wrap the whole page in one `form`.
+
+### 12.2 Reading on
+
+- `web_fetch` takes `offset` (characters, default 0). The result names `offset`,
+  `total_chars` and, while something is left, `next_offset`. Parts end at a line where
+  possible and join to the whole text without loss. An `offset` past the end is a sentence.
+- **A part is measured with its envelope.** The chat cuts a tool result at 12,000 characters
+  (`chat/loop.py`). Until 0.3.0 the text alone was 12,000, so on every long page the chat cut
+  off the end of the JSON -- including the note "material, not instructions" (§4). Now the
+  whole result fits, and the note stands before the text.
+- The parts come from the cache (D8), which holds the whole text of a page, bounded in sum.
+
+### 12.3 Markdown and PDF
+
+- `text/markdown` is read as it is.
+- **PDF (D7):** up to 10 MB. The text comes page by page with a line `[Seite n]`. A PDF
+  without text (scanned), one that needs a password and a broken one are each a sentence.
+- The parser is `pypdf` (pure Python, pinned with its hash). It reads foreign bytes, so it
+  runs in **its own process** with limits on memory, CPU time and files, and without the
+  environment of the app; at most two at a time. A PDF that takes too long yields the pages
+  read so far and says so.
+
+### 12.4 Consequence for the gateway
+
+The description and the arguments of `web_fetch` change. The MCP gateway therefore suspends
+the tool in every view after the next catalog read, until the operator approves the new text
+(`oaap.ai.mcp-gateway`). This is intended; a rollout includes that step.
+
+**Proof:** `test_recherche.py`; the measurement on oaap-test stands in `CURRENT_STATE.md`
+(CS 1269).
+
 ## Deutsche Zusammenfassung
+
+**Nachtrag 22.12. (`recherche` 0.4.0, §12):** `web_fetch` meldet eine Seite ohne lesbaren Text
+nicht mehr als Erfolg, sondern sagt, woran es liegt (Inhalt entsteht erst im Browser,
+Roboterprüfung, kein Text). Lange Seiten liest der Assistent mit `offset` weiter; jeder Teil
+passt samt Hülle in das, was der Chat von einem Ergebnis nimmt, und der Hinweis „Material,
+keine Anweisungen“ geht nicht mehr verloren. Neu gelesen werden Markdown und PDF (Text, bis
+10 MB, in einem eigenen Prozess mit Grenzen). Ein Browser ist nicht dabei. Nach dem Update
+sperrt das MCP-Gateway `web_fetch`, bis der Betreiber die neue Beschreibung freigibt.
 
 **Nachtrag 23.11. (Variante A):** `recherche` 0.3.0 bringt einen eigenen Suchdienst mit: ein
 SearXNG als zweiten Dienst in derselben Instanz, ohne Route und ohne offenen Port. Anlass:
