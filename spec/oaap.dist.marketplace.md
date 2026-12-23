@@ -1,7 +1,8 @@
 # oaap.dist.marketplace — Digital Assets with Channels, Visibility and Entitlements
 
 - **ID:** `oaap.dist.marketplace`
-- **Version:** 0.5 (RFC-0077 §17: quality gate, readable formats, error reports, §6d); 0.4 (RFC-0077 §16: vendors, entries with drafts and editions, the public
+- **Version:** 0.6 (RFC-0077 §17.5: the operator's limit for reading raw text from other sites, §6d); 0.5 (RFC-0077 §17:
+  quality gate, readable formats, error reports, §6d); 0.4 (RFC-0077 §16: vendors, entries with drafts and editions, the public
   read API, the switch for public pages, §6c); 0.3 (RFC-0077 §15.8/§15.9: landscapes and categories, the
   asset type `oaap-profile`, texts per language, the secret gate, review with
   four eyes, share link, partner light, the catalog's follow list, §6b);
@@ -9,7 +10,7 @@
   Markdown, access requests; 0.1: model, the access rule, publishing API, feed,
   the catalog's mirror mode
 - **Maturity:** draft
-- **Reference:** `oaap-apps/apps/marketplace` 0.7.1,
+- **Reference:** `oaap-apps/apps/marketplace` 0.7.2,
   `oaap-apps/apps/package-catalog` 0.3.0
 - **RFC:** RFC-0077 (Accepted 2026-11-11)
 
@@ -233,6 +234,10 @@ destination proxy, `hold`, hidden assets.
 - **Formats.** Markdown, YAML, JSON, SVG and text files of an entry are readable rendered and raw. YAML, JSON,
   SVG and the UTF-8 encoding MUST be checked at the upload. Raw text is served as `text/plain`; rendered HTML
   is escaped and served under a sandbox policy.
+- **Raw text for other sites (0.6).** Raw text of a public file MUST be readable from any site, up to a limit the
+  **operator** sets for the whole marketplace; a vendor MUST NOT be able to change it. The limit MUST be
+  separate from the size up to which the pages show a file. Above it the raw address MUST be missing in the
+  read API and MUST answer `413`; the download stays.
 - **SVG** is accepted for entries only, and only passive: no script, no event attribute, no `foreignObject`, no
   DOCTYPE, no address outside the file. It is shown as an image only.
 - **Pictures in a text** are pictures of the same entry, by name. Nothing is loaded from another server.
@@ -243,6 +248,10 @@ destination proxy, `hold`, hidden assets.
 - An earlier approved edition is publicly readable until it is withdrawn.
 
 ## Deutsche Zusammenfassung
+
+**0.6 (Abruf durch andere Web-Apps):** Der Betreiber stellt für den ganzen Marktplatz ein, bis zu welcher Größe andere
+Web-Apps eine Textdatei abrufen dürfen (Vorgabe in der App: 20 MB). Die Ansicht auf der Seite hat ihre eigene
+Grenze. Darüber fehlt die Adresse, der Abruf antwortet `413`, der Download geht weiter.
 
 **0.5 (Qualitätsprüfung, Formate, Meldungen):** Darf ein Urheber selbst veröffentlichen, gilt eine Fassung nur ohne
 Befund sofort; sonst wartet sie, und die Antwort nennt die Befunde. Markdown, YAML, JSON, SVG und Text sind

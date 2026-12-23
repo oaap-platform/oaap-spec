@@ -1067,9 +1067,29 @@ seen drawing in a browser, locally, under the page's own policy. The measurement
 the same code with two display corrections and the manual; it is the version to install. Not measured: the administration
 in a browser behind the real sign-in.
 
+### 17.5 Large files for other web apps (2026-12-23, marketplace 0.7.2)
+
+BDT's web app could not install two of the eleven sample projects from the marketplace: 2.3 MB and 5.5 MB. The cause
+was here. `/raw/` is the only file address a browser may read from another site, and it shared the 2 MB ceiling of the
+page view, a constant nobody could change.
+
+- **D26 One limit for the whole marketplace, set by the operator.** `MARKET_MAX_RAW_MB`, 20 by default, 1 to 32 (32 MB
+  is the most a checked text file may have). Not per category, which Jörg had suggested as an example: an entry
+  may be in several, and a vendor allowed to keep categories could then change its own limit. The page view
+  stays at 2 MB. Above the limit `raw_url` is missing and the address answers `413` instead of `404`; whoever may
+  not see the file still gets `404`. The file is sent in pieces, not held in memory.
+
+Measured on `oaap-test` through the external gateway with the two real project files: both arrive whole (same SHA-256), 21 MB
+answers `413`, and with the limit set to 3 only the smaller one arrives. From a real browser on `app.bdt.btocs.de` both
+load and parse. The measurement data was removed. Not measured: the installation by BDT itself.
+
 ---
 
 ## Deutsche Zusammenfassung (für Jörg)
+
+**Neu (23.12., §17.5, `marketplace` 0.7.2):** Bis zu welcher Größe andere Web-Apps eine Textdatei abrufen dürfen,
+stellst du im Portal für den ganzen Marktplatz ein (Vorgabe 20 MB, höchstens 32). Vorher waren es fest 2 MB, deshalb
+ließen sich Sascha und Schnelleinstieg in der BDT-Web-App nicht installieren. Die Ansicht auf der Seite bleibt bei 2 MB.
 
 **Neu (23.12., §17, `marketplace` 0.7.0):** Freigaben sind sichtbar (Zahl am Reiter, Karte auf der ersten Seite, Knopf
 am Eintrag, viele auf einmal). Eine KI darf selbst veröffentlichen, wenn du es erlaubst; was eine
