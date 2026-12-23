@@ -1,7 +1,7 @@
 # oaap.net.remote-access — A Person Inside One Instance Network, For a While
 
 - **ID:** `oaap.net.remote-access`
-- **Version:** 0.7
+- **Version:** 0.8 (0.8: an open forward ends when its access is closed or expires, or its holder's key no longer holds — §4, acceptance 10a, reference 0.1.543, 2026-12-23)
 - **Maturity:** draft (0.1: the access object, its lifecycle, the
   tenant audit trail and the portal card — no traffic yet. 0.2: the
   port forward of §4 — a `forward` access carries real bytes. 0.3
@@ -176,6 +176,14 @@ laptop                                    node
   is refused (403) without saying whose access it actually is. An
   unknown, non-`forward`, or expired access id answers 404/410, never
   401 — the request named the wrong access, not a bad key.
+- **And while it is open** (0.8). RFC-0044 §3 ends a forward by itself:
+  the connect service looks its access up again every few seconds and
+  asks identity about the key once a minute. When the access is gone or
+  expired, or the key is revoked or no longer the holder's, it ends the
+  WebSocket with code 4001 and cuts the TCP connection. An identity
+  service that does not answer is not a revocation. Leaving the
+  instance's network (§3) is not enough on its own: another open access
+  keeps the service on it.
 - **The connect service reaches the target because appctl put it
   there.** It carries no Docker socket and joins no network on its
   own initiative — the network join happens exactly once, when an
@@ -741,6 +749,10 @@ the home router is the operator's, RFC-0044 §5).
    the instance's registry entry, a backup, or a promoted instance.
 10. A `forward` connection with the holder's own key relays bytes
     exactly, both ways, over one WebSocket per TCP connection.
+10a. (0.8) An OPEN `forward` connection ends within seconds when its
+    access is closed or expires, and within a minute or so when the
+    holder's key is revoked; a connection of an access that still holds
+    goes on.
 11. A `forward` connection with a key that verifies but is not the
     holder is refused (403), without revealing who the holder is.
 12. A `forward` connection naming an unknown, non-`forward`, or
@@ -992,3 +1004,11 @@ und der Rückbau nimmt nur die eigenen Regeln, weil sich Tunneladressen
 je Instanz wiederholen. Nachgemessen: App erreichbar, Wirt zu, auch mit
 einem Client, der seine `AllowedIPs` absichtlich erweitert. Offen bleibt
 ein Peer aus dem Internet über den Router.
+
+## Deutsche Zusammenfassung (0.8 — offene Verbindungen enden mit dem Zugang)
+
+Eine offene Portweiterleitung endet jetzt von selbst: wenige Sekunden,
+nachdem der Zugang geschlossen wurde oder abgelaufen ist, und nach etwa
+einer Minute, wenn der Schlüssel des Inhabers nicht mehr gilt. Bis 0.7
+wurde nur beim Verbinden geprüft. Antwortet die Anmeldung nicht, bleibt
+die Verbindung bestehen (CS 1285).

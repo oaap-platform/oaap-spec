@@ -1,7 +1,7 @@
 # oaap.net.connector — The Inner Node Dials Out, the Outer Node Only Answers
 
 - **ID:** `oaap.net.connector`
-- **Version:** 0.6 (0.6: the state carries a `beat` and is rewritten on it; a state left behind by a stopped service is no state, reference 0.1.286, 2026-11-15; 0.5: the state names each tunnel's `tunnel_id`, RFC-0087 §3, 2026-11-14)
+- **Version:** 0.7 (0.7: neither side keeps a cookie between calls — §2.8.4, acceptance 21, reference 0.1.543, 2026-12-23; 0.6: the state carries a `beat` and is rewritten on it; a state left behind by a stopped service is no state, reference 0.1.286, 2026-11-15; 0.5: the state names each tunnel's `tunnel_id`, RFC-0087 §3, 2026-11-14)
 - **Maturity:** draft (0.1 was RFC-0033 stage 2: connect keys on the
   outer node, the connector and its offer list on the inner node, the
   tunnel between them, `via` targets for HTTP destinations, pause and
@@ -325,6 +325,9 @@ the operator. Otherwise it answers as for a new one.
   `Authorization: Bearer oaapk_…` header (a platform API key). In the
   other direction a `Set-Cookie` that sets the session cookie is dropped
   from the target's answer: a target cannot set the node's session.
+- **No cookie is kept between calls** (0.7), on either side of the tunnel
+  and in the laptop client: one HTTP client carries every visitor, so a
+  jar would hand one visitor's login to the next.
 - A name that is not a live exposure answers 404 with one sentence; a
   request carrying `Upgrade` answers 501 (a WebSocket through the tunnel
   is not part of 0.2).
@@ -576,7 +579,10 @@ this needs the router to loop the call back (hairpin NAT); on
     target receives nothing.
 21. The target never receives the session cookie or a `Bearer oaapk_…`
     header, receives every other cookie, and cannot set the session
-    cookie in its answer.
+    cookie in its answer. (0.7) It receives the cookies of THIS caller
+    only: what it set for one visitor or offer call is never sent with
+    another's, and a session identity renews for one visitor lets nobody
+    else in.
 22. A reconnect returns the same name and does not move the end; a later
     end is one `exposure.extend` line; a pause and a resume of the
     connector keep the name.
@@ -883,3 +889,11 @@ Seite, im Statusdokument und damit an der Zentrale. Jetzt nennt die Seite
 „seit … nichts mehr“, der Knoten meldet `connector_down`/`tunnel_down`,
 und die Zentrale öffnet `link.down`. Eine Datei ohne Schlag (Dienst vor
 0.6) wird genommen wie bisher.
+
+## Deutsche Zusammenfassung (0.7 — keine Cookies zwischen Aufrufen)
+
+Der Verbindungsdienst und der Laptop-Client behalten keine Cookies. Was
+ein Ziel für einen Besucher setzt, geht nur an diesen Besucher zurück und
+nie mit dem Aufruf eines anderen hinaus. Dasselbe gilt für die Anmeldung
+des Knotens: Erneuert sie die Sitzung eines Terminals, kommt danach kein
+Fremder ohne Anmeldung durch eine geschützte Freigabe (CS 1285).
