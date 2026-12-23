@@ -1,7 +1,7 @@
 # RFC-0157: Personas You Can Ask — Profiles from BDT, a QR Code per Place, Strict Answers, Knowledge That Grows
 
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D9 (§12.2: „Wie empfohlen“).
-  **Stage 1 built and measured** (§16): app `personas` 0.1.0, on `oaap-test` only. Stage 0: the strict
+  **Stages 1 and 2 built and measured** (§16, §17): app `personas` 0.2.0, on `oaap-test` only. Stage 0: the strict
   answers are measured (§13), and D10 is decided from it (interview answers word for word, §12.3); the
   way to the wiki (§14) and the sign-in from a phone, alone and with 100 people (§15), are measured too.
   Open from stage 0: BDT itself writing with an app client.
@@ -152,13 +152,13 @@ text, or a wiki page does and the app holds a dated copy.
 - An answer from the wiki names the page and links to it. The wiki decides who can open it.
 - **Documenting:** an answer found this way can become an entry of its own with one click. It then
   carries origin `wiki` and the page's revision.
-- The copy is refreshed when the person who linked it presses *Aktualisieren*. Automatic refresh
+- The copy is refreshed when the person who linked it presses *Neu lesen*. Automatic refresh
   waits for `changes` (F5) or an account of the app's own (D5). A copy older than its page is marked
   when that is noticed; one older than 30 days is marked in any case.
 
 ### 5.2 From the persona into the wiki
 
-- *Ins Wiki schreiben* renders the confirmed entries of a persona, **one page per category**, in
+- *Mit dem Wiki abgleichen*, then *Ausgewählte Seiten schreiben* renders the confirmed entries of a persona, **one page per category**, in
   BDT's existing interview format (F10), into a book the person chooses. It writes as the person.
 - Each page starts with a note that it comes from the persona, with a link back. Each question
   is a **link to its entry**, and that link carries the entry id: of all marks tried it is the one that
@@ -472,6 +472,51 @@ Settled while building:
 
 Not measured: a real phone and its camera, BDT itself, several personas with many hundred entries.
 
+## 17. Stage 2: the wiki in both directions, measured (2026-12-23)
+
+`personas` 0.2.0 on `oaap-test`, tenant `vuebung`: sign-in at the realm, the app, the tenant's MCP gateway,
+BookStack with connector 0.4.0; pages edited by a person's account in the real wiki editor. Scripts:
+`oaap-lab/persona-wiki2`. The gateway needed no change, only a view, an access profile and its store door.
+
+| Criterion of §11 | Result |
+|---|---|
+| a wiki page answers a question | yes, word for word, with page, heading and date |
+| a change in the wiki arrives as a proposal | yes; accepted by the host, then page and persona equal again |
+| the copy holds until it is read again | yes; after *Neu lesen* the new text answers |
+| linking one page / comparing seven pages | 2.2 s / 3.5 s |
+
+All 24 checks passed, and the 38 of stage 1 again on 0.2.0.
+
+**Does a linked wiki spoil the answers?** The 50 questions of §13 with three pages linked that use the same
+words as the interview, plus 14 questions about these pages (one run):
+
+| Questions | Result |
+|---|---|
+| answerable from interview and profile | 28 of 30 (29 without wiki); one now cites a neighbouring entry |
+| not answerable before | 3 are now rightly answered by the wiki, 16 refused, 1 gets a passage that only touches it |
+| answered by a wiki page | 9 of 9 |
+| only touched by a wiki page | 4 of 5 refused; "open on Sundays?" got the opening hours, which name no Sunday |
+| time per question | median 0.8 s, unchanged |
+
+Nothing was made up: the misses are existing passages that fit loosely.
+
+Settled while building:
+
+- **C1 — Order of sources:** an entry comes before a passage. For a question already known as open, the model is asked
+  once more when wiki passages exist, and only a passage counts.
+- **C2 — Visitor questions stay out of the wiki** unless the host switches it on: they can hold names, and every
+  reader of the book would see them.
+- **C3 — A page someone edited is never ticked by itself.** What writing would lose is shown; the host ticks it.
+  A page with undecided proposals is not written at all.
+- **C4 — A rejected proposal leaves only a fingerprint**, so that it does not return; its text and editor are deleted.
+- **C5 — A page that cannot be read keeps its copy** with a note; only a page the wiki no longer lists disappears.
+  So a person who loses the right to a page must remove the source, or a host does.
+- **C6 — An entry made from a passage** keeps page and revision (`wiki`, read-only in the API) and is marked when a
+  newer copy of the page differs. Its text belongs to the persona from then on.
+
+Limits: 60 pages per link, 40 links and 2,000 passages per persona; BookStack only. Not measured: a book with many
+long pages, several people editing at once, another wiki.
+
 ## Non-goals
 
 - Editing profile and figure in the app; a general sync endpoint; real-time editing (BDT Hub).
@@ -533,6 +578,12 @@ Schnittstelle hinein und ohne Verlust wieder heraus. Eine unbekannte Frage hat e
 und sie war sofort am zweiten Standort bekannt. Von 50 Fragen waren 49 richtig behandelt, eine wurde
 unnötig als unbekannt gemeldet. Eine ganze Gruppe als Experten trägt man als Liste von Benutzernamen
 ein, weil eine App keine Gruppen lesen kann. BDT selbst und ein echtes Telefon fehlen noch.
+
+**Stufe 2 gebaut und gemessen (§17):** Die App 0.2.0 kann das Wiki in beide Richtungen, bisher nur auf `oaap-test`.
+Eine Wiki-Seite beantwortet eine Frage wörtlich und mit Link. Eine Änderung im echten Wiki-Editor kam als Vorschlag
+zurück und galt erst nach der Übernahme. Verknüpfte Seiten verlangsamen nichts und verschlechtern kaum etwas (28 statt
+29 von 30); 9 von 9 Fragen zum Wiki trafen die richtige Stelle. Manchmal erscheint ein Ausschnitt, der nur knapp
+passt, aber nie etwas Erfundenes. Fragen von Besuchern stehen nur im Wiki, wenn der Gastgeber das einschaltet.
 
 **D1–D9 sind am 22.12.2026 wie empfohlen entschieden (§12.2):** QR-Code nur als Kontext (D1), Wiki-Seiten verknüpfen statt live
 suchen (D2), Schreiben ins Wiki auf Knopfdruck (D3), ein Zuhause je Eintrag (D4), Auffrischen durch die
