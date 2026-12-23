@@ -1315,3 +1315,14 @@ Mensch. Selbstregistrierung ist **aus**, ein zweiter Faktor ist **aus**
 niemand sie bewusst umlegt. Die erste Anmeldung bedeutet weiterhin
 `eingang`: eine Identität und keine Rechte.
 
+
+**Nachtrag 23.12.2026 — Kontosperre nach Fehlversuchen (CS 1304).**
+Keycloak legt jeden Realm ohne Sperre an, und die Bremse des Gateways
+(RFC-0010) zählt je Absender, nicht je Konto. Gemessen an 26.7.4: 200
+falsche Passwörter in 15 Sekunden, das richtige ging danach sofort, auch
+in `master`. Seitdem gibt OAAP jedem neuen Realm die Sperre mit (Referenz
+0.1.551: zehn Fehlversuche, eine bis fünfzehn Minuten, nie für immer), und
+das Paket `keycloak` 0.3.0 setzt sie einmal in jedem Realm, den es
+bedient. Das Paket tut es und nicht der Konnektor, weil dessen enge
+Vollmacht `master` nicht schreiben darf (K3.4). Wer die Sperre danach in
+der Verwaltungsoberfläche ändert, behält seine Entscheidung (K3.3).
