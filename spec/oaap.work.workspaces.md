@@ -1,7 +1,7 @@
 # oaap.work.workspaces — Workspaces and the Store Door of the MCP Gateway
 
 - **ID:** `oaap.work.workspaces`
-- **Version:** 0.5 (each system in `GET /mcp/_workspaces` carries `create_store`
+- **Version:** 0.6 (the picker `_pick` needs a profile with the store door on, §3.1; next to foreign content the door reads only; budget, server protection and a check of the arguments, §4; reference mcp-gateway 0.58.0). 0.5 (each system in `GET /mcp/_workspaces` carries `create_store`
   from its connector's `about`; reference mcp-gateway 0.49.0, chat 0.24.1).
   0.4 (`GET …/_pick?what=folders` lists the folders of a store for the
   mount's `folder`; the chat shows workspaces as cards and offers a folder per mount;
@@ -90,6 +90,11 @@ refusal.
 
 Without a person carried by a chat: `403` as for `/mcp/_assistants`.
 
+**The picker needs the door (0.6).** `_pick` in every form asks a connector, so
+it answers only when an access profile of this person (their groups, or `@*`)
+has the store door on; otherwise `403` with a sentence and no connector is
+asked. `create_store` in the list is then `null`.
+
 ## 4. The store door
 
 **When.** A request to a view carries `X-OAAP-Workspace: <id>`, the key or
@@ -98,6 +103,19 @@ access profile has the store door switched on (`stores`, off by default; page
 (a key alone never), and the workspace is the person's. Then `tools/list`
 **adds** the door's tools to the view's; a view's own tool of the same name
 wins. The door is not part of any view and needs no approval there.
+
+**What holds nevertheless (0.6).**
+
+- Next to a view with foreign content (`oaap.ai.mcp-gateway` §3.6a) the door
+  offers and calls only its reading tools.
+- The budget of the key or profile and the protection of the connector's
+  server (rate, concurrency, breaker; `oaap.ai.mcp-gateway` §8) hold. A read
+  that hit such a limit never counts as "the document does not exist yet".
+- Arguments of the wrong form are refused with a sentence; unknown ones are
+  dropped.
+- The profile's `max_effect` does **not** bound the door: `stores` is a switch
+  of its own, and it allows writing to `work` mounts even where the profile
+  otherwise only reads. The operator's page says so next to the switch.
 
 **Tools.** `workspace_info`, `store_list`, `store_read`, `store_outline`,
 `store_search` always; `store_write`, `store_edit`, `store_folder` only when
@@ -227,6 +245,12 @@ chat `test_workspace.py` (19); measured: `oaap-lab/arbeitsraum-messung` (27/27, 
 lights), `oaap.core.identity` (via door).
 
 ## Deutsche Zusammenfassung
+
+**Neu in 0.6.** Die Auswahl der Ablagen verlangt ein Profil mit eingeschalteter
+Ablagetür. Neben einer Sicht mit Webinhalt liest die Tür nur. Budget und Schutz des
+Servers gelten auch hier, und falsche Argumente ergeben einen Satz. Der Schalter
+„Ablagetür“ erlaubt das Schreiben in Arbeitsablagen auch dann, wenn das Profil sonst nur
+lesen darf; die Seite „Ablagen“ sagt das.
 
 **Arbeitsraum.** Ein benannter Satz eingehängter Ablagen, jede mit **Alias**
 und **Rolle** (Quelle: nur lesen; Arbeitsablage: auch schreiben), genau eine
