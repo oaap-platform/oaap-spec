@@ -102,7 +102,10 @@ Mermaid since 0.3.0 and runs no foreign HTML.
   button inside the view is not enough (D4).
 - `ui/message` puts text into the person's input field; it is not sent
   without the person (D5). `ui/open-link`: only http(s), opened in a new tab
-  with `noopener`. `ui/update-model-context`, `sampling` and `download-file`:
+  with `noopener` -- since chat 0.37.0 only after the chat's own question
+  that shows the target host and the whole address (an address can carry
+  data of the conversation out); an address with a user name or password is
+  refused. `ui/update-model-context`, `sampling` and `download-file`:
   not in the first stage.
 
 ### 2.3 Closed tenants
