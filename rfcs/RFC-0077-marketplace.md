@@ -18,6 +18,8 @@
   oaapx02) and stages 3–4.
   **§16 (2026-12-22):** entries of vendors, kept over REST by an AI, readable without a sign-in:
   marketplace 0.6.0, measured on `oaap-test`.
+  **§17 (2026-12-23):** approval in one place, quality gate, formats, error reports: marketplace 0.7.0, measured on
+  `oaap-test`.
 - **Date:** 2026-11-10
 - **Authors:** Jörg (the idea: a marketplace / download centre next to the
   package catalog; OAAP apps only one kind of asset; cards, details, images,
@@ -1010,9 +1012,69 @@ assets. Everything of the measurement was removed. 91 new checks, 225 old ones u
 browser (the operator reads, approves, withdraws); an entry's older texts for the public; storage
 quotas per vendor.
 
+## 17. Many entries, few humans: approval, quality, formats, reports (2026-12-23, marketplace 0.7.0)
+
+First real use: BDT's AI kept eleven sample projects in `bdt-market` (`oaapx03`). They waited for the operator,
+who signed in and did not find where to approve. Jörg asked for that function, for an AI that may approve on its
+own, for quality before or error reports after, for categories by the AI, for YAML, Markdown (raw and rendered,
+Mermaid, SVG) and for pictures.
+
+### 17.1 What was wrong
+
+The function existed under "Prüfungen", but the tab showed no number, the page opened with "Prüfung ist aus" (the
+switch for packages), the entry itself had no button, and an old case read "eskaliert". Letting the vendor
+publish and create categories (D13–D15) existed too, on the vendor's page. One defect: a vendor allowed to publish
+later could not publish what was already waiting; repeating `publish` answered "unchanged".
+
+### 17.2 Decisions
+
+- **D18 Approve where one stands.** The tab is called "Freigaben" and carries the number, as do the link in the
+  store front and a card on the first page of the administration. An entry is approved on its own page or
+  many at once from a list; the list shows the quality findings. Rejecting stays one at a time, with a reason.
+- **D19 Automatic approval with a quality gate.** `may_publish` stays the operator's switch per vendor. An
+  edition takes effect at once only without **quality findings**; with findings it waits, and the answer
+  names them, so the AI can correct and publish again. Findings are what a machine can decide: a language without title,
+  summary or description; no category; a picture the text names and the draft lacks; unknown Markdown
+  image addresses; optionally (per vendor) no picture. Truth is not among them; that is what D20 is for.
+- **D20 Report an error.** Whoever sees an asset may report an error on it. Signed-in people always;
+  without a sign-in only if the operator switches it on (default off), then with a ceiling per asset and per
+  day and without storing an address. The vendor reads its reports over the API and answers them; the name of the reporter
+  is the operator's alone. A report never changes an entry by itself.
+- **D21 Formats in one table** (`formats.py`): extension, media type, how to check, how to show. Markdown,
+  YAML, JSON, SVG and text are readable in the page, rendered and raw. A broken YAML, JSON or SVG file
+  is refused at the upload with the place. Another format is one line and, if needed, one function.
+- **D22 SVG only passive.** Refused: scripts, event attributes, `foreignObject`, DOCTYPE, addresses outside the file.
+  Shown only as `<img>`, served with a sandbox policy. Allowed for entries, not for logos and icons of others.
+- **D23 Pictures in the text**: `![caption](name.png)` shows a picture of the same entry. Pictures from
+  other servers are never loaded; they become a link.
+- **D24 Storage per vendor**, 2 GB by default, set by the operator.
+- **D25 The operator may correct** texts, tags and categories of an entry in the browser. It changes the same draft; the
+  AI sees a new `rev` and reads before it writes.
+
+### 17.3 Reading
+
+`GET /api/public/v1/assets/{id}` names format, `raw_url` and, where it exists, `html_url` per file; `html=1` adds the
+rendered description; `versions/{v}` reads an older edition in force. `/raw/{sha}` serves text only, as `text/plain`.
+
+### 17.4 Measured (2026-12-23, `oaap-test`)
+
+The instance `market-test` went from 0.6.0 to 0.7.0: schema 4 to 5, every table row for row unchanged. The stored
+old default of `MARKET_FILE_EXTENSIONS` did not keep YAML out. Through the external gateway, with a machine user for the AI
+and one for the operator, 36 checks passed: waiting with findings, approving two at once, the AI publishing the third
+itself after the right was granted, category with and without the right, SVG, raw and rendered reading without a sign-in, the
+preflight and an anonymous report from another site. The gateway leaves the sandbox policy as it is. Mermaid was
+seen drawing in a browser, locally, under the page's own policy. The measurement data was removed. 0.7.1 is
+the same code with two display corrections and the manual; it is the version to install. Not measured: the administration
+in a browser behind the real sign-in.
+
 ---
 
 ## Deutsche Zusammenfassung (für Jörg)
+
+**Neu (23.12., §17, `marketplace` 0.7.0):** Freigaben sind sichtbar (Zahl am Reiter, Karte auf der ersten Seite, Knopf
+am Eintrag, viele auf einmal). Eine KI darf selbst veröffentlichen, wenn du es erlaubst; was eine
+Qualitätsprüfung nicht besteht, wartet trotzdem auf dich. „Fehler melden“ gibt es an jedem Asset, ohne Anmeldung nur,
+wenn du es einschaltest. Dateien in Markdown, YAML, JSON und SVG liest man auf der Seite, dargestellt und roh.
 
 **Neu (22.12., §16, `marketplace` 0.6.0):** Eine KI pflegt Einträge eines Urhebers über REST: Entwurf, Bilder,
 Dateien, Fassungen, auf Wunsch mit deiner Freigabe. Lesen und Suchen geht ohne Anmeldung, die

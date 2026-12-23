@@ -1,7 +1,7 @@
 # oaap.dist.marketplace — Digital Assets with Channels, Visibility and Entitlements
 
 - **ID:** `oaap.dist.marketplace`
-- **Version:** 0.4 (RFC-0077 §16: vendors, entries with drafts and editions, the public
+- **Version:** 0.5 (RFC-0077 §17: quality gate, readable formats, error reports, §6d); 0.4 (RFC-0077 §16: vendors, entries with drafts and editions, the public
   read API, the switch for public pages, §6c); 0.3 (RFC-0077 §15.8/§15.9: landscapes and categories, the
   asset type `oaap-profile`, texts per language, the secret gate, review with
   four eyes, share link, partner light, the catalog's follow list, §6b);
@@ -9,7 +9,7 @@
   Markdown, access requests; 0.1: model, the access rule, publishing API, feed,
   the catalog's mirror mode
 - **Maturity:** draft
-- **Reference:** `oaap-apps/apps/marketplace` 0.6.0,
+- **Reference:** `oaap-apps/apps/marketplace` 0.7.1,
   `oaap-apps/apps/package-catalog` 0.3.0
 - **RFC:** RFC-0077 (Accepted 2026-11-11)
 
@@ -138,7 +138,7 @@ user with an API key):
   first; then a few forms get their tags. Raw HTML appears as text; a link
   that is not http(s), a fragment or a relative link becomes text.
 - **Images:** PNG, JPEG, WebP only, recognised by their first bytes, at most
-  5 MB; never SVG. An image is served with its fixed type, `nosniff`,
+  5 MB; never SVG (except pictures of an entry, §6d). An image is served with its fixed type, `nosniff`,
   `Content-Security-Policy: default-src 'none'; sandbox`, and only to a
   principal who may see an asset that carries it (`404` otherwise). A file
   no release and no image refers to any more is deleted.
@@ -221,7 +221,33 @@ destination proxy, `hold`, hidden assets.
 - The public read API MUST show only editions in force, page its results and state the total. It MUST stay
   reachable when the operator switches the public pages off.
 
+## 6d. Quality gate, formats, reports (0.5)
+
+- **Quality gate.** An edition of a vendor that may publish takes effect at once only without findings. With
+  findings it waits for the operator, and the answer MUST name them (`problems`). Findings: a language
+  without title, summary or description; no category; a picture named in a text and missing in the entry; a
+  picture on another server; no picture, if the operator requires one.
+- An operator approving by hand MAY approve in spite of findings. The administration MUST show how many
+  editions wait, and MUST offer the decision on the entry itself.
+- **Publishing again** what waits unchanged MUST apply the rights of now, not those of the first attempt.
+- **Formats.** Markdown, YAML, JSON, SVG and text files of an entry are readable rendered and raw. YAML, JSON,
+  SVG and the UTF-8 encoding MUST be checked at the upload. Raw text is served as `text/plain`; rendered HTML
+  is escaped and served under a sandbox policy.
+- **SVG** is accepted for entries only, and only passive: no script, no event attribute, no `foreignObject`, no
+  DOCTYPE, no address outside the file. It is shown as an image only.
+- **Pictures in a text** are pictures of the same entry, by name. Nothing is loaded from another server.
+- **Reports.** A signed-in reader MAY report an error on an asset it sees. Reports without a sign-in are off
+  unless the operator allows them, and then limited per asset and per day; no address is stored. The vendor reads and
+  answers reports on its own entries only and MUST NOT learn who reported.
+- **Storage** per vendor is limited; an upload beyond it is refused (`413`) and stores nothing.
+- An earlier approved edition is publicly readable until it is withdrawn.
+
 ## Deutsche Zusammenfassung
+
+**0.5 (Qualitätsprüfung, Formate, Meldungen):** Darf ein Urheber selbst veröffentlichen, gilt eine Fassung nur ohne
+Befund sofort; sonst wartet sie, und die Antwort nennt die Befunde. Markdown, YAML, JSON, SVG und Text sind
+dargestellt und roh lesbar und werden beim Hochladen geprüft. SVG nur ohne aktive Inhalte. Leser melden Fehler,
+ohne Anmeldung nur, wenn der Betreiber es erlaubt; der Urheber beantwortet sie, ohne den Namen zu sehen.
 
 **0.4 (Einträge von Urhebern):** Ein Urheber pflegt nur seine Einträge. Entwürfe sind nirgends öffentlich,
 Fassungen unveränderlich. Ohne eigenes Recht zum Veröffentlichen wartet alles auf den Betreiber. Die
