@@ -1,7 +1,7 @@
 # oaap.core.gateway — HTTP Gateway (outline)
 
 - **ID:** `oaap.core.gateway`
-- **Version:** 0.2.37 (**an `ETag` may come back as it went out**: the gateway takes its compression mark out of `If-Match`; section „Base hardening“, reference 0.1.544). 0.2.36 (**the login cookie ends at the gateway**: an app no longer receives `oaap_session`; section „The login cookie ends at the gateway“; reference 0.1.540). 0.2.35 (**one request, one connection to the app**: the gateway does not reuse upstream connections; section „One request, one upstream connection“; reference 0.1.539). 0.2.34 (**the portal's own APIs ask for a key**: the portal's default route carries `apis=/api/v1/tenant,/api/v1/operator` on its forward-auth call, so a request without any credential there gets 401 instead of the login redirect, a browser navigation excepted; section „An app's API prefixes ask for a key“; RFC-0089 §12.2, reference 0.1.536). 0.2.33 (**routes match by whole segments**: a declared route `/x` covers `/x` and what lies below `/x/`, never `/xyz` -- the reading identity and the runtime already had; section „Route semantics“; RFC-0148 F1, reference 0.1.502). 0.2.32 (**an app's API prefixes ask for a key**: on a route serving a prefix the instance declares in `apis`, forward auth carries `&apis=`; identity answers a request without any credential there 401 instead of the login redirect, a browser navigation excepted; section „An app's API prefixes ask for a key“; RFC-0147 §11 F8, reference 0.1.501). 0.2.31 (**the access log keeps a campaign key**: of the query string, exactly one `utm_campaign=<key>` (lower-case letters, digits, hyphen, starting with a letter or digit) is written, everything else of it still is not -- the page statistics count a campaign's arrivals from this log; section „The permanent access log“, RFC-0144 §17; reference 0.1.426). 0.2.30 (**base hardening, stage 3** (RFC-0140): an instance's aliases may redirect (301) to its canonical name instead of serving -- switch `alias_mode` per instance, `serve` for aliases that existed before, `redirect` for an instance's first alias from now on; section „Base hardening“; reference 0.1.402). 0.2.29 (**base hardening, stage 2** (RFC-0140): every instance site sets `Strict-Transport-Security: max-age=31536000` on an answer that went out over https (TLS at the site or at the edge), `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` -- each only where the app set none, switchable off per instance; section „Base hardening“; reference 0.1.401). 0.2.28 (**base hardening, stage 1** (RFC-0140): every instance site compresses (`encode zstd gzip`, switchable off per instance) and refuses `TRACE`, `TRACK` and `CONNECT` with 405 at the gateway; the public-route brake counts in one place every identity worker shares, so the limit is the limit and not the limit times the worker count; sections „Base hardening“ and „Public-route throttling“; reference 0.1.400). 0.2.27 (**the switch „KI-Abrufer“** per instance -- `allow` (default), `training` or `all`: the gateway answers `/robots.txt` itself with one group for the shut-out tokens and refuses every other request whose User-Agent names a shut-out fetcher with 403; search engines never; section „AI fetchers“; reference 0.1.397). 0.2.26 (**a test instance stays out of search engines**: every site of an instance on the test channel or of a rehearsal carries `X-Robots-Tag: noindex, nofollow`, deferred so it replaces the app's own; a production instance never; section „Search engines and the channel“; I-81 idea 1, reference 0.1.395). 0.2.25 (0.2.25: **gates** -- a block `/gate/*` on the tenant's place: delivery and reading pass identity's gate check and go to the target with the gate's description in headers no client can set; ping and templates to identity; gate headers stripped on every instance site, section „Gates on the tenant's place“; RFC-0135 stage 1, reference 0.1.383). 0.2.24 (0.2.24: a kernel **without** MPTCP has no switch to set, and a container runtime refuses a container that asks for one -- there the gateway starts without it, since nothing on that kernel can negotiate MPTCP, section „Plain TCP listeners“; found on WSL2, I-68; reference 0.1.356). 0.2.23 (0.2.23: **login on every route** per instance -- an operator switch on the instance record makes every route of that instance ask identity, the manifest's `public` ones included, RFC-0092; 0.2.22: 0.2.22: **secret files refused** on every instance site -- see that section, RFC-0084)
+- **Version:** 0.2.38 (**an edge asks before it fetches a certificate**: the node behind says whether it serves the name; edge section, reference 0.1.549). 0.2.37 (**an `ETag` may come back as it went out**: the gateway takes its compression mark out of `If-Match`; section „Base hardening“, reference 0.1.544). 0.2.36 (**the login cookie ends at the gateway**: an app no longer receives `oaap_session`; section „The login cookie ends at the gateway“; reference 0.1.540). 0.2.35 (**one request, one connection to the app**: the gateway does not reuse upstream connections; section „One request, one upstream connection“; reference 0.1.539). 0.2.34 (**the portal's own APIs ask for a key**: the portal's default route carries `apis=/api/v1/tenant,/api/v1/operator` on its forward-auth call, so a request without any credential there gets 401 instead of the login redirect, a browser navigation excepted; section „An app's API prefixes ask for a key“; RFC-0089 §12.2, reference 0.1.536). 0.2.33 (**routes match by whole segments**: a declared route `/x` covers `/x` and what lies below `/x/`, never `/xyz` -- the reading identity and the runtime already had; section „Route semantics“; RFC-0148 F1, reference 0.1.502). 0.2.32 (**an app's API prefixes ask for a key**: on a route serving a prefix the instance declares in `apis`, forward auth carries `&apis=`; identity answers a request without any credential there 401 instead of the login redirect, a browser navigation excepted; section „An app's API prefixes ask for a key“; RFC-0147 §11 F8, reference 0.1.501). 0.2.31 (**the access log keeps a campaign key**: of the query string, exactly one `utm_campaign=<key>` (lower-case letters, digits, hyphen, starting with a letter or digit) is written, everything else of it still is not -- the page statistics count a campaign's arrivals from this log; section „The permanent access log“, RFC-0144 §17; reference 0.1.426). 0.2.30 (**base hardening, stage 3** (RFC-0140): an instance's aliases may redirect (301) to its canonical name instead of serving -- switch `alias_mode` per instance, `serve` for aliases that existed before, `redirect` for an instance's first alias from now on; section „Base hardening“; reference 0.1.402). 0.2.29 (**base hardening, stage 2** (RFC-0140): every instance site sets `Strict-Transport-Security: max-age=31536000` on an answer that went out over https (TLS at the site or at the edge), `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` -- each only where the app set none, switchable off per instance; section „Base hardening“; reference 0.1.401). 0.2.28 (**base hardening, stage 1** (RFC-0140): every instance site compresses (`encode zstd gzip`, switchable off per instance) and refuses `TRACE`, `TRACK` and `CONNECT` with 405 at the gateway; the public-route brake counts in one place every identity worker shares, so the limit is the limit and not the limit times the worker count; sections „Base hardening“ and „Public-route throttling“; reference 0.1.400). 0.2.27 (**the switch „KI-Abrufer“** per instance -- `allow` (default), `training` or `all`: the gateway answers `/robots.txt` itself with one group for the shut-out tokens and refuses every other request whose User-Agent names a shut-out fetcher with 403; search engines never; section „AI fetchers“; reference 0.1.397). 0.2.26 (**a test instance stays out of search engines**: every site of an instance on the test channel or of a rehearsal carries `X-Robots-Tag: noindex, nofollow`, deferred so it replaces the app's own; a production instance never; section „Search engines and the channel“; I-81 idea 1, reference 0.1.395). 0.2.25 (0.2.25: **gates** -- a block `/gate/*` on the tenant's place: delivery and reading pass identity's gate check and go to the target with the gate's description in headers no client can set; ping and templates to identity; gate headers stripped on every instance site, section „Gates on the tenant's place“; RFC-0135 stage 1, reference 0.1.383). 0.2.24 (0.2.24: a kernel **without** MPTCP has no switch to set, and a container runtime refuses a container that asks for one -- there the gateway starts without it, since nothing on that kernel can negotiate MPTCP, section „Plain TCP listeners“; found on WSL2, I-68; reference 0.1.356). 0.2.23 (0.2.23: **login on every route** per instance -- an operator switch on the instance record makes every route of that instance ask identity, the manifest's `public` ones included, RFC-0092; 0.2.22: 0.2.22: **secret files refused** on every instance site -- see that section, RFC-0084)
 - **Maturity:** draft (outline — full specification to follow;
   an edge route covers **two** levels below its host (`*.*.host`), so a
   tenant's instances behind an edge are forwarded, 2026-11-07 after a
@@ -209,12 +209,33 @@ the name. Only the entry is shared; the platforms stay autonomous.
   know the backend's app instance names, and wildcard certificates
   require a DNS challenge the platform does not assume. Certificates
   for names below a routed hostname are therefore obtained at
-  handshake time, gated by a platform approval endpoint that permits
-  only names equal to or below a configured edge route. *Known
-  hardening gap:* any subdomain of a routed host is approvable, so a
-  hostile client could drive certificate issuance into the CA's rate
-  limit for that domain; a future increment lets the edge verify the
-  concrete instance names against the backend.
+  handshake time, gated by a platform approval endpoint.
+- **The edge asks the node behind (0.2.38).** Lying below a configured
+  edge route is necessary, not sufficient: before a certificate is
+  fetched the edge asks the owning platform
+  `GET http://<target>/edge/serves?domain=<name>`, answered with
+  `{"serves": true|false}`.
+  - The answering platform MUST derive it from the sites its gateway
+    actually runs with (node, tenant places, portal names, instances,
+    their sandbox origins, aliases, former names still served, a
+    tenant's own domains) plus the exposures alive at that moment. It
+    MUST answer only the edge configured with `--behind-edge`, judged by
+    the connection's peer address (`403` otherwise), and `503` while it
+    has no list -- never a "no" it does not know.
+  - `false`: no certificate is fetched, and one that exists is neither
+    loaded nor renewed (one already in the running gateway's memory
+    serves until its restart).
+  - **No answer** (not reached, `5xx`, or a platform too old to know the
+    question): no NEW certificate. A name that already holds one keeps
+    it, also through renewal -- a node that is away for a while must not
+    lose its addresses' certificates.
+  - Order of an update: the nodes behind first, the edge last.
+  - The platform measures and shows on the node (`oaap status`, portal):
+    new certificates within 168 h per configured host (warning from 40
+    of the CA's 50), names that exist and got none in the last 24 h because of the quota,
+    and a node behind that gives no answer.
+  - Not solved: more than 50 REAL new names per registered domain and
+    week. That needs a wildcard certificate and with it a DNS challenge.
 - Forwarding preserves the original `Host` header unchanged and sets
   `X-Forwarded-Proto`/`X-Forwarded-For` (contract guarantee 2 holds
   through the chain).
@@ -1369,3 +1390,15 @@ das Gateway den Zusatz auf dem Rückweg, einmal für alle Apps. Beim Lesen
 (`If-None-Match`) tat Caddy das schon. Wo die Kompression aus ist, ändert sich
 nichts. Bestehende Seiten lernt das Update. Der Zwilling war nie betroffen,
 seine Adressen werden nicht komprimiert.
+
+## Deutsche Zusammenfassung (0.2.38 — der Edge fragt vor dem Zertifikat nach)
+
+Ein Edge holt Zertifikate für die Knoten hinter sich. Bisher holte er für
+jeden Namen unter einer Route eins, auch für erfundene. Scanner konnten so
+das Wochenkontingent von Let's Encrypt verbrauchen (50 neue je Domain).
+Jetzt fragt er den Zielknoten, ob es den Namen dort gibt. Der antwortet aus
+genau den Seiten, mit denen sein Gateway läuft, und nur dem eigenen Edge.
+Sagt er nein, gibt es kein Zertifikat. Antwortet er nicht, gibt es kein
+neues, vorhandene bleiben aber gültig und werden erneuert. Beim Update sind
+deshalb zuerst die Knoten dahinter dran, zuletzt der Edge. `oaap status`
+zeigt die neuen Zertifikate der Woche und warnt bei Ablehnungen.
