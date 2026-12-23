@@ -1,7 +1,9 @@
 # RFC-0158: The Marketplace as a Showroom — Mockups to Try, Ideas to Find, Votes and Comments
 
 - **Status:** **Accepted (2026-12-23)** — Jörg took D1–D10 as recommended (§11: „Ja, D1–D10 wie empfohlen“).
-  Nothing built. The sandbox for the preview is measured on one computer in one
+  **Stage 1 built and measured on `oaap-test`** (marketplace 0.8.0, 2026-12-23, §2b). Open from stage 0: Safari, a phone, the real
+  HTTPS address.
+  The sandbox for the preview is measured on one computer in one
   browser (§2);
   stage 0 is measured in Firefox and Chrome (§2a); HTTPS name, Safari and a phone are open.
 - **Date:** 2026-12-23
@@ -112,6 +114,25 @@ Let's Encrypt refused certificates for the two new names (50 per week for `oaap-
 real HTTPS name, Safari on an iPad, a phone, a click inside the attack page in these browsers, the mockup behind the
 login; a PDF handed over by message (needs a frame on `blob:`, which lock 2 forbids today).
 
+## 2b. Stage 1: the marketplace itself (2026-12-23, `oaap-test`, marketplace 0.8.0)
+
+An instance of its own, `vuebung-showroom`. A machine principal with a key put Jörg's mockup in through the REST API (four
+facet values, a label for the variant, a picture) and published it. A second person, signed in through Keycloak, found
+it in Chrome by two values and tried it. The names had no certificate yet (Let's Encrypt limit), so a TLS front on Jörg's
+computer stood in for the edge; behind it everything was the real path.
+
+| Checked | Result |
+|---|---|
+| *Fertigung* + *Mockup* | exactly the one entry |
+| start, then a click inside the mockup | runs, reacts; **no request leaves the frame**, no console error |
+| measuring page (local, Chromium and Firefox) | origin `null`; storage, parent, frames, `fetch` closed; no WebRTC; `submit` handlers work |
+| "Gibt es Ideen rund um Bau und Projekte?" | the building idea; the old search found nothing |
+| a word split over two text runs of a slide | found |
+| `.pptx` with a PDF beside it | the PDF opens in the page, Chrome and Firefox |
+| without signing in | preview and file: sign-in page; public path: 404; second origin serves only `/ui-sandbox` |
+
+Not measured: Safari, a phone, the preview over a real certificate.
+
 ## 3. Shapes of a marketplace
 
 A shape is a set of switches, not a mode in the code. A preset at installation may fill them in.
@@ -140,7 +161,8 @@ around it.
   file under its own rights and hands it to the sandbox page by message, which writes it into an inner frame. This is how
   the chat does it. *To be measured with this mockup before anything else.*
 - **Four locks, all needed:**
-  1. inner frame with `sandbox="allow-scripts"`, never `allow-same-origin`;
+  1. inner frame with `sandbox="allow-scripts allow-forms"`, never `allow-same-origin`. `allow-forms` only lets `submit` handlers
+     run, which many mockups need; sending stays closed by `form-action 'none'`. Stage 0 was measured this way;
   2. policy: `default-src 'none'`; scripts inline, `blob:`, `unsafe-eval`; styles inline; pictures, fonts and media from
      `data:` and `blob:`; `connect-src`, `frame-src`, `worker-src`, `form-action`, `object-src`, `base-uri` `'none'`;
   3. our script before the first character (`lock()` in the chat's `static/sandbox.html`, the one source for both) removes WebRTC
@@ -251,7 +273,7 @@ customer's eyes needs its visibility set. The form asks for it instead of assumi
 | Stage | What | Done when |
 |---|---|---|
 | **0** | Measure the preview through the platform: `ui_sandbox`, gateway, file by message; Firefox, Safari on an iPad, a phone | the mockup runs, and the opponent's page reaches nothing, in each |
-| **1** | Preview with variants, HTML and `.pptx` as formats, facets with several values, search | Jörg's mockup, put there by an AI, is found by two values and tried by a second person |
+| **1** ✅ | Preview with variants, HTML and `.pptx` as formats, facets with several values, search | Jörg's mockup, put there by an AI, is found by two values and tried by a second person |
 | **2** | The chat's question: tool, template, answer with picture | ten questions on twenty entries, expected hits written down before |
 | **3** | Adding in the browser, contacts, references | a person without instructions puts a PDF in |
 | **4** | Comments and votes, notifications | two people discuss two variants |
@@ -290,6 +312,10 @@ Daten und Seite nicht heran. Ein Weg nach draußen blieb zunächst offen: **WebR
 sich schließen, aber nur gründlich: WebRTC entfernen **und** der Vorschau jeden weiteren Rahmen und jedes `<link>` verbieten, dazu der
 umgebenden Seite nur die Vorschau-Adresse erlauben (§2a). Gemessen in Firefox und Chrome mit den Regeln der Plattform; der Chat hatte
 dieselbe Lücke, behoben in 0.37.1. Safari, Telefon und die echte HTTPS-Adresse fehlen noch.
+
+**Stufe 1 ist gebaut und auf oaap-test gemessen (§2b, Marktplatz 0.8.0):** Eine KI hat Jörgs Mockup über die API eingestellt, eine zweite
+Person fand es über zwei Merkmale und bediente es im Browser, ohne dass etwas nach draußen ging. Firefox verhält sich
+lokal gleich. Offen: Safari, Telefon, echtes Zertifikat.
 
 **Vorschau (§4):** eigene Adresse ohne Anmeldung, vier Riegel, Start auf Klick, Hinweis „Keine echten Daten eingeben“.
 Varianten eines Entwurfs sind Reiter.
