@@ -1,7 +1,7 @@
 # oaap.ai.gateway — AI Supply Behind One Keyed Endpoint
 
 - **ID:** `oaap.ai.gateway`
-- **Version:** 0.11.1 (0.11.1: **a budget cannot be sidestepped** -- counts are always asked for in a stream, a stream the consumer leaves is still counted, a supplier without counts is closed to a key with a budget, and requests running at once are bounded by what is left, §2, §8, §9 test 22; reference ai-gateway 0.20.4). 0.11.0 (**AI points**: a supplier may carry a rate in points per 1,000 input and per 1,000 output tokens, set by the operator and deliberately no currency; every call records the points of the target that answered at the rate and factor valid when it began, and answers, `/v1/models`, `/v1/usage` and the report carry them; no token counts, no points; a caller or supplier cannot set them; the light is untouched; §5.2, §9 tests 19-21, RFC-0155 stage 1; additive, reference ai-gateway 0.20.0). 0.10.0 (**calls from a browser**: a key may name up to ten browser origins -- an https site, a page on the caller's own machine (`http://localhost`, `http://127.0.0.1`) or a browser extension -- that may call `/v1` with it (CORS); none by default, never `*`, the preflight answered for the origins of all valid keys, the response itself shown only to an origin of the key that was sent, §2.2, §9 test 18; additive, reference ai-gateway 0.19.0). 0.9.1 (a `supplier` of the setup door is `ready` when its test answers 2xx -- with the stored credentials, or without any when the supplier asks for none, a local Ollama; before, a supplier without credentials was never ready and a profile run waited forever, §7a, I-68; reference ai-gateway 0.14.0). 0.9.0 (the setup door **lists** its items: `GET ?kind=supplier|alias|client` without `id` -- names and lights, an alias with the worst (`light`) and the best (`light_min`) light its targets reach, a grant with its ceiling; never credentials or a supplier's address, §7a, RFC-0109 §4; reference ai-gateway 0.12.0). 0.8.0 (**model properties and client templates**: four properties per alias -- `tools`, `vision`, `context`, `output` -- set or unknown, never guessed, the weakest of the alias's targets, each with its origin; in `/v1/models` as `oaap_*` and through the setup door; client files built from templates as data, the key only as a placeholder, and a self-service path `/v1/oaap/client-config`, §3.1, §3.2, §9 tests 15-17, RFC-0106; additive, reference ai-gateway 0.11.0). 0.7.0 (**built from a profile**: a setup door with the kinds `supplier`, `alias` and `client`, and a grant of kind `client` that authorises a chat of the platform through the via door without a key, the person never recorded; a grant may carry the context `tenant`, §7a, RFC-0104; additive, reference ai-gateway 0.10.1). 0.6.0 (a request may carry `X-OAAP-Light`, an additional ceiling for that request only that can tighten the key's ceiling and never loosen it -- the light a person chose for a chat conversation, RFC-0101; usage rows record it, §7, §9 test 12; additive. 0.5.3: a key that names aliases it can never reach under its ceiling is still issued, but the operator is told so, at issuing, at changing the aliases and in the key list, §7 (L14); a supplier that is always stripped of sampling parameters stores that, §4.2 (L15) -- reference app 0.8.1). 0.5.2 (the aliases of a valid key **may be changed** without a
+- **Version:** 0.11.2 (0.11.2: **only the gateway chooses model and supplier** -- request fields it does not know are not passed on, and a supplier's redirect is never followed, §4, §9 tests 23 and 24; reference ai-gateway 0.20.5). 0.11.1 (0.11.1: **a budget cannot be sidestepped** -- counts are always asked for in a stream, a stream the consumer leaves is still counted, a supplier without counts is closed to a key with a budget, and requests running at once are bounded by what is left, §2, §8, §9 test 22; reference ai-gateway 0.20.4). 0.11.0 (**AI points**: a supplier may carry a rate in points per 1,000 input and per 1,000 output tokens, set by the operator and deliberately no currency; every call records the points of the target that answered at the rate and factor valid when it began, and answers, `/v1/models`, `/v1/usage` and the report carry them; no token counts, no points; a caller or supplier cannot set them; the light is untouched; §5.2, §9 tests 19-21, RFC-0155 stage 1; additive, reference ai-gateway 0.20.0). 0.10.0 (**calls from a browser**: a key may name up to ten browser origins -- an https site, a page on the caller's own machine (`http://localhost`, `http://127.0.0.1`) or a browser extension -- that may call `/v1` with it (CORS); none by default, never `*`, the preflight answered for the origins of all valid keys, the response itself shown only to an origin of the key that was sent, §2.2, §9 test 18; additive, reference ai-gateway 0.19.0). 0.9.1 (a `supplier` of the setup door is `ready` when its test answers 2xx -- with the stored credentials, or without any when the supplier asks for none, a local Ollama; before, a supplier without credentials was never ready and a profile run waited forever, §7a, I-68; reference ai-gateway 0.14.0). 0.9.0 (the setup door **lists** its items: `GET ?kind=supplier|alias|client` without `id` -- names and lights, an alias with the worst (`light`) and the best (`light_min`) light its targets reach, a grant with its ceiling; never credentials or a supplier's address, §7a, RFC-0109 §4; reference ai-gateway 0.12.0). 0.8.0 (**model properties and client templates**: four properties per alias -- `tools`, `vision`, `context`, `output` -- set or unknown, never guessed, the weakest of the alias's targets, each with its origin; in `/v1/models` as `oaap_*` and through the setup door; client files built from templates as data, the key only as a placeholder, and a self-service path `/v1/oaap/client-config`, §3.1, §3.2, §9 tests 15-17, RFC-0106; additive, reference ai-gateway 0.11.0). 0.7.0 (**built from a profile**: a setup door with the kinds `supplier`, `alias` and `client`, and a grant of kind `client` that authorises a chat of the platform through the via door without a key, the person never recorded; a grant may carry the context `tenant`, §7a, RFC-0104; additive, reference ai-gateway 0.10.1). 0.6.0 (a request may carry `X-OAAP-Light`, an additional ceiling for that request only that can tighten the key's ceiling and never loosen it -- the light a person chose for a chat conversation, RFC-0101; usage rows record it, §7, §9 test 12; additive. 0.5.3: a key that names aliases it can never reach under its ceiling is still issued, but the operator is told so, at issuing, at changing the aliases and in the key list, §7 (L14); a supplier that is always stripped of sampling parameters stores that, §4.2 (L15) -- reference app 0.8.1). 0.5.2 (the aliases of a valid key **may be changed** without a
   new secret, audited old → new, effective from the next request; light and
   release stay as issued, §2; additive. 0.5.1: a supplier may be marked to receive no sampling
   parameters, §4.2; additive. 0.5: keys may expire; keys issued for a cohort of a
@@ -273,7 +273,16 @@ neither. Consequences, all accepted deliberately:
 
 Upstream credentials **never leave the gateway** — not in an error
 message, not in telemetry, not in a response header, not in the audit
-log.
+log. They belong to the configured address alone: a gateway MUST NOT
+follow a supplier's redirect; it treats one as a failed supplier and
+says why (0.11.2).
+
+**Only the gateway chooses the model and the supplier** (0.11.2). Some
+suppliers read routing from the request body (`models`, `provider`,
+`route`, `fallbacks`, a base address). A gateway MUST pass on only
+fields it knows, MUST drop every other top-level field, and MUST say
+how many it dropped (`X-OAAP-Dropped-Fields`). A list of forbidden
+names is not enough: each supplier invents its own.
 
 ### 4.1 Maintenance (0.3.1, RFC-0064 stage 2)
 
@@ -730,6 +739,13 @@ manifest (`oaap.apps.runtime` 2.39).
     most four times; a supplier that answered without counts is not called
     again for this key, while a key without a budget may still use it
     (0.11.1).
+23. A request with `models`, `provider`, `route` and `fallbacks` reaches
+    the supplier without them and with the configured model, on every
+    inference path; **bait:** a request with known fields only carries no
+    `X-OAAP-Dropped-Fields` (0.11.2).
+24. A supplier answering 301, 302, 303, 307 or 308 to another host: that
+    host receives nothing, neither from a request nor from a connection
+    test, and the consumer gets 502 (0.11.2).
 
 ## 10. Dependencies
 
@@ -1016,3 +1032,12 @@ Zahlen, liest einen verlassenen Strom zu Ende und lässt nur so viele
 Anfragen zugleich laufen, wie das Restbudget trägt. Eine Quelle, die keinen
 Verbrauch nennt, ist für Schlüssel mit Budget gesperrt; geschätzt wird
 weiterhin nie. Schlüssel ohne Budget verhalten sich wie bisher.
+
+## Deutsche Zusammenfassung (0.11.2 — Modell und Anbieter wählt nur das Gateway)
+
+Manche Bezugsquellen lesen aus der Anfrage, welches Modell oder welcher
+Anbieter antworten soll. Wer einen Schlüssel hatte, konnte so an
+Modellfreigabe und Ampel vorbei. Jetzt gehen nur bekannte Felder weiter,
+alles andere fällt weg, und die Antwort nennt die Anzahl. Leitet eine Quelle
+auf eine andere Adresse um, folgt das Gateway nicht: Der Schlüssel gehört
+nur der eingetragenen Adresse.

@@ -1,8 +1,8 @@
 # oaap.core.host — Platform Installer & Node Baseline
 
 - **ID:** `oaap.core.host`
-- **Version:** 0.3.13
-- **Maturity:** draft (0.3.13: a **text menu** for the common tasks, `oaap menu`, 2.7, reference 0.1.546; 0.3.12: adding or removing **`gateway-only`** brings the gateway back into every app network before it reports success, 2.5, reference 0.1.539; 0.3.11: the `fleet-hub` minute job **restarts its broker when one of its bridges is stuck** -- down 10 minutes without a connect attempt, every 30 minutes doubling to 6 hours; a pairing's bridge file is rewritten in the form of A4 once; a `broker` node that is an entry **judges the nodes paired through it** while their hub is away, RFC-0085 A4 §18; 0.3.10: profile **`fleet-hub`**, 2.5, RFC-0085 stage 2; 0.3.9: **what the node calls itself** -- alias, place, tags, 2.6, `oaap node alias|place|tags`, RFC-0082 stage 1; 0.3.8: reboot plan and protection verbs under
+- **Version:** 0.3.14
+- **Maturity:** draft (0.3.14: the menu shows **one key per line**, 2.7, reference 0.1.547; 0.3.13: a **text menu** for the common tasks, `oaap menu`, 2.7, reference 0.1.546; 0.3.12: adding or removing **`gateway-only`** brings the gateway back into every app network before it reports success, 2.5, reference 0.1.539; 0.3.11: the `fleet-hub` minute job **restarts its broker when one of its bridges is stuck** -- down 10 minutes without a connect attempt, every 30 minutes doubling to 6 hours; a pairing's bridge file is rewritten in the form of A4 once; a `broker` node that is an entry **judges the nodes paired through it** while their hub is away, RFC-0085 A4 §18; 0.3.10: profile **`fleet-hub`**, 2.5, RFC-0085 stage 2; 0.3.9: **what the node calls itself** -- alias, place, tags, 2.6, `oaap node alias|place|tags`, RFC-0082 stage 1; 0.3.8: reboot plan and protection verbs under
   `oaap node care`, 2.3, RFC-0069; 0.3.7: `oaap status` states the node's care
   state and `oaap node care` sets it, 2.3, per `oaap.core.updates` 2.6;
   0.2.1 adds the `oaap user` rescue commands, 2.3;
@@ -422,7 +422,8 @@ a second door: every change it makes is one ordinary command.
   of its own; refusals are those of the command.
 - Two keys mean the same **everywhere**, text prompts included: `0` goes
   one step back, `q` quits. No entry may use them. End of input and Ctrl-C
-  at a prompt quit.
+  at a prompt quit. Every key a screen offers stands on **its own line**,
+  all keys in one column, back and quit last (0.3.14).
 - A change MUST be described in words, followed by the exact command, and
   MUST start only after the operator typed `j`. An empty line or any other
   key starts nothing. A command that only reads runs without a question.
