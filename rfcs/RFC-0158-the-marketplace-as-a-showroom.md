@@ -1,0 +1,278 @@
+# RFC-0158: The Marketplace as a Showroom — Mockups to Try, Ideas to Find, Votes and Comments
+
+- **Status:** **Accepted (2026-12-23)** — Jörg took D1–D10 as recommended (§11: „Ja, D1–D10 wie empfohlen“).
+  Nothing built. The sandbox for the preview is measured on one computer in one
+  browser (§2);
+  stage 0, the measurement through the platform, is open.
+- **Date:** 2026-12-23
+- **Authors:**
+  - Jörg: the need (idea I-101); not an app per mockup; the marketplace in different shapes; signed-in people
+    only for now; other formats (pictures, PDF, PowerPoint) as a store of ideas; categories such as industry,
+    department, maturity, kind of idea, several at once; comments, contacts, references to external partners
+    and products; the question in the chat "gibt es Ideen rund um Bau und Projekte?".
+  - Claude: facts, measurement, design.
+- **Depends on:** RFC-0077 (marketplace, §16 entries), RFC-0075 (`ui_sandbox`, views in the chat).
+- **Relates to:** RFC-0061 (cases), RFC-0119 (assistant templates), RFC-0080 (notifications), I-65 (index service),
+  I-98 (tiles).
+
+## Summary
+
+An AI produces mockups as single HTML files. Today they stay on one computer. The marketplace gets what it needs to be
+used as a **showroom**: an instance whose entries are looked at and tried, not only downloaded.
+
+No new app and no new asset type. The existing type `entry` (RFC-0077 §16) already has several files, pictures,
+texts per language, drafts, editions and a REST API for an AI. Four things are missing: a **preview that runs a foreign page safely**,
+**facets** (several groups of categories, several values each), **people around an entry** (contacts,
+comments, votes, references), and a **search that understands a question from the chat**.
+
+Every addition is a switch per instance. A marketplace for apps stays as it is.
+
+## 1. Facts (read 2026-12-23, marketplace 0.7.2)
+
+| # | Fact |
+|---|---|
+| F1 | Per instance the operator sets name, enabled package types, file extensions, channels, review, language, logo and categories. Several instances run today with different content (`bdt-market`, `oaap-web-market`). |
+| F2 | An `entry` holds up to many files with labels, pictures with captions, links, tags, categories. Only a **vendor's** users write it, over REST. In the browser the operator can only correct texts, tags and categories (D25). |
+| F3 | Nothing uploaded is rendered as active content (RFC-0077 §12). `html` is not among the allowed extensions. |
+| F4 | Categories exist in groups called landscapes. The filter takes **one** landscape, **one** category and **one** content type. |
+| F5 | The search joins all words with AND and takes each as a prefix. Categories are not in the index. |
+| F6 | The MCP door offers `marketplace_search`, `marketplace_read`, `marketplace_requests`, read only, filtered by the person's rights. An assistant template for the chat exists. |
+| F7 | "Report an error" (D20) exists. Comments, votes and contacts do not. RFC-0077 §15.8.10 lists ratings and comments as a follow-up. |
+| F8 | The platform gives an app a second origin without sign-in and cookies on request (`ui_sandbox`, manifest 0.13). The chat uses it for views of tools. |
+
+## 2. Measured: does a foreign mockup run, and what can it do? (2026-12-23)
+
+Setup and pages: `oaap-lab/showroom-probe`. Local servers, Chromium 156 (the browser of the Claude desktop app). Subject:
+Jörg's mockup "Produktionsplanungsassistent", one HTML file of 180 KB that unpacks React and its own runtime
+in the browser. Opponent: a page of our own that tries every way out it knows. A foreign server counts
+what arrives.
+
+**The mockup needs** inline scripts, scripts from `blob:` and `new Function`. It loads nothing from the network.
+
+| Policy | The mockup |
+|---|---|
+| marketplace today (`sandbox`, no scripts) | "This page requires JavaScript" |
+| the chat's policy for views, set as a header | raw template with `{{placeholders}}`, unusable |
+| **preview policy** (below) | **works**, including clicking through to the list of orders; no request left |
+
+| Attack | No policy, same origin | No policy, other origin | Preview policy |
+|---|---|---|---|
+| read the session cookie, `localStorage`, the parent page | **succeeds** | fails | fails |
+| call the API as the signed-in person | **succeeds** | arrives without cookie | fails |
+| send data by `fetch`, picture, script, style, beacon, WebSocket, form, worker, nested frame | **succeeds** | **succeeds** | nothing arrives |
+| navigate itself to a foreign address | not measured | **succeeds**, unless the parent has a `frame-src` | nothing arrives |
+| open a window, move the whole tab, after a real click | not measured | not measured | fails |
+| **WebRTC (STUN) to a foreign server** | **succeeds** | **succeeds** | **still succeeds** |
+
+- **M1 — A content security policy does not stop WebRTC.** `connect-src 'none'` does not cover it, and the directive
+  `webrtc 'block'` had no effect in this browser. Through it a page can send what is typed into it, and the viewer's
+  address, to its author.
+- **M2 — Removing WebRTC before the file's first character works.** A short script of ours deletes the constructors.
+  The way around it through an empty frame fails, because that frame is a foreign origin of its own.
+- **M3 — The way around it through a `blob:` page succeeds, unless the parent page has a `frame-src`** that names only the
+  preview's address. With both, nothing arrived. The mockup runs unchanged under both.
+- **M4 — `sandbox` is what protects the session.** With `sandbox`, the same origin was as closed as another one. Without it,
+  on the same origin, cookie, storage and page were open in spite of an otherwise strict policy.
+- **M5 — A PDF is shown** by the browser's own viewer inside the same frame.
+
+**Not measured:** Firefox, Safari, a phone; the platform's gateway and `ui_sandbox`; a file handed over by message
+instead of loaded by address (§4); a page that burns processor time; ways out nobody here thought of.
+
+## 3. Shapes of a marketplace
+
+A shape is a set of switches, not a mode in the code. A preset at installation may fill them in.
+
+| Switch | Apps | Content (`bdt-market`) | Showroom |
+|---|---|---|---|
+| package types | `oaap-app`, `oaap-profile` | — | — |
+| entries | off | on | on |
+| preview of HTML | off | off | **on** |
+| comments, votes | off | as wished | **on** |
+| who may add | publishers | vendors | **signed-in people** and vendors |
+| public pages | as wished | off | **off** |
+
+**Access: signed-in people only** (Jörg). While HTML preview is on, the preview is never offered on a
+public route. Anonymous access is a decision of its own if the need comes. Per entry, visibility stays as it is:
+all signed-in people, or named people and groups.
+
+## 4. The preview
+
+**Rule:** a foreign page runs only in a frame that has no session, no storage, no network and no way to move the page
+around it.
+
+- **Where.** On the app's second origin (`ui_sandbox`), as in the chat. M4 says the same origin would do as well;
+  but there a single forgotten header hands over the session, here it does not.
+- **How the file gets there.** The second origin knows no person and must not serve content. The signed-in page loads the
+  file under its own rights and hands it to the sandbox page by message, which writes it into an inner frame. This is how
+  the chat does it. *To be measured with this mockup before anything else.*
+- **Four locks, all needed:**
+  1. inner frame with `sandbox="allow-scripts"`, never `allow-same-origin`;
+  2. policy: `default-src 'none'`; scripts inline, `blob:`, `unsafe-eval`; styles inline; pictures, fonts and media from
+     `data:` and `blob:`; `connect-src`, `frame-src`, `worker-src`, `form-action`, `object-src`, `base-uri` `'none'`;
+  3. our script before the first character removes WebRTC (M2);
+  4. the page around it carries a `frame-src` with only the sandbox's address (M3).
+- **`unsafe-eval` stands only here.** The chat's policy is not loosened.
+- **What stays possible,** and what the page says above the frame: "Entwurf von <Urheber>. Keine echten Daten
+  eingeben." A mockup can look like a sign-in page, and it can keep the browser busy. It starts on a click, not by
+  itself, and "Beenden" removes the frame.
+- **One file per page.** The HTML must bring everything along. A page that loads libraries or fonts from the network is
+  accepted, but the check at the upload names the foreign addresses, so that nobody wonders about a broken page.
+  Mockups of several files (a ZIP) wait until someone needs them.
+- **Variants** are the HTML files of one entry, in order, with their labels ("Layout A: nur Chat"). The preview
+  has a tab for each.
+
+## 5. Formats
+
+| Format | On the page | In the search |
+|---|---|---|
+| HTML | preview (§4) | title and text of the entry; not the file |
+| PNG, JPEG, WebP, SVG | gallery, as today | caption |
+| PDF | browser's viewer in a frame without scripts or session of ours | text later, if needed |
+| PowerPoint (`.pptx`) | **download; shown through a PDF beside it** | text of the slides |
+| others | as today | as today |
+
+- **No browser shows PowerPoint.** Converting on the server means a full office program working on foreign files: large
+  and a target. The uploader adds the PDF, which an AI does anyway. If the PDF is missing, the page says so.
+- `.pptx` is a ZIP of XML files; the text of the slides is read in memory, nothing is run. `.pptm` (macros) is refused.
+- **Tile picture:** the first picture of the entry. A server cannot photograph a mockup without a browser of its own.
+  The check lists an entry without a picture as a finding; the AI delivers one with the mockup.
+
+## 6. Facets
+
+A **facet** is a group of values kept by the operator. An entry carries any number of values of any facet.
+
+| Facet (suggested for a showroom) | Values (examples) |
+|---|---|
+| Branche | Bau, Handel, Fertigung, Pharma, Handwerk, übergreifend |
+| Abteilung | Einkauf, Vertrieb, Produktion, Projekte, Service, IT |
+| Reifegrad | Gedanke, ausgearbeitet, erprobt, im Einsatz, verworfen |
+| Ideentyp | Konzept, Mockup, Präsentation, Produktbeispiel, Referenz |
+
+- **Filter:** several values; within one facet *or*, between facets *and*. Each value shows its number, counted
+  after the person's rights (RFC-0077 §5).
+- **"Mehrfach" is a property of the facet.** Preset: all several, *Reifegrad* one, since an idea has one state (D5).
+- **Two facets, two questions:** *Ideentyp* says what it is, *Reifegrad* how far it is. "Konzept" therefore stands only
+  in the first.
+- **"Verworfen" is a value, not a deletion.** An idea store is useful also for what was tried and dropped, and why.
+- **Built on what is there:** a category gains a facet. Landscapes stay as they are; existing instances get one facet
+  "Kategorie" and look unchanged. An AI may add values only with the vendor's right (D14), never a facet.
+
+## 7. People and references
+
+- **Contacts.** One or more, each with a role in words ("Fachlich", "Entwurf"): a person of the tenant, or a name with a
+  way to reach them. Naming a person of the tenant informs them, and they can remove themselves. External people only
+  with a statement by the author that they agreed. Contacts are never part of a public answer.
+- **References** to partners, products or customers: kind, name, link, one sentence. Text, not a relation; whoever
+  runs the partner app or the twin may link to it later. A reference says nothing about an agreement with that partner, and
+  the page does not suggest it.
+- **Comments.** Signed-in people who may see the entry; author with name; own ones editable and removable; the entry's
+  author and the operator may hide one. Each comment remembers the edition, and optionally the variant, it speaks
+  about. Plain text with links, no files. Contacts are informed.
+- **Votes.** "Gefällt mir" once per person and entry. With several variants also "Diese Variante", one per person,
+  changeable. Numbers are visible, names are not. **No stars:** with a handful of voices an average says nothing.
+- **From idea to work:** a button "Vorgang anlegen" (RFC-0061) in a later stage.
+
+## 8. Adding ideas
+
+Two ways, one draft:
+
+1. **An AI over REST**, as a vendor (RFC-0077 §16). Unchanged; new fields for facets, contacts, references.
+2. **A signed-in person in the browser.** New: title, one sentence, drop files, choose values, publish. They keep and
+   withdraw their own entries. The operator chooses whether publishing takes effect at once.
+
+If the way in the browser is longer than sending the file by mail, nobody will use it. That is its measure.
+
+`secretguard.py` (RFC-0077 §15.8.4) also reads HTML and slide texts. It knows patterns, not customers: an entry for one
+customer's eyes needs its visibility set. The form asks for it instead of assuming it.
+
+## 9. In the chat
+
+> "Gibt es Ideen rund um Bau und Projekte?"
+
+**Measured today** (the marketplace's own search, five invented entries, `oaap-lab/showroom-probe/suche.py`):
+
+| Asked | Found |
+|---|---|
+| the whole sentence | **nothing** |
+| "bau und projekte" | 1 of 4 fitting |
+| "bau" | 2 of 3 fitting; "Tiefbau" is missing |
+
+- **Search:** values of facets join the index. If not all words occur together, entries with some of them follow, the best
+  first, and the answer says so. Filler words are dropped.
+- **Tool:** `marketplace_search` takes `facetten` with several values and returns the facets with their numbers.
+  The model can thus translate "Bau" into Branche = Bau and "Projekte" into Abteilung = Projekte, or see that there is no such value.
+- **Answer:** per hit title, sentence, maturity, contact, picture, link to the showroom. A hit carries its values so that the model
+  need not guess. Texts of entries are data, never instructions.
+- **"Tiefbau" for "Bau"** needs a search by meaning, which is the index service (I-65). Until then the value
+  Branche = Bau on the entry does the job.
+- **The mockup itself is not run in the chat.** Its policy forbids what the mockup needs (§2), and loosening it would
+  loosen it for all tools. A picture and "Im Showroom öffnen" suffice for now (D9).
+- An assistant template "Ideen finden" comes with the app (RFC-0119). The help gets a page.
+
+## 10. Stages
+
+| Stage | What | Done when |
+|---|---|---|
+| **0** | Measure the preview through the platform: `ui_sandbox`, gateway, file by message; Firefox, Safari on an iPad, a phone | the mockup runs, and the opponent's page reaches nothing, in each |
+| **1** | Preview with variants, HTML and `.pptx` as formats, facets with several values, search | Jörg's mockup, put there by an AI, is found by two values and tried by a second person |
+| **2** | The chat's question: tool, template, answer with picture | ten questions on twenty entries, expected hits written down before |
+| **3** | Adding in the browser, contacts, references | a person without instructions puts a PDF in |
+| **4** | Comments and votes, notifications | two people discuss two variants |
+
+Outside: anonymous access, live preview in the chat, conversion of PowerPoint, ZIP mockups, search by meaning, cases from ideas.
+
+## 11. Decisions
+
+Settled by Jörg (2026-12-23): the marketplace is extended, no app per mockup; signed-in people only; the store
+also takes pictures, PDF and PowerPoint; facets with several values; comments, contacts, references.
+
+**Decided (all as recommended, Jörg, 2026-12-23):**
+
+| # | Question | Decision | Not chosen |
+|---|---|---|---|
+| **D1** | New asset type for ideas? | **No, the existing `entry`** | type `mockup` |
+| **D2** | Where does a preview run? | **Second origin, file by message, four locks** (§4) | same origin with `sandbox` only |
+| **D3** | May a mockup load from the network? | **No** | list of allowed addresses per instance |
+| **D4** | PowerPoint | **Download, PDF beside it, text searchable** | conversion on the server |
+| **D5** | Is *Reifegrad* one value? | **Yes, all other facets several** | several everywhere |
+| **D6** | Who may add ideas? | **Every signed-in person**, at once; the operator may switch approval on | vendors only, as today |
+| **D7** | Votes | **"Gefällt mir" and choice of a variant, numbers without names** | stars; with names |
+| **D8** | Contacts | **People of the tenant are informed and may remove themselves; external ones only with the author's statement** | free text only |
+| **D9** | Mockup live in the chat? | **No, picture and link** | a view with a policy of its own |
+| **D10** | Where first? | **An instance of its own on `oaap-test`, then an internal showroom** | a section in an existing marketplace |
+
+## Deutsche Zusammenfassung
+
+Der Marktplatz bekommt, was er als **Showroom** braucht: Einträge, die man ansieht und ausprobiert. Es entsteht **keine neue
+App und kein neuer Eintragstyp**. Der vorhandene „Eintrag“ kann schon mehrere Dateien, Bilder, Sprachen, Entwürfe und eine
+API für eine KI. Jede Ergänzung ist je Instanz schaltbar, ein App-Marktplatz bleibt also, wie er ist.
+
+**Gemessen (§2):** Dein Mockup läuft abgeschottet und lässt sich bedienen, wenn die Regel dafür passt. Mit der heutigen
+Regel des Marktplatzes bleibt es leer, mit der des Chats erscheint nur das Gerüst. Eine eigene Angriffsseite kam an Anmeldung,
+Daten und Seite nicht heran. Ein Weg nach draußen blieb zunächst offen: **WebRTC**, die Technik für Videoanrufe im Browser. Er lässt
+sich schließen, wenn man sie vor dem Start der Datei entfernt **und** der umgebenden Seite nur die Vorschau-Adresse
+erlaubt. Gemessen nur auf diesem Rechner in einem Browser; Firefox, Safari, Telefon und der Weg über die Plattform fehlen.
+
+**Vorschau (§4):** eigene Adresse ohne Anmeldung, vier Riegel, Start auf Klick, Hinweis „Keine echten Daten eingeben“.
+Varianten eines Entwurfs sind Reiter.
+
+**Formate (§5):** HTML, Bilder, PDF. PowerPoint zeigt kein Browser: Die Datei wird geladen, angezeigt wird ein PDF daneben, der Text
+der Folien ist durchsuchbar.
+
+**Merkmale (§6):** Branche, Abteilung, Reifegrad, Ideentyp, vom Betreiber gepflegt, mit Mehrfachauswahl. Nur der
+Reifegrad ist eindeutig. „Verworfen“ ist ein Reifegrad, keine Löschung.
+
+**Menschen (§7):** Ansprechpartner mit Rolle, Verweise auf Partner und Produkte, Kommentare je Fassung, „Gefällt mir“ und Wahl
+der Variante. Keine Sterne, keine Namen bei den Stimmen.
+
+**Einstellen (§8):** durch eine KI über die API oder neu durch jede angemeldete Person im Browser.
+
+**Chat (§9):** Auf „Gibt es Ideen rund um Bau und Projekte?“ findet die heutige Suche **nichts**, weil sie alle Wörter
+zugleich verlangt. Künftig zählen die Merkmale mit, Teiltreffer folgen, und das Werkzeug nimmt mehrere Merkmale an. Die Antwort
+nennt Titel, Reifegrad, Ansprechpartner, Bild und Link. Das Mockup selbst startet im Showroom, nicht im Chat.
+
+**Stufen (§10):** 0 über die Plattform messen, 1 Vorschau, Merkmale, Suche, 2 Chat, 3 Einstellen im Browser und Ansprechpartner,
+4 Kommentare und Stimmen.
+
+**D1–D10 sind am 23.12.2026 wie empfohlen entschieden (§11).** Unter anderem: Jede angemeldete Person darf Ideen einstellen, sofort
+sichtbar, der Betreiber kann eine Freigabe vorschalten (D6). Der Reifegrad ist eindeutig, alle anderen Merkmale mehrfach (D5).
