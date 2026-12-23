@@ -562,7 +562,28 @@ the tool in every view after the next catalog read, until the operator approves 
 **Proof:** `test_recherche.py`; the measurement on oaap-test stands in `CURRENT_STATE.md`
 (CS 1269).
 
+### 12.5 On hold (2026-12-23)
+
+Jörg: the topic rests until real requirements arrive; it is then tested with him. Two things
+stay open and are not started before that:
+
+- **Reading on in a conversation is not proven.** The app delivers every part (measured), but
+  no capable model has been seen to follow `next_offset` (`CURRENT_STATE.md`, CS 1273). The
+  test: a signed-in person in tenant `pxx` asks an assistant with the view `recherche` to read
+  `https://www.rfc-editor.org/rfc/rfc8259.html` to its end and to name the last section and the
+  number of parts (3 expected). A small local model is not suited: it answered without
+  fetching and named the page as its source.
+- **A browser (Playwright) is neither built nor decided.** The proven gain in the probe was
+  `help.sap.com` and `api.sap.com`. It would need its own container, a checking proxy against
+  addresses inside, a switch that is off by default, and an amendment here first. A robot
+  check is never bypassed, with or without a browser.
+
 ## Deutsche Zusammenfassung
+
+**Zurückgestellt am 23.12. (§12.5):** Das Thema ruht, bis reale Anforderungen kommen; dann
+testet Jörg mit. Offen bleiben zwei Punkte: ob ein gutes Modell im Chat lange Seiten wirklich
+bis zum Ende liest, und ob sich ein Browser (Playwright) lohnt, etwa für help.sap.com. Beides
+wird vorher nicht begonnen.
 
 **Nachtrag 22.12. (`recherche` 0.4.0, §12):** `web_fetch` meldet eine Seite ohne lesbaren Text
 nicht mehr als Erfolg, sondern sagt, woran es liegt (Inhalt entsteht erst im Browser,
