@@ -1,7 +1,7 @@
 # RFC-0157: Personas You Can Ask — Profiles from BDT, a QR Code per Place, Strict Answers, Knowledge That Grows
 
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D9 (§12.2: „Wie empfohlen“).
-  **Stages 1 and 2 built and measured** (§16, §17): app `personas` 0.2.0, on `oaap-test` only. Stage 0: the strict
+  **Stages 1 and 2 built and measured** (§16, §17): app `personas` 0.2.1, on `oaap-test` only. Stage 0: the strict
   answers are measured (§13), and D10 is decided from it (interview answers word for word, §12.3); the
   way to the wiki (§14) and the sign-in from a phone, alone and with 100 people (§15), are measured too.
   Open from stage 0: BDT itself writing with an app client.
@@ -228,7 +228,12 @@ apis:
 
 BDT runs in a browser, as an extension, on the desktop and in VS Code. One app client per person or
 device, handed over by coupling, so that a lost laptop is one revocation. The app answers `OPTIONS`
-for origins the administrator entered, never `*` (F7). The key lies in BDT's storage; it reaches
+for origins the administrator entered (`PERSONAS_ORIGINS`), never `*` alone (F7).
+Since 0.2.1 an entry may be a pattern: `https://*.example.org` for every name below, `chrome-extension://*` for any
+extension, whose id changes with each installation. The origin is not the lock, the key is. Per BDT's answer of
+2026-12-23 only a web page calls from the browser: VS Code, the desktop and an instance with a signed-in person call
+from a local or server process and send no `Origin`. Measured from `app.bdt.btocs.de` in a browser: the preflight passes
+and the refusal of a wrong key is readable; BDT itself with a key is still to come. The key lies in BDT's storage; it reaches
 `/sync/v1` of one instance and nothing else.
 
 ## 7. Responsibility in the twin
