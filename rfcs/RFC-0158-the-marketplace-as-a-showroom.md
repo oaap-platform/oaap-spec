@@ -3,7 +3,7 @@
 - **Status:** **Accepted (2026-12-23)** — Jörg took D1–D10 as recommended (§11: „Ja, D1–D10 wie empfohlen“).
   Nothing built. The sandbox for the preview is measured on one computer in one
   browser (§2);
-  stage 0, the measurement through the platform, is open.
+  stage 0 is measured in Firefox and Chrome (§2a); HTTPS name, Safari and a phone are open.
 - **Date:** 2026-12-23
 - **Authors:**
   - Jörg: the need (idea I-101); not an app per mockup; the marketplace in different shapes; signed-in people
@@ -68,7 +68,8 @@ what arrives.
   `webrtc 'block'` had no effect in this browser. Through it a page can send what is typed into it, and the viewer's
   address, to its author.
 - **M2 — Removing WebRTC before the file's first character works.** A short script of ours deletes the constructors.
-  The way around it through an empty frame fails, because that frame is a foreign origin of its own.
+  The way around it through an empty frame fails, because that frame is a foreign origin of its own. **It is not enough:
+  a frame with content of its own (`srcdoc`) brings WebRTC back, see §2a.**
 - **M3 — The way around it through a `blob:` page succeeds, unless the parent page has a `frame-src`** that names only the
   preview's address. With both, nothing arrived. The mockup runs unchanged under both.
 - **M4 — `sandbox` is what protects the session.** With `sandbox`, the same origin was as closed as another one. Without it,
@@ -77,6 +78,39 @@ what arrives.
 
 **Not measured:** Firefox, Safari, a phone; the platform's gateway and `ui_sandbox`; a file handed over by message
 instead of loaded by address (§4); a page that burns processor time; ways out nobody here thought of.
+
+## 2a. Stage 0: through the platform's rules (2026-12-23, `oaap-test`, platform 0.1.546)
+
+A throwaway app (`oaap-lab/showroom-probe/plattform`) with `ui_sandbox`. Its sandbox page is the chat's own
+`sandbox.html`; only the policy and the lines before the file differ. The file goes over by message. Firefox 162 and
+Chrome 159, headless, empty profiles, same result in both:
+
+| Case | Network (12 ways) | WebRTC (packets at a STUN counter) | Session, storage, page around |
+|---|---|---|---|
+| no lock (control) | arrives | arrives | storage open; cookie travels to the app |
+| **the chat's rule, unchanged** | nothing | **arrives** | closed |
+| showroom rule without lock 3 | nothing | **arrives** | closed |
+| lock 3 as first written (WebRTC removed, nothing else) | `preconnect` and DNS names, Chrome | **arrives through a nested `srcdoc` frame**, 17 of 24 ways in Chrome | closed |
+| **lock 3 as in §4 now**, showroom rule and chat rule | nothing | **nothing**, none of 24 ways | closed |
+
+- The gateway adds its `frame-ancestors` as a second policy header; the app's own policy stays whole. On the second
+  origin everything except the declared path is 404.
+- The control shows why the first lock matters: without `sandbox`, the second origin is *same-site* with the app, so a
+  `SameSite=Lax` cookie travels along. Another host name alone does not protect.
+- Jörg's mockup draws in Firefox under the four locks (local, same code).
+- **M6 — Taking WebRTC out of the window is not enough.** `frame-src 'none'` does not cover `srcdoc`, and a nested frame has a
+  fresh window with WebRTC in it. It can come from the file's text, from `innerHTML`, a template, a shadow root, `document.write`
+  (in pieces too), XML with a prefix, an attribute node, a `javascript:` address. So a preview may have no frames at all.
+- **M7 — `preconnect` and `dns-prefetch` follow no policy** in Chrome: a connection and a DNS query went out. So no `<link>`.
+- **M8 — Three ways reached nothing even without the new lock**, and so prove nothing about it: the page replacing itself
+  through `javascript:`, a link to `javascript:`, and speculation rules.
+- **The chat had the same gap.** A view of an MCP App could send what it was shown to a foreign server. Closed in chat 0.37.1
+  with the same code; the two views of `vorgaenge` behave as before.
+
+**How it was measured:** the generated rules of `oaap-test` ran in a separate Caddy over plain HTTP in the LAN, because
+Let's Encrypt refused certificates for the two new names (50 per week for `oaap-demo.duckdns.org` were used up). **Open:** the same over the
+real HTTPS name, Safari on an iPad, a phone, a click inside the attack page in these browsers, the mockup behind the
+login; a PDF handed over by message (needs a frame on `blob:`, which lock 2 forbids today).
 
 ## 3. Shapes of a marketplace
 
@@ -109,7 +143,10 @@ around it.
   1. inner frame with `sandbox="allow-scripts"`, never `allow-same-origin`;
   2. policy: `default-src 'none'`; scripts inline, `blob:`, `unsafe-eval`; styles inline; pictures, fonts and media from
      `data:` and `blob:`; `connect-src`, `frame-src`, `worker-src`, `form-action`, `object-src`, `base-uri` `'none'`;
-  3. our script before the first character removes WebRTC (M2);
+  3. our script before the first character (`lock()` in the chat's `static/sandbox.html`, the one source for both) removes WebRTC
+     and everything that brings a fresh window (M6, M7): no `iframe`, `object`, `embed`, `link` in the file's text, in HTML from a
+     script (Trusted Types, policy `default`), or by `createElement`; no `document.write`, no `javascript:` address. A browser
+     without Trusted Types shows a sentence instead of the preview;
   4. the page around it carries a `frame-src` with only the sandbox's address (M3).
 - **`unsafe-eval` stands only here.** The chat's policy is not loosened.
 - **What stays possible,** and what the page says above the frame: "Entwurf von <Urheber>. Keine echten Daten
@@ -250,8 +287,9 @@ API für eine KI. Jede Ergänzung ist je Instanz schaltbar, ein App-Marktplatz b
 **Gemessen (§2):** Dein Mockup läuft abgeschottet und lässt sich bedienen, wenn die Regel dafür passt. Mit der heutigen
 Regel des Marktplatzes bleibt es leer, mit der des Chats erscheint nur das Gerüst. Eine eigene Angriffsseite kam an Anmeldung,
 Daten und Seite nicht heran. Ein Weg nach draußen blieb zunächst offen: **WebRTC**, die Technik für Videoanrufe im Browser. Er lässt
-sich schließen, wenn man sie vor dem Start der Datei entfernt **und** der umgebenden Seite nur die Vorschau-Adresse
-erlaubt. Gemessen nur auf diesem Rechner in einem Browser; Firefox, Safari, Telefon und der Weg über die Plattform fehlen.
+sich schließen, aber nur gründlich: WebRTC entfernen **und** der Vorschau jeden weiteren Rahmen und jedes `<link>` verbieten, dazu der
+umgebenden Seite nur die Vorschau-Adresse erlauben (§2a). Gemessen in Firefox und Chrome mit den Regeln der Plattform; der Chat hatte
+dieselbe Lücke, behoben in 0.37.1. Safari, Telefon und die echte HTTPS-Adresse fehlen noch.
 
 **Vorschau (§4):** eigene Adresse ohne Anmeldung, vier Riegel, Start auf Klick, Hinweis „Keine echten Daten eingeben“.
 Varianten eines Entwurfs sind Reiter.
