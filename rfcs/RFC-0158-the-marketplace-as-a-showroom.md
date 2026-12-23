@@ -1,7 +1,8 @@
 # RFC-0158: The Marketplace as a Showroom — Mockups to Try, Ideas to Find, Votes and Comments
 
 - **Status:** **Accepted (2026-12-23)** — Jörg took D1–D10 as recommended (§11: „Ja, D1–D10 wie empfohlen“).
-  **Stage 1 built and measured on `oaap-test`** (marketplace 0.8.0, 2026-12-23, §2b). Open from stage 0: Safari, a phone, the real
+  **Stage 1 built and measured on `oaap-test`** (marketplace 0.8.0, 2026-12-23, §2b). **Stage 2 built and measured** (marketplace
+  0.9.0, chat 0.38.0, 2026-12-23, §2c). Open from stage 0: Safari, a phone, the real
   HTTPS address.
   The sandbox for the preview is measured on one computer in one
   browser (§2);
@@ -132,6 +133,29 @@ computer stood in for the edge; behind it everything was the real path.
 | without signing in | preview and file: sign-in page; public path: 404; second origin serves only `/ui-sandbox` |
 
 Not measured: Safari, a phone, the preview over a real certificate.
+
+## 2c. Stage 2: the question in the chat (2026-12-23, `oaap-test`, marketplace 0.9.0, chat 0.38.0)
+
+Twenty invented ideas and ten questions, expected hits written down before anything was built (`oaap-lab/showroom-probe/stufe2`).
+A question passes if every expected entry is shown or named and nothing outside the allowed list is.
+
+| Measured | Result |
+|---|---|
+| the tool alone, the whole question as `q` | 10 of 10; the author knew the questions while building |
+| real chat, signed in as a second person, model `qwen3:4b-instruct` on a CPU, first version | **6 of 10** |
+| the same questions after the repair below | **9 of 10** |
+| four new questions, written down before the repair ran | **3 of 4** |
+| the picture | shown on the card; absent from the stored conversation; model input stayed small (at most 2,364 tokens in the first conversation) |
+| the view | origin `null`, no WebRTC, no request leaves the frame; "Öffnen" asks first and shows the address; 500 px wide too |
+
+**What the first run showed:** a small model adds facet values nobody asked for, copied from the examples in the tool's own
+description, and then sees nothing, or too little. The repair is in the tool, so that every model gains: if the values leave nothing,
+the hits without them come back, marked `without_merkmale`; if they hide equally good hits, those are named in
+`excluded_by_merkmale`. The examples are gone. The two remaining misses are choices of the model: the entry was in its list. Each question ran
+once per version; a second run may differ. An answer took 18 to 402 seconds on that computer.
+
+The template's assistant step was not run by the wizard, because the practice tenant has no AI gateway of its own; view, profile and
+assistant were set up by hand with the template's values. The node does accept the template.
 
 ## 3. Shapes of a marketplace
 
@@ -268,13 +292,40 @@ customer's eyes needs its visibility set. The form asks for it instead of assumi
   loosen it for all tools. A picture and "Im Showroom öffnen" suffice for now (D9).
 - An assistant template "Ideen finden" comes with the app (RFC-0119). The help gets a page.
 
+### 9.1 How it is built (stage 2)
+
+- **Search first, then show.** `marketplace_search` answers the model with compact hits and no pictures. The model
+  picks what fits and calls **`marketplace_show`** with up to six identifiers. That tool carries a view
+  (`ui://marketplace/cards`, RFC-0075): picture, title, sentence, values, author, and buttons that open the entry or its
+  preview in the marketplace. One set of cards per answer, chosen, instead of one per search.
+- **Pictures travel past the model.** The chat's policy loads no picture from an address, and the view has no network. So the view
+  asks the chat for each picture through **`marketplace_picture`** (visible to views only). The chat hands it to the
+  frame; it reaches neither the model nor the stored conversation. Up to 700 KB, the gateway's answer limit is 1 MB. A larger
+  picture is left out, the card shows the first letter, and the check at the upload says so.
+- **Every hit says how well it fits:** `match` is `all` or `some`. "All" means all words that occur anywhere in what the person
+  may see. Words that occur nowhere are named in `not_found`, so that the model says "nothing about Raumfahrt"
+  instead of guessing. On the pages nothing changes: there, partial hits appear only if no entry has all words.
+- **`merkmale`** takes values by identifier or by name in any language ("Bau", "Projekte"). Unknown and ambiguous ones are named
+  in the answer, never dropped in silence. It is for a restriction the person states; "rund um Bau und Projekte" is a
+  search, because between facets a filter means *and*. (This replaces `facetten` above and the older `kategorie`, which is still read.)
+- **Word endings:** "Handwerker", "Fotos", "Projekten" also find *Handwerk*, *Foto*, *Projekt*. One ending is cut if at least four
+  letters remain; the exact word ranks first. This holds on the pages too.
+- **An answer fits:** hits are added until 9,000 characters, the chat cuts at 12,000. `count` names them all.
+- **Contacts** follow with stage 3; until then the card names the author.
+- **The template may not switch the cards on.** The assistant of an app's template has one view and nothing else (RFC-0119, checked
+  by the node at installation). So "Ideen finden" answers with title as a link, maturity and reason, and the tenant's administration
+  ticks "Ansichten der Werkzeuge zeigen (MCP Apps)" at the assistant to get the cards. `marketplace_show` therefore asks the
+  model for a complete answer in both cases. Whether a template may *ask* for views, visibly in the wizard, is open (D11).
+- **After an update** the MCP gateway locks `marketplace_search`, because its description changed, until the operator confirms it. This
+  is its normal protection.
+
 ## 10. Stages
 
 | Stage | What | Done when |
 |---|---|---|
 | **0** | Measure the preview through the platform: `ui_sandbox`, gateway, file by message; Firefox, Safari on an iPad, a phone | the mockup runs, and the opponent's page reaches nothing, in each |
 | **1** ✅ | Preview with variants, HTML and `.pptx` as formats, facets with several values, search | Jörg's mockup, put there by an AI, is found by two values and tried by a second person |
-| **2** | The chat's question: tool, template, answer with picture | ten questions on twenty entries, expected hits written down before |
+| **2** ✅ | The chat's question: tool, template, answer with picture | ten questions on twenty entries, expected hits written down before |
 | **3** | Adding in the browser, contacts, references | a person without instructions puts a PDF in |
 | **4** | Comments and votes, notifications | two people discuss two variants |
 
@@ -300,6 +351,12 @@ also takes pictures, PDF and PowerPoint; facets with several values; comments, c
 | **D9** | Mockup live in the chat? | **No, picture and link** | a view with a policy of its own |
 | **D10** | Where first? | **An instance of its own on `oaap-test`, then an internal showroom** | a section in an existing marketplace |
 
+**Open (stage 2):**
+
+| # | Question | Recommended | Not recommended |
+|---|---|---|---|
+| **D11** | May an app's assistant template switch on views? | **Yes, as a question in the wizard, preset off**, only for views of the app's own server | silently by the template; never |
+
 ## Deutsche Zusammenfassung
 
 Der Marktplatz bekommt, was er als **Showroom** braucht: Einträge, die man ansieht und ausprobiert. Es entsteht **keine neue
@@ -316,6 +373,11 @@ dieselbe Lücke, behoben in 0.37.1. Safari, Telefon und die echte HTTPS-Adresse 
 **Stufe 1 ist gebaut und auf oaap-test gemessen (§2b, Marktplatz 0.8.0):** Eine KI hat Jörgs Mockup über die API eingestellt, eine zweite
 Person fand es über zwei Merkmale und bediente es im Browser, ohne dass etwas nach draußen ging. Firefox verhält sich
 lokal gleich. Offen: Safari, Telefon, echtes Zertifikat.
+
+**Stufe 2 ist gebaut und auf oaap-test gemessen (§2c, Marktplatz 0.9.0, Chat 0.38.0):** Der Assistent „Ideen finden“ sucht im Showroom und
+zeigt, was passt, auf Wunsch als Karten mit Bild. Das Bild geht am Modell vorbei. Mit einem kleinen Modell waren zuerst 6 von 10 Fragen richtig,
+weil es Merkmale dazu erfand. Jetzt sagt die Suche, was ein Merkmal ausschließt: 9 von 10, bei vier neuen Fragen 3. Die Karten schaltet der
+Betreiber am Assistenten ein, eine Vorlage darf das nicht (**D11 offen**: soll sie danach fragen dürfen?).
 
 **Vorschau (§4):** eigene Adresse ohne Anmeldung, vier Riegel, Start auf Klick, Hinweis „Keine echten Daten eingeben“.
 Varianten eines Entwurfs sind Reiter.
