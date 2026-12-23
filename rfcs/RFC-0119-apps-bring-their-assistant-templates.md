@@ -831,3 +831,12 @@ Projekte in einer Sicht, nur lesend. Die Ampel jeder Quelle wird einzeln gefragt
 von Hand gesetzte Ampeln gelten. Dabei gefunden und behoben: Die Ampel einer Quelle wurde nur bei
 App-Vorlagen nachgeschlagen. Auf oaap-test im Mandanten rzt gemessen und zurückgebaut. Offen
 bleibt 3d.
+
+**Correction 2026-12-23 (reference 0.1.552, CS 1306).** Stage 3b's box "Darf schreiben" never showed in the portal: the test
+gave the wizard the whole template, but the node hands the portal only id and type of each step. Found by opening the
+page while adding the question for the app's views (RFC-0158 D11). Until then a writing tool of `vorgaenge-ueberblick` or
+`zwilling` could be ticked on the command line only. The node now names what each tick is for (`tick_map`), and the test reads
+the row the portal really gets. An app's template may also ask for the app's views, unticked (`oaap.core.tenant` 1.39).
+
+*Deutsch:* Der Kasten „Darf schreiben“ war im Portal nie zu sehen, weil der Knoten dem Portal nicht sagte, wozu das Häkchen
+gehört. Behoben. Eine Vorlage darf jetzt auch fragen, ob der Chat die Ansichten der App zeigt.

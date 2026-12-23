@@ -1,7 +1,8 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.38 (1.38: **the front and the portal name from the portal** -- the tenant settings' page *Adressen*: the tenant_admin for the own tenant, the server_admin for any other but the default tenant, through the host worker, which decides the tenant from the actor's record and runs the same functions as the CLI; the instances that stop or start being the front are restarted there; the tenant's health page names the front -- 2.4.2, RFC-0115 §18 stage 2, reference 0.1.523). 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
+- **Version:** 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
+  never ticked beforehand: may the chat show the app's views; 2.x, RFC-0158 D11, reference 0.1.552). 1.38 (1.38: **the front and the portal name from the portal** -- the tenant settings' page *Adressen*: the tenant_admin for the own tenant, the server_admin for any other but the default tenant, through the host worker, which decides the tenant from the actor's record and runs the same functions as the CLI; the instances that stop or start being the front are restarted there; the tenant's health page names the front -- 2.4.2, RFC-0115 §18 stage 2, reference 0.1.523). 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
   verb `team_owner`, the second narrow door through `never: users`: one membership, in
@@ -1480,6 +1481,16 @@ made for apps that were installed by hand.
   allowed prompts in the view but no `commands`). Reference 0.1.345;
   `vorgaenge` 0.19.0 brings template 2.0.0 with `create_case` and
   `comment_case`; the ten templates with prompts carry `commands: true` (1.2.0).
+- **Templates an app brings, the app's views in the chat (1.39, RFC-0158 D11).** The `assistant` of an app's template may
+  carry `"views": "{<param>}"` -- a parameter of kind `bool` of its own, with no default other than false and not `shape`. A
+  literal `true`, a ticked default, a hidden or a shared parameter drops the template. The wizard shows the question in
+  step 2 in a box "Ansichten der App im Chat" with a fixed explanation next to the template's label, unticked. Ticked,
+  the assistant is created with `views: true`; not ticked, the field is left out, so an assistant made from an earlier version
+  still matches. The views come only from the app's own server, because the assistant has one view on that server (stage 1).
+  `support_queue` stays refused. A node before 0.1.552 drops a template that asks, with its reason. Reference 0.1.552;
+  `marketplace` 0.9.1 brings `marketplace-ideen` 1.1.0. **Correction to 1.26:** the node's view for the portal named of a
+  template's steps only id and type, so the box "Darf schreiben" never appeared and writing tools could be ticked on the
+  command line only. The view now carries `tick_map` (`{"writes": {param: tool}, "views": param}`).
 - **Templates an app brings, stage 3a (1.25, RFC-0119 stage 3a, D11).** The
   view of an app's template may carry `"prompts": {"server": "{source_key}"}`
   -- every prompt the app's own server offers, in addition to its reading
@@ -2218,6 +2229,13 @@ Entfernen sich die Identität als Merkposten notiert — und dieser
 Merkposten macht zurückgelassene Kundendaten zum ersten Mal überhaupt
 sichtbar, statt sie nach einer einmaligen Meldung verschwinden zu
 lassen.
+
+## Deutsche Zusammenfassung (1.39 — Vorlagen fragen nach Ansichten)
+
+Bringt eine App eine Assistenten-Vorlage mit, darf diese beim Einrichten fragen, ob der Chat die Ansichten der App zeigen soll, zum Beispiel
+Karten mit Bild. Der Haken ist nie vorab gesetzt; eine Vorlage, die ihn setzt, versteckt oder mit etwas anderem koppelt, fällt weg. Ohne Haken
+antwortet der Assistent nur mit Text. Dabei behoben: Der Kasten „Darf schreiben“ (seit 1.26) erschien im Portal nie, weil der Knoten die Angabe
+nicht weitergab.
 
 ## Deutsche Zusammenfassung (1.24 — Vorlagen aus Apps, Stufe 2)
 

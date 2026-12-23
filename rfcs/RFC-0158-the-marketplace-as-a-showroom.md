@@ -157,6 +157,10 @@ once per version; a second run may differ. An answer took 18 to 402 seconds on t
 The template's assistant step was not run by the wizard, because the practice tenant has no AI gateway of its own; view, profile and
 assistant were set up by hand with the template's values. The node does accept the template.
 
+**Made up for with 0.1.552 and marketplace 0.9.1 (CS 1306).** In a practice tenant with its own AI gateway the template ran whole,
+ticked (assistant with `views`) and unticked (without), and was rolled back both times. An assistant that exists already and differs
+in the tick is reported as a conflict, not changed. The question was seen on the portal's page in Chrome, unticked.
+
 ## 3. Shapes of a marketplace
 
 A shape is a set of switches, not a mode in the code. A preset at installation may fill them in.
@@ -312,10 +316,11 @@ customer's eyes needs its visibility set. The form asks for it instead of assumi
   letters remain; the exact word ranks first. This holds on the pages too.
 - **An answer fits:** hits are added until 9,000 characters, the chat cuts at 12,000. `count` names them all.
 - **Contacts** follow with stage 3; until then the card names the author.
-- **The template may not switch the cards on.** The assistant of an app's template has one view and nothing else (RFC-0119, checked
+- **The template asks, a person decides (D11).** At first the assistant of an app's template has one view and nothing else (RFC-0119, checked
   by the node at installation). So "Ideen finden" answers with title as a link, maturity and reason, and the tenant's administration
   ticks "Ansichten der Werkzeuge zeigen (MCP Apps)" at the assistant to get the cards. `marketplace_show` therefore asks the
-  model for a complete answer in both cases. Whether a template may *ask* for views, visibly in the wizard, is open (D11).
+  model for a complete answer in both cases. Since reference 0.1.552 and marketplace 0.9.1 the
+  template asks for them in the wizard, unticked (`oaap.core.tenant` 1.39).
 - **After an update** the MCP gateway locks `marketplace_search`, because its description changed, until the operator confirms it. This
   is its normal protection.
 
@@ -351,9 +356,9 @@ also takes pictures, PDF and PowerPoint; facets with several values; comments, c
 | **D9** | Mockup live in the chat? | **No, picture and link** | a view with a policy of its own |
 | **D10** | Where first? | **An instance of its own on `oaap-test`, then an internal showroom** | a section in an existing marketplace |
 
-**Open (stage 2):**
+**Decided later (as recommended, Jörg, 2026-12-23: „Ja, einbauen“):**
 
-| # | Question | Recommended | Not recommended |
+| # | Question | Decision | Not chosen |
 |---|---|---|---|
 | **D11** | May an app's assistant template switch on views? | **Yes, as a question in the wizard, preset off**, only for views of the app's own server | silently by the template; never |
 
@@ -377,7 +382,7 @@ lokal gleich. Offen: Safari, Telefon, echtes Zertifikat.
 **Stufe 2 ist gebaut und auf oaap-test gemessen (§2c, Marktplatz 0.9.0, Chat 0.38.0):** Der Assistent „Ideen finden“ sucht im Showroom und
 zeigt, was passt, auf Wunsch als Karten mit Bild. Das Bild geht am Modell vorbei. Mit einem kleinen Modell waren zuerst 6 von 10 Fragen richtig,
 weil es Merkmale dazu erfand. Jetzt sagt die Suche, was ein Merkmal ausschließt: 9 von 10, bei vier neuen Fragen 3. Die Karten schaltet der
-Betreiber am Assistenten ein, eine Vorlage darf das nicht (**D11 offen**: soll sie danach fragen dürfen?).
+Betreiber ein: Die Vorlage fragt beim Einrichten danach, ohne Vorgabe (D11, entschieden am 23.12.2026), oder später am Assistenten im Chat.
 
 **Vorschau (§4):** eigene Adresse ohne Anmeldung, vier Riegel, Start auf Klick, Hinweis „Keine echten Daten eingeben“.
 Varianten eines Entwurfs sind Reiter.
