@@ -1,10 +1,10 @@
 # RFC-0157: Personas You Can Ask — Profiles from BDT, a QR Code per Place, Strict Answers, Knowledge That Grows
 
 - **Status:** **Accepted (2026-12-22)** — Jörg took the recommendations D1–D9 (§12.2: „Wie empfohlen“).
-  **Stages 1 and 2 built and measured** (§16, §17): app `personas` 0.2.1, on `oaap-test` only. Stage 0: the strict
+  **Stages 1 and 2 built and measured** (§16, §17): app `personas` 0.2.2, on `oaap-test` only. Stage 0: the strict
   answers are measured (§13), and D10 is decided from it (interview answers word for word, §12.3); the
   way to the wiki (§14) and the sign-in from a phone, alone and with 100 people (§15), are measured too.
-  Open from stage 0: BDT itself writing with an app client.
+  BDT itself has written and read back with an app client (§18); open are its shells: VS Code, extension, web app.
 - **Date:** 2026-12-22
 - **Authors:**
   - The BDT side: the request (`oaap-anfrage-persona-endpunkt.md` in the BDT repository, 23 questions)
@@ -191,7 +191,8 @@ apis:
 
 | Call | Effect |
 |---|---|
-| `GET /sync/v1/changes?since=<cursor>` | everything changed since, in order, deletions as markers; ends with the next cursor |
+| `GET /sync/v1/changes?since=<cursor>` | everything changed since, in order, deletions as markers; ends with the next cursor; `since=latest` only the cursor, `persona=<id>` one persona with figures and entries |
+| `GET /sync/v1/openapi.json` | this API as OpenAPI |
 | `GET` / `PUT` / `DELETE /sync/v1/personas/<id>` | one persona without entries |
 | `GET` / `PUT` / `DELETE /sync/v1/personas/<id>/figures/<emotion>` | SVG, PNG or WebP, one per emotion; `default` is always needed |
 | `GET /sync/v1/personas/<id>/entries?status=open` | entries, filtered |
@@ -205,10 +206,11 @@ apis:
 - **Ids** come from the creator and never change: BDT's object id, not the YAML `key`, which a person
   may rename.
 - **Every object has a revision**, sent as `ETag`. A write needs `If-Match`, a creation
-  `If-None-Match: *`. Without either: `428`. Stale: `412` with the current state, so BDT can show both.
+  `If-None-Match: *`. The gateway marks a compressed answer's `ETag` (`"111-zstd"`); both forms are accepted. Without either: `428`. Stale: `412` with the current state, so BDT can show both.
 - **The cursor is a counter, not a time.** Clocks differ, and two changes can share a second.
 - **Missing is not deleted.** Only `DELETE` deletes. A client that does not know an entry or a field
   leaves it alone (F9): fields the server leads are ignored in a `PUT` and named in the answer.
+  On an entry, `null` removes a field the server does not know.
 - **Deletion markers** stay 180 days. A client with an older cursor gets `410` and reads everything.
 - **Who leads** is fixed: BDT profile and figure; the server place, author, status history, open
   questions, conversations. Entries may be written by both; the revision decides. A setting per
@@ -230,7 +232,7 @@ BDT runs in a browser, as an extension, on the desktop and in VS Code. One app c
 device, handed over by coupling, so that a lost laptop is one revocation. The app answers `OPTIONS`
 for origins the administrator entered (`PERSONAS_ORIGINS`), never `*` alone (F7).
 Since 0.2.1 an entry may be a pattern: `https://*.example.org` for every name below, `chrome-extension://*` for any
-extension, whose id changes with each installation. The origin is not the lock, the key is. Per BDT's answer of
+extension, whose id changes with each installation. Since 0.2.2 also `http://localhost:*`, for developers on test nodes. The origin is not the lock, the key is. Per BDT's answer of
 2026-12-23 only a web page calls from the browser: VS Code, the desktop and an instance with a signed-in person call
 from a local or server process and send no `Origin`. Measured from `app.bdt.btocs.de` in a browser: the preflight passes
 and the refusal of a wrong key is readable; BDT itself with a key is still to come. The key lies in BDT's storage; it reaches
@@ -522,6 +524,30 @@ Settled while building:
 Limits: 60 pages per link, 40 links and 2,000 passages per persona; BookStack only. Not measured: a book with many
 long pages, several people editing at once, another wiki.
 
+## 18. The first call from BDT itself (2026-12-23)
+
+BDT 0.1180.0 synchronises a persona with an app client. Measured there: profile, 12 entries and 13 figures came back
+without a difference; conflicts, batch, deletion marker and a wrong key behave as specified. Measured from Node and
+through BDT's local server; the direct browser way only for a simulated origin. VS Code, extension and `app-test`
+themselves are still to come.
+
+BDT's six findings, all settled in 0.2.2 without changing an existing field:
+
+| Finding | Settled |
+|---|---|
+| the `ETag` of a compressed answer (`"111-zstd"`) was refused as `If-Match` | both forms are accepted |
+| the batch list's name `items` was only in the OpenAPI | in the guide, with an example; OpenAPI at `/sync/v1/openapi.json` |
+| an unknown field could not be removed | `null` removes it |
+| 13 calls to see whether a figure changed | `figureRevisions`: revision and SHA-256 per figure at the persona |
+| the cursor came only with all changes | `since=latest`, and `persona=<id>` as a filter |
+| a developer's `localhost` was refused | `http://localhost:*` as an entry |
+
+Measured on `oaap-test` through the gateway with real zstd and gzip answers: all 21 checks passed (`oaap-lab/persona-bdt`).
+A new figure does not raise the persona's revision; only `figureRevisions` shows it. The first finding was not limited
+to this app: the help's write door refused such an `ETag` too (measured). Since gateway 0.2.37 (reference 0.1.544) the
+gateway takes the mark off `If-Match` for every app; the app keeps its own handling for the batch and for older nodes.
+The twin's API was never affected, its addresses are not compressed.
+
 ## Non-goals
 
 - Editing profile and figure in the app; a general sync endpoint; real-time editing (BDT Hub).
@@ -589,6 +615,10 @@ Eine Wiki-Seite beantwortet eine Frage wörtlich und mit Link. Eine Änderung im
 zurück und galt erst nach der Übernahme. Verknüpfte Seiten verlangsamen nichts und verschlechtern kaum etwas (28 statt
 29 von 30); 9 von 9 Fragen zum Wiki trafen die richtige Stelle. Manchmal erscheint ein Ausschnitt, der nur knapp
 passt, aber nie etwas Erfundenes. Fragen von Besuchern stehen nur im Wiki, wenn der Gastgeber das einschaltet.
+
+**Erster Aufruf aus BDT (§18):** BDT 0.1180.0 gleicht Personas ab; Sascha kam ohne Abweichung zurück. Die sechs Funde sind
+in 0.2.2 behoben, vor allem: Die Revision einer komprimierten Antwort (`"111-zstd"`) wird jetzt angenommen. Die Hilfe
+hatte dieselbe Schwäche; seit 0.1.544 nimmt das Gateway den Zusatz für alle Apps zurück.
 
 **D1–D9 sind am 22.12.2026 wie empfohlen entschieden (§12.2):** QR-Code nur als Kontext (D1), Wiki-Seiten verknüpfen statt live
 suchen (D2), Schreiben ins Wiki auf Knopfdruck (D3), ein Zuhause je Eintrag (D4), Auffrischen durch die
