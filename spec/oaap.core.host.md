@@ -1,8 +1,8 @@
 # oaap.core.host — Platform Installer & Node Baseline
 
 - **ID:** `oaap.core.host`
-- **Version:** 0.3.12
-- **Maturity:** draft (0.3.12: adding or removing **`gateway-only`** brings the gateway back into every app network before it reports success, 2.5, reference 0.1.539; 0.3.11: the `fleet-hub` minute job **restarts its broker when one of its bridges is stuck** -- down 10 minutes without a connect attempt, every 30 minutes doubling to 6 hours; a pairing's bridge file is rewritten in the form of A4 once; a `broker` node that is an entry **judges the nodes paired through it** while their hub is away, RFC-0085 A4 §18; 0.3.10: profile **`fleet-hub`**, 2.5, RFC-0085 stage 2; 0.3.9: **what the node calls itself** -- alias, place, tags, 2.6, `oaap node alias|place|tags`, RFC-0082 stage 1; 0.3.8: reboot plan and protection verbs under
+- **Version:** 0.3.13
+- **Maturity:** draft (0.3.13: a **text menu** for the common tasks, `oaap menu`, 2.7, reference 0.1.546; 0.3.12: adding or removing **`gateway-only`** brings the gateway back into every app network before it reports success, 2.5, reference 0.1.539; 0.3.11: the `fleet-hub` minute job **restarts its broker when one of its bridges is stuck** -- down 10 minutes without a connect attempt, every 30 minutes doubling to 6 hours; a pairing's bridge file is rewritten in the form of A4 once; a `broker` node that is an entry **judges the nodes paired through it** while their hub is away, RFC-0085 A4 §18; 0.3.10: profile **`fleet-hub`**, 2.5, RFC-0085 stage 2; 0.3.9: **what the node calls itself** -- alias, place, tags, 2.6, `oaap node alias|place|tags`, RFC-0082 stage 1; 0.3.8: reboot plan and protection verbs under
   `oaap node care`, 2.3, RFC-0069; 0.3.7: `oaap status` states the node's care
   state and `oaap node care` sets it, 2.3, per `oaap.core.updates` 2.6;
   0.2.1 adds the `oaap user` rescue commands, 2.3;
@@ -412,6 +412,37 @@ Rules:
   restore prints "this node calls itself ... -- if this is a COPY, give it
   its own" (`oaap.data.backup` 2.3).
 
+### 2.7 The text menu (0.3.13)
+
+`oaap menu` leads an operator to the common tasks by numbers, for commands
+whose syntax nobody keeps in mind. It is a way to the commands of 2.3, not
+a second door: every change it makes is one ordinary command.
+
+- It MUST run what it shows and nothing else, and it MUST NOT hold rules
+  of its own; refusals are those of the command.
+- Two keys mean the same **everywhere**, text prompts included: `0` goes
+  one step back, `q` quits. No entry may use them. End of input and Ctrl-C
+  at a prompt quit.
+- A change MUST be described in words, followed by the exact command, and
+  MUST start only after the operator typed `j`. An empty line or any other
+  key starts nothing. A command that only reads runs without a question.
+- Instances, tenants, apps and persons are **chosen from a numbered list**,
+  not typed. Long lists come in pages and can be narrowed by letters; a
+  row keeps its number while they are.
+- `oaap menu 2 2` answers the first menus from the command line. Such
+  numbers MUST NOT confirm a change; a wrong one discards the rest.
+- Numbers of entries are stable: a new entry goes to the end.
+- It MUST NOT offer what cannot be taken back or shows a secret (removing
+  with data, keys, uninstall): these stay with the command or the portal.
+- It needs a terminal and local administrator privileges, no additional
+  package, and stays readable at 45 columns. Names from tenants and
+  packages MUST be shown without control characters.
+
+Stage 1: node state; updating the platform, bulk runs (all, one tenant or
+some apps; `oaap.core.portal` 2.7) with their progress and stop; per app
+log, restart, standby, maintenance, address; backup schedule and a backup
+now. The language is the portal's (German); the commands stay English.
+
 ## 3. Configuration
 
 Configurable at install time (sensible defaults for everything):
@@ -728,3 +759,13 @@ Brückendatei der Kopplung in alter Form wird einmal mit denselben
 Schlüsseln neu geschrieben. Ein Eingang beurteilt die über ihn gekoppelten
 Knoten jetzt selbst, solange ihre Zentrale fehlt, und meldet `node.silent`
 über seine eigenen Verteiler; die Zentrale überlässt ihm diese Knoten.
+
+## Deutsche Zusammenfassung (2.7, v0.3.13 — Textmenü)
+
+`oaap menu` führt über Nummern zu den häufigen Aufgaben, damit man die
+Befehle nicht behalten muss. `0` ist überall Zurück, `q` überall Beenden.
+Vor jeder Änderung stehen ein Satz und der genaue Befehl, erst `j`
+startet. Apps, Mandanten und Personen wählt man aus Listen. `oaap menu 2 2`
+springt direkt an eine Stelle, bestätigt aber nie. Löschen mit Daten,
+Schlüssel und Deinstallation gibt es im Menü bewusst nicht. Stufe 1:
+Zustand, Aktualisieren und Neubauen, Apps, Sicherung.
