@@ -1,7 +1,8 @@
 # oaap.net.destinations — Reaching Outward Without Holding the Key
 
 - **ID:** `oaap.net.destinations`
-- **Version:** 0.17 (**another app of the same tenant as target** -- `app:<instance>`, only the
+- **Version:** 0.17.1 (**a stored mailbox password stays with its mail server** -- another host
+  needs it typed again, before the trial login, mailbox section; reference 0.1.550). 0.17 (**another app of the same tenant as target** -- `app:<instance>`, only the
   path its manifest declares (`services.<s>.calls`, manifest 0.31), without a person, without a
   credential, the source set by the gateway -- §2.13, RFC-0146 §15, reference 0.1.508). 0.16 (**a destination from a coupling** -- the node redeems an
   `OAAP-COUPLE1` ticket of another tenant or node itself and keeps the key as
@@ -630,7 +631,10 @@ A destination of kind **`smtp`** is a mailbox to send through.
   `mail.from_name`, `mail.reply_to`; `auth` is `none` or `basic` (user +
   password). The password lives in the secret store of 2.5. Unlike a header
   secret it never reaches the gateway's configuration, so it may hold any
-  printable character; control characters are refused.
+  printable character; control characters are refused. An empty password
+  field keeps the stored one only for the same user **and the same mail
+  server** (0.17.1); for another host it is asked for again, before the
+  trial login, which would already send it.
 - **The node's mailbox** is the `smtp` destination named `mail` of the
   default tenant, recorded by a `server_admin` (`oaap mail set`; `show`,
   `test <address>`, `clear`). `test` sends one plain mail from the host and
