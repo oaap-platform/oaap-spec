@@ -333,6 +333,14 @@ case("backup braucht Manifest 0.35", app("0.34", backup={"covered": "data"}), Fa
 case("backup ohne covered wird abgelehnt", app("0.35", backup={}), False)
 case("backup mit fremdem Feld wird abgelehnt", app("0.35", backup={"covered": "data", "x": 1}), False)
 
+print("\n=== 0.36: display (oaap.apps.runtime 2.32.10, RFC-0159 §14.3) ===")
+VIEW = {"path": "/anzeige", "choose": "/tafeln/bildschirm"}
+case("0.36 mit display", app("0.36", display=VIEW), True)
+case("display braucht Manifest 0.36", app("0.35", display=VIEW), False)
+case("display ohne choose wird abgelehnt", app("0.36", display={"path": "/anzeige"}), False)
+case("display für die ganze App wird abgelehnt", app("0.36", display=dict(VIEW, path="/")), False)
+case("backup geht auch mit 0.36", app("0.36", backup={"covered": "data"}), True)
+
 files = sys.argv[1:]
 if files:
     print("\n=== echte Manifeste ===")

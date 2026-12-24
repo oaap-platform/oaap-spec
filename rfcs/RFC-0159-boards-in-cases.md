@@ -3,7 +3,7 @@
 - **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“).
   **Stage 1 built** (`vorgaenge` 0.38.0, §2c), measured on `oaap-test` in the tenant `vuebung`.
   Stage 0: measured locally (§2a) and on `oaap-test` through gateway and public edge (§2b); a night and the asset types are open.
-  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; only D17 built (reference 0.1.553).**
+  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; D17 built (reference 0.1.553); part 2a built (reference 0.1.554, §14.11), not yet measured on a node.**
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need (idea I-105). PDCA is one concrete presentation of cases, for a team or a location, with
@@ -372,7 +372,7 @@ the gateway, so their specification comes first. Stage 2: §14.
 
 ## 14. Stage 2: the specification (2026-12-24)
 
-**Status: decided 2026-12-24, D13–D17 as recommended (§14.9). Built so far: D17 only.** It makes §8.1 to §8.4 buildable. Where it differs from §8,
+**Status: decided 2026-12-24, D13–D17 as recommended (§14.9). Built so far: D17 and part 2a (§14.11).** It makes §8.1 to §8.4 buildable. Where it differs from §8,
 §14.10 says so. Read against `oaap.core.identity` 0.6.34, `oaap.core.gateway` 0.2.38, manifest 0.35, reference
 0.1.552 and `vorgaenge` 0.38.0.
 
@@ -615,6 +615,20 @@ What has to be shown, each with a counter-test that fails when the rule is taken
 - §7.2 sends the numbers of the changed cards; a display gets the counter only, and the case number is not on its cards by default.
 - P4's header carried the key's id only; it now names the kind too (§14.4).
 - §8.4 has only suggestions from the terminal screened; here the mark belongs to every suggestion.
+
+### 14.11 Part 2a as built (2026-12-24, reference 0.1.554)
+
+Identity 2.19, gateway 0.2.39, runtime 2.32.10, portal 2.35. Tested locally (`test/test_displays.py`, the central rules with
+counter-tests); the acceptance of §14.8 on `oaap-test` with a probe app is open. Settled while building:
+
+- **Removing or renaming an instance ends its displays** and the terminals limited to it. §14 did not say it; without it the next
+  instance under the same name would have been open to them. After a rename the screen is paired again.
+- The key store had no lock; it has one now (identity 2.19).
+- `/auth/logout`, `/auth/oidc/callback` and `POST /auth/terminal` are shut for a display too, not only the two of §14.4.
+- `choose` must not lie below `path`.
+- Without fetch metadata (http in a LAN) a request that accepts HTML is a navigation.
+- The daily call renews the cookie, so *Verlängern* reaches the screen. A screen switched off for longer than its cookie lives is
+  paired again.
 
 ## Deutsche Zusammenfassung
 
