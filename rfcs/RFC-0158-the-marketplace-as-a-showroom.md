@@ -354,6 +354,16 @@ adds dropping and the list of chosen files. If one file is refused, the rest is 
 - Contacts appear only to signed-in people who may see the entry. The chat gets name and role, not the way to reach them.
 - With "only these people", the author and the contacts of the tenant belong to them.
 
+**Tightened with 0.11.2 (2026-12-24, CS 1322).** Four gaps found in a security review of this stage:
+
+- *The operator's limit holds.* What the operator sets as visibility is also the limit; the author may narrow it, never widen it. Before, saving
+  a draft was enough to show a restricted idea to all signed-in people.
+- *Approval covers the audience.* With `review`, a submitted or live idea is not opened to more people. Withdraw, change, submit again. The
+  list of what waits says who will see it.
+- *A display name names nobody.* Everybody chooses their own, and a contact may read an idea "only for these people". Only the sign-in name
+  counts; a bare display name is asked back with the sign-in name of whoever carries it.
+- *A refused logo is not kept,* and a replaced one is deleted. Refused ones lay on the disk, outside the quota.
+
 **References.** Up to ten: kind (partner, product, customer, other), name, optional link, optional sentence. Names are searchable. Above them the page says that a
 reference states no agreement with the one named.
 

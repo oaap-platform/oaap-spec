@@ -679,6 +679,8 @@ Settled while building:
   nothing, not even a board.
 - **A case that goes to another area loses *screened*.** A database trigger does it, whatever the way. Nobody in the new area has read the title for the hall.
 - **Only who may triage the area screens.** An assignee from elsewhere can move the card, the screen still only counts it.
+- **Free text from somebody else takes *screened* away** (0.40.2, CS 1322). When an assignee without the area changes title, public text or
+  asset, the card leaves the screen until it is screened again. Before, their text stood on the screen at once.
 - ***Auf die Tafel* applies to the title and text the person read.** If somebody changed them meanwhile, the click is refused.
 - **The title is part of the card's form**; a change stands in the history. When a case is put onto the board, the new title is written
   in the same transaction, so a screen never sees the old one.

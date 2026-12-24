@@ -216,6 +216,9 @@ titles. That changes the approved texts, and the view `halle` has to confirm the
 
 **Open:** Jörg's acceptance in the hall.
 
+**Corrected with chat 0.39.1 (2026-12-24, CS 1322):** the form shows fixed values in full. It cut them after 80 characters and sent them whole, so
+the consent of §4 could cover something nobody saw, for example a fourth recipient. Control and direction characters appear as their code.
+
 ## 10. Not in this RFC
 
 - The launchpad with app and link tiles, free boards with a background, live displays and use without a conversation
