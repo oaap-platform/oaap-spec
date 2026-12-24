@@ -1,6 +1,6 @@
 # RFC-0161: Content — Flows, Templates and Other Working Pieces an App or a Tenant Brings Along
 
-- **Status:** **Accepted (2026-12-24)** — D1–D11 as recommended (§12). Nothing built. One measurement made (§2).
+- **Status:** **Accepted (2026-12-24)** — D1–D11 as recommended (§12). Stage 1 built and measured on `oaap-test` (2026-12-24, §11.1); stages 2 and 3 not built.
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need. Rolling out content through our market; a Node-RED flow could be part of an application, like a
@@ -231,6 +231,38 @@ set of processes, flows of a customer.
 
 Conformance baits for stage 1: an app's content with a foreign id; a recipe of an app without a release; a content whose
 type no app in the tenant accepts; a changed tab under an update; a body over 1 MB; a field that holds a secret.
+
+### 11.1 Stage 1 as built (2026-12-24)
+
+Normative text: `oaap.apps.runtime` 2.55 and `oaap.core.tenant` 2.13 (1.40). What the design left open, and what the first
+case showed:
+
+- **One use = content + instance it came from** (`halle-boden@<instance id>`). Two halls in a tenant bring the same recipe;
+  each gets a flow of its own.
+- **The broker step is gone.** RFC-0162 stage 1 came first, so the recipe grants Node-RED the hall's topic tree
+  (`instance.rights`) and nobody types a key.
+- **The address between app and flow** is not a value of the recipe but computed (`address_of`): at the time the recipe is
+  filled in, Node-RED may not exist yet.
+- **Three answers to a changed piece** instead of two: `stop`, `keep`, `beside`.
+- **Measured, the open question of §2:** Node-RED's dashboard accepts **one** `ui-base` per instance. With a second one it
+  shows no page at all, not even that of a person who was there first („We currently do not support multiple ui-base nodes“).
+  So the door uses the base that is there; if there is none it makes one for all tabs and removes it once no page uses it.
+  A second content with the same page path is refused: it needs an instance of its own.
+
+**Measured on `oaap-test` (2026-12-24)**, an empty tenant, only through the pages of the portal, packages from a store source of
+the node (the public store does not carry them yet):
+
+- App installed, recipe released, „Einrichten“: Node-RED, MCP gateway and chat installed, flow, rights, address and assistant
+  set up, about two and a half minutes, nothing typed on the console. The hall answered (codes, a new round, the demonstration).
+- Second run: everything „vorhanden“, three seconds. A tab of a person next to it changes nothing.
+- A new version replaces the untouched tab; the changed one stops the run beforehand; `keep` and `beside` do what they say.
+- Rolled back: the changed tab stays. An instance the run had installed itself is removed, its data stays; the next run brought
+  both the person's tab and the changed one back. The page had promised „Instanzen werden nie gelöscht“; it now says what
+  happens, and a step that left something says so.
+- Baits: foreign content id, over 1 MB, a secret: the app is installed, the content is refused with the reason. Without release
+  the tenant_admin does not see the recipe and cannot run it. A type nobody receives: only in the test, not on the node.
+- Found on the way: „Beim Betreiber anfragen“ listed recipes that apps of **other** tenants had brought. Now only one's own.
+- Not measured: a conversation with a model in the new tenant (it had none), and the installation from the public store.
 
 ## 12. Decisions
 

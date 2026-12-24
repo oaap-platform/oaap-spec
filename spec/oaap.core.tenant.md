@@ -1,7 +1,7 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
+- **Version:** 1.40 (1.40: **an app brings its own setup recipe** -- never free, released per tenant; the recipe item `content`, the step `instance.rights` and `app.config` with `address_of` -- 2.13, RFC-0161 stage 1; reference 0.1.557). 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
   never ticked beforehand: may the chat show the app's views; 2.x, RFC-0158 D11, reference 0.1.552). 1.38 (1.38: **the front and the portal name from the portal** -- the tenant settings' page *Adressen*: the tenant_admin for the own tenant, the server_admin for any other but the default tenant, through the host worker, which decides the tenant from the actor's record and runs the same functions as the CLI; the instances that stop or start being the front are restarted there; the tenant's health page names the front -- 2.4.2, RFC-0115 §18 stage 2, reference 0.1.523). 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
@@ -1464,6 +1464,42 @@ made for apps that were installed by hand.
   marked "von der App …". Reference 0.1.342: `vorgaenge` 0.18.0 brings
   `vorgaenge-ueberblick` 1.0.0.
 
+- **An app's setup recipe (1.40, RFC-0161 section 7.2).** Manifest 0.38
+  `setup_recipes`. Unlike an assistant template it may touch other apps,
+  so it is **never free**: a server_admin runs it, a tenant_admin only
+  after the operator released `recipe:<id>@<major>` for this tenant (page
+  *Aufbau*). It exists only in the tenant of the app. The release page
+  names every content, its type and whether it is a program. The rules,
+  judged at hand-over and again before every run:
+  - the id begins with `<app-id>-`, the version from 1.0.0, no `offers`;
+    the need `source` is the app itself; other needs may say `install`;
+  - steps: `app.setup`, `app.config`, `instance.rights`, `manual`,
+    `backup.check`;
+  - `app.config` sets plain values of the app **itself** only;
+    `instance.rights` opens the app's **own** topic tree only; an
+    `app.setup` at another app hands over the app's **own** contents only;
+  - what it sets up at the MCP and AI gateways follows the rules of an
+    assistant template: every writing tool its own tick, never set
+    beforehand, no default for the light of a source.
+  - A run keeps the app, the instance it came from and the versions of its
+    contents. The page *Einrichten* says "neuer Stand vorhanden" after an
+    update and "Vorlage nicht mehr da" after a removal; nothing changes by
+    itself.
+- **Recipe item `content` (1.40).** `{"kind": "content", "type", "id",
+  "params", "changed"}` in an `app.setup`: the recipe names the content, the
+  node puts the file of the instance chosen as `source` in its place
+  (`oaap.apps.runtime` 2.55). No such file, another type than named, or a
+  receiver that does not declare the type: conflict with a sentence, before
+  anything happens and without asking the door.
+- **Step `instance.rights` (1.40).** `name` and `grants`, a text such as
+  `mqtt-read {source}, mqtt-write {source}` (at most 10; RFC-0162 section
+  4.2). Instances are named as in every step, by their name in the tenant.
+  The preview names what is granted. Undo revokes what the run granted.
+  A node without the profile `broker`: conflict that says so.
+- **`app.config` with `address_of` (1.40).** Exactly one of `value`,
+  `generate` and `address_of`. `"{flows}/dashboard/halle"` is the public
+  address of that instance plus the path, read when the step runs; without
+  a public name the address in the local network.
 - **Templates an app brings, stage 3b (1.26, RFC-0119 stage 3b, D13).** The
   view of an app's template may carry `"writes": {"<tool>": "{<param>}", ...}`
   -- writing tools of the app's own server, each with its own parameter of
@@ -2971,3 +3007,11 @@ Mitgliedschaft, nur in `/Teams/…`, nur für eine Person, die es im Realm gibt,
 erkannt an ihrer Bindung, nie über den Namen; nichts wird entfernt. Klappt es
 nicht, bleibt das Team und der Grund steht dabei. Weitere Mitglieder pflegt
 der Mandanten-Admin im Realm.
+
+## Deutsche Zusammenfassung (1.40 — eine App bringt ihre Einrichtung mit, RFC-0161 Stufe 1)
+
+Eine App darf ein eigenes Rezept für „Einrichten“ mitbringen, das auch andere Apps installiert und einrichtet. Es ist nie
+frei: Der Betreiber gibt es je Mandant frei und sieht dabei, welche Inhalte mitkommen und ob Programmcode dabei ist. Die App
+darf dabei nur Eigenes weitergeben: eigene Inhalte, eigene Werte, den eigenen MQTT-Bereich. Schreibende Werkzeuge und Ampeln
+entscheidet weiter ein Mensch. Neu sind der Eintrag `content`, der Schritt `instance.rights` und bei `app.config` die Angabe
+`address_of`: die Adresse einer anderen Instanz, ausgerechnet, wenn der Schritt läuft.
