@@ -3,7 +3,7 @@
 - **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“).
   **Stage 1 built** (`vorgaenge` 0.38.0, §2c), measured on `oaap-test` in the tenant `vuebung`.
   Stage 0: measured locally (§2a) and on `oaap-test` through gateway and public edge (§2b); a night and the asset types are open.
-  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; D17 built (reference 0.1.553); part 2a built (reference 0.1.554, §14.11) and measured on `oaap-test`; part 2b built (`vorgaenge` 0.39.0, §14.12), tested locally.**
+  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; D17 built (reference 0.1.553); part 2a built (reference 0.1.554, §14.11) and measured on `oaap-test`; part 2b built (`vorgaenge` 0.39.0, §14.12) and measured on `oaap-test`.**
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need (idea I-105). PDCA is one concrete presentation of cases, for a team or a location, with
@@ -641,10 +641,19 @@ Settled while building:
 
 ### 14.12 Part 2b as built (2026-12-24, `vorgaenge` 0.39.0)
 
-Module `anzeige.py`, page `static/anzeige.js`; manifest 0.36 with `display`. Tested **locally only**: `test_anzeige.py` plus 20
+Module `anzeige.py`, page `static/anzeige.js`; manifest 0.36 with `display`. Tested locally: `test_anzeige.py` plus 20
 counter-tests that take one rule out each, and a real browser with sample data (hall display in landscape and portrait, form, paging,
-switching off, a cut connection, a new app version). Of §14.8, points 7 and 8 and the app's half of point 3 are met; points 3 (gateway's
-half) and 5 with the real app belong to the measurement on `oaap-test`.
+switching off, a cut connection, a new app version).
+
+**Measured on `oaap-test`, 2026-12-24**, through the public address with the practice team's board (`oaap-lab/anzeige-probe/vorgaenge.py`):
+paired by app and portal. 28 other addresses of the app and 982 calls over the gateway's paths gave the screen nothing more than a
+stranger gets. The gateway refuses before the app is asked, and the app alone, called past the gateway, answers 404 on 18 GET and 8 POST
+paths (point 3). A change was on the screen after at most 272 ms. No marker, case number or name in cards, page or stream (7); a
+suggestion showed as a number until screened, and its text never (8). After *Trennen* the next call got 401 within 75 ms; the stream it still held
+ended after 297 s and carried only the counter (5). **Seen there:** the cards already loaded stay on the glass until that stream ends, unless
+something changes on the board; the portal's message ("zeigt ab sofort nichts mehr") promises more than that.
+A real browser was paired as well and showed the board live. Of §14.8 only points 6 (expired code, foreign administrator) and 9 rest on
+local tests.
 
 Settled while building:
 
@@ -718,10 +727,11 @@ eine Adresse einer App erreicht. Das prüft das Gateway bei jedem Aufruf, und di
   Terminals; Verlängern im Portal; die Lücke mit dem
   Anzeigenamen sofort schließen (gebaut in 0.1.553).
 
-**Stufe 2b gebaut (Vorgänge 0.39.0), bisher nur lokal geprüft:** Je Tafel lässt sich ein Bildschirm einschalten. Er zeigt eine gekürzte
+**Stufe 2b gebaut (Vorgänge 0.39.0) und auf `oaap-test` gemessen:** Je Tafel lässt sich ein Bildschirm einschalten. Er zeigt eine gekürzte
 Tafel in großer Schrift, blättert von selbst und nimmt auf Wunsch Vorschläge ohne Namen an. Ungesichtete zählt er nur. Geht ein Vorgang in
 einen anderen Bereich, verschwindet er vom Bildschirm, bis ihn dort jemand freigibt. Zu jeder der 20 wichtigsten Regeln gibt es eine
-Gegenprobe. Es fehlt die Messung mit einem echt gekoppelten Bildschirm auf `oaap-test`.
+Gegenprobe. Auf `oaap-test` erreichte der gekoppelte Bildschirm nur seine Tafel; eine Änderung stand dort nach höchstens
+272 ms. Offen ist Stufe 2c, eine Nacht am echten Bildschirm.
 
 **Entschieden (24.12.2026):** D1–D12 wie empfohlen. Erstes Team: ein Übungsteam in `vuebung`, danach die „Entdecker“ beim
 Hackathon in der „Elbfabrik“ in einem eigenen Mandanten auf `oaapx03`, den Jörg aufbaut. Fotos auf Karten hängen an RFC-0102, das noch
