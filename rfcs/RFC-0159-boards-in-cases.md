@@ -3,6 +3,7 @@
 - **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“).
   **Stage 1 built** (`vorgaenge` 0.38.0, §2c), measured on `oaap-test` in the tenant `vuebung`.
   Stage 0: measured locally (§2a) and on `oaap-test` through gateway and public edge (§2b); a night and the asset types are open.
+  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; only D17 built (reference 0.1.553).**
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need (idea I-105). PDCA is one concrete presentation of cases, for a team or a location, with
@@ -338,7 +339,7 @@ A terminal is meant for a room with controlled access. The pairing page says so.
 | **4** | By responsibility, hierarchy and raising, chat, MCP, asset | a raised card is one case on two boards |
 
 Stage 1 is useful on its own and needs no change to the platform. Stages 2 and 3 change `oaap.core.identity` and
-the gateway, so their specification comes first.
+the gateway, so their specification comes first. Stage 2: §14.
 
 ### 12.1 Not part of this RFC
 
@@ -368,6 +369,252 @@ the gateway, so their specification comes first.
 | **D12** | Unlocking | Phone first, password second. | Password only: works without a phone, leaves more behind. |
 
 **First team (Jörg, 2026-12-24):** a practice team in `vuebung`; then the "Entdecker" at the hackathon in the "Elbfabrik" (§2c).
+
+## 14. Stage 2: the specification (2026-12-24)
+
+**Status: decided 2026-12-24, D13–D17 as recommended (§14.9). Built so far: D17 only.** It makes §8.1 to §8.4 buildable. Where it differs from §8,
+§14.10 says so. Read against `oaap.core.identity` 0.6.34, `oaap.core.gateway` 0.2.38, manifest 0.35, reference
+0.1.552 and `vorgaenge` 0.38.0.
+
+### 14.1 Three more facts
+
+Local, against the real code of the identity service, like §2. Not measured on a node. All three concern terminals
+as they exist today.
+
+- **M8 — Anyone at a terminal can rename it.** `/auth/profile` answers a terminal session, and a new display name is
+  stored. Apps show that name beside entries, so a touch screen could sign as a colleague. A password cannot be set there.
+- **M9 — A sign-in at a terminal ends the terminal** (F10, now measured). After the person signs out, the screen shows
+  the login form and stays there.
+- **M10 — A revoked terminal shows the login form** and names no way back.
+
+From reading only: the maintenance page does not reload itself. A screen that reloads during maintenance would stay on it.
+
+### 14.2 Two kinds of terminal
+
+| | **Workplace terminal** (RFC-0028, today) | **Display** (new) |
+|---|---|---|
+| set up | an administrator signs in at the device | QR code on the screen, a phone confirms |
+| reaches | the apps of the tenant its principal may use, or one instance | one path of one instance |
+| sign-in at the device | replaces the terminal, as today | refused (D14) |
+| for | a workplace with several apps | a screen anyone can touch |
+
+A display is a terminal with a bound. The device is still its key record (RFC-0028 §4.1): revoking, expiry and the
+list in the portal are the same.
+
+### 14.3 The app declares what may be a display
+
+Manifest 0.36, a block of its own; an older node skips it.
+
+```yaml
+display:
+  path: /anzeige              # only addresses below it can be given to a display
+  choose: /tafeln/bildschirm  # where a signed-in person picks the view
+```
+
+- `path` is a prefix as in `apis` (`app_apis.path_error`), never `/`. It and `choose` MUST lie under a route that asks
+  for a sign-in with the role `user`.
+- An app without the block has no displays. The portal and `/auth/terminal` say so.
+- **`/anzeige/<id>` instead of `/tafel/<id>`.** Below `/tafel/<id>` stand the full cards and the forms. With a prefix of
+  its own the gateway's check already keeps a display away from them, before the app decides anything. Everything the
+  page needs, scripts included, lies below it.
+
+### 14.4 Identity: the session of a display
+
+1. **The key record** of a display has `terminal: true`, an `instance` and exactly one entry in `paths`. Its secret is
+   made, hashed and thrown away: nobody ever holds it, so it cannot be presented as a bearer.
+2. **The session** names the key under a **new** field, `display_key`, and carries neither `terminal_key` nor `user`. An
+   older platform version, after a return to it, would read those two as an unlimited terminal or as a person. A field it
+   does not know makes it a browser without a sign-in.
+3. **On every `/verify`** (P1, P3), all of these hold, otherwise the call is refused:
+   - the key is live: not revoked, not expired, its principal active;
+   - `instance` of the call equals the key's, and a call without `instance` is refused;
+   - `X-Forwarded-Uri` lies under the key's path, by whole segments, with the rules of 2.18 for `..` and encoded
+     characters. No forwarded path: refused.
+   Roles, groups, tenant and maintenance follow as for everybody.
+4. **Everywhere else a display session is nobody.** `/auth/whoami`, `/auth/profile`, `/auth/password`, `/auth/signins`,
+   `/authz/*` answer as without a sign-in. The rule sits where the session is read, not at each page.
+5. **Roles (P2).** For displays *and* workplace terminals the session holds the roles that the key **and** the principal
+   carry, by the same line as for a key (D15).
+6. **Workplace terminals limited to an instance can be enrolled** (M1): the exchange checks the key against its own
+   instance, and point 3's instance rule then holds on every request. Without a limit nothing changes.
+7. **Machines have no profile** (M8, D17): `/auth/profile` and `/auth/password` refuse a machine principal, of either
+   kind of terminal. Built in reference 0.1.553, `oaap.core.identity` 0.6.35.
+8. **Refusals a screen can live with:**
+
+   | Case | Navigation | Script |
+   |---|---|---|
+   | key revoked or expired, principal gone | 303 to `/auth/terminal`, "Dieser Bildschirm wurde abgemeldet" | 401 `display_ended` |
+   | another address of the node | 403 page with a link back to its view | 403 |
+   | maintenance | the maintenance page, reloading itself every 60 seconds | 503 as today |
+   | `/auth/login`, `/auth/oidc/start` | 403 page: "Zum Arbeiten bitte das eigene Gerät benutzen" | 403 |
+
+**The header (P4).** `X-OAAP-Terminal` carries kind and key id, `display:k7f3a91c` or `workplace:k7f3a91c`, and is
+**empty** for everybody else. The kind matters: an app restricts a display, not a workplace terminal that uses it today.
+It joins the list of identity headers, so it is copied, stripped on public routes and kept out of the access log, and
+existing sites are rewritten by the update. Two places spell the list out and need it by hand, the fixed `Caddyfile` and
+the connector's service; a test compares all three. A client that sends the header itself can only narrow what it gets.
+
+An instance reached through the connector's exposure names no instance to identity. A display is therefore refused
+there, and none can be paired at such an address.
+
+### 14.5 Pairing
+
+```
+Screen                       Phone (tenant_admin)               Platform
+GET /auth/terminal    ─────────────────────────────────────────▶ pairing, 5 minutes
+QR code + 3 digits    ◀─────────────────────────────────────────
+                             scans → <instance>/tafeln/bildschirm?c=CODE
+                             picks "Übungsteam" → portal
+                             types the 3 digits, says where it stands
+                             "Koppeln"  ───────────────────────▶ principal, key
+asks every 2 s        ◀───────────────────────────────────────── session
+opens /anzeige/uebungsteam
+```
+
+1. **The screen** opens `/auth/terminal` on the **instance's** address. The gateway tells identity the instance and its
+   `choose` path in a header it sets inside that site's `/auth/*` block only and strips elsewhere, like
+   `X-OAAP-Site-Tenant`. So the display ends up on the address, and therefore in the cookie scope, it was opened on.
+2. Identity makes a pairing: a **code** (8 characters, the alphabet of 2.17), three **digits**, a random secret that
+   stays in this browser's session. Only hashes are stored, in memory shared by the workers; a restart forgets open
+   pairings. The code changes every 5 minutes, and after 30 minutes the page waits for a tap.
+3. A browser that holds sign-ins is told so first, and that they end when it is paired.
+4. **The phone** scans. The code leads to the app's `choose` page after the ordinary sign-in. It lists the boards whose
+   display is switched on (§14.6) and links to the portal. Without a camera the person opens *Zugänge → Bildschirm koppeln*
+   in the portal and types the code.
+5. **The portal** shows instance, view and address, asks for the three digits, for the place ("Wo steht er?") and for
+   how long (1 to 365 days, 365 by default), and says that a display belongs in a room with controlled access (§8.6).
+   Only a `tenant_admin` of the instance's tenant or a `server_admin` gets this far (D11). The path must lie under the declared `path`; the portal
+   reads that from the instance's record, never from the address.
+6. **Identity**, on the portal's internal call and in one step under the user store's lock: checks the actor's rights
+   from their own record, the pairing and the digits, makes the principal `display:<instance>.<key id>` (machine, role
+   `user`, no groups, display name = the place) and the key. `display:` joins the platform's prefixes: the people's key door
+   issues nothing for it. If the instance is limited to visibility groups, the page says so and offers to give the
+   display one of them.
+7. **The screen** collects: only the browser holding the secret of step 2 gets the session, once.
+
+**Digits are typed, not compared (D13).** Somebody could stick a QR code of their own over the screen, or send one by
+mail: the person would then pair a foreign device. Whoever must type what the screen in front of them shows notices
+the first, and has to be told the digits for the second. Three wrong attempts end the pairing. What remains is a
+person talked into it; that device would see one board in its reduced form until revoked.
+
+**Limits.** `/auth/terminal` is open to anybody who reaches the node: at most 10 open pairings per client address and
+200 per node, then 429. An open pairing gives no access.
+
+**Afterwards.** The portal's *Zugänge* shows place, view, last use and end, with *Trennen* and *Verlängern* (D16).
+*Trennen* also removes the principal, as for app clients. The page of a display calls `/auth/terminal/state` once a day, so its cookie
+does not run out before its key. Audit: `display.pair`, `display.refused`, `display.extend`, `display.revoke`, with the place
+and the view, never the code.
+
+**What this does not stop:** a person with a keyboard at the device can copy its cookie to another browser. It opens
+the same board and nothing else, and ends with the same *Trennen*.
+
+### 14.6 The app: what a display gets
+
+**One gate before everything else.** A request whose `X-OAAP-Terminal` begins with `display:` reaches the display routes and nothing
+else: no `/platform/*` door, no `/mcp`, no case. It is checked before the person is read, so a display never appears
+among the people of the app.
+
+| Route | Content |
+|---|---|
+| `GET /anzeige/<id>` | the page, without the platform's frame and menu |
+| `GET /anzeige/<id>/karten` | the reduced cards, the number of unscreened suggestions |
+| `GET /anzeige/<id>/strom` | the counter only, **no case numbers** |
+| `POST /anzeige/<id>/vorschlag` | a suggestion, from this page's origin only |
+| `GET /anzeige/<id>/static/…` | script and style |
+
+A signed-in person who may see the board can open the same address: it is the preview, with a bar that says so.
+
+**Switched on per board.** New in the setup: *Bildschirm*: off (default) or on; layout and card size of the display;
+names allowed (D8); suggestions accepted. Off means 404 for every display, at once. Switching on shows first how many
+cards will become visible, with the preview beside it.
+
+**The reduced card** is built by a function of its own from a list of allowed fields: a key that is not the case
+number, title, public text, phase, time in the phase, priority, category, due date, asset, round, done, team; the
+person's name only if allowed; the number only if the board shows numbers. A field the board hides is missing here too.
+A new field on a case reaches the display only when somebody adds it to that list.
+
+- **Public text**: a new field of the card, at most 500 characters, written on the board. Its input says: "Steht auf dem
+  Bildschirm in der Halle. Bitte keine Namen."
+- **The title is visible too.** Where a case is put onto a board with a display, the form says so and lets the
+  person change the title first.
+
+**Suggestions.**
+
+- Title up to 120, text up to 2,000 characters, category optional. Under the form: "Ohne Namen. Gespeichert werden Text,
+  Zeit und dieses Terminal."
+- It becomes a case in the board's area, phase *suggestion*, reporter `board:<id>` with the name "Ohne Namen (<place>)".
+  The key's id stands in the technical data. Nobody is notified of its progress, because nobody is known.
+- **Screened** is a new mark of the card. It is set when somebody who works on the area creates the card, puts it on the board,
+  moves it, or presses *Auf die Tafel*. Without it the display counts the card and shows nothing of it. This holds for a
+  suggestion of a signed-in person as well.
+- At most 10 per display and hour and 30 unscreened per board. Then: "Es liegen schon viele Vorschläge vor. Bitte sprich das Team an."
+- After 60 seconds without input the form empties itself, after a warning of 10 seconds. The browser is told to
+  remember nothing (`autocomplete="off"`).
+
+**Hall display** (layout `hall`, also for signed-in people): large type, title, category, priority, time in the phase. If
+a column has more cards than fit, it turns pages every 15 seconds and shows "2 / 4". A tap stops that for 60
+seconds and opens the details, which close again by themselves.
+
+**Running for months.** The sign of life carries the app's version; a page of another version reloads itself. Without
+that a screen would run an old script until somebody restarts it. Tabs of signed-in people gain it too.
+
+### 14.7 What changes where
+
+| Document | Change when built |
+|---|---|
+| `oaap.core.identity` | new section "A display"; 2.3 the header; 2.16 machines have no profile; RFC-0028 terminals: narrowing roles, limit to an instance |
+| `oaap.core.gateway` | the header list, the site header inside `/auth/*` |
+| `oaap.apps.runtime` | manifest 0.36 `display` |
+| `oaap.core.portal` | *Bildschirm koppeln*, *Zugänge* with *Trennen* and *Verlängern*; the page "Dieses Gerät zum Terminal machen" keeps its limit, which then works |
+| `vorgaenge` | §14.6, help pages for the team and for whoever hangs the screen |
+
+**Order.** The platform first, then the app. A node with an older platform offers no pairing; the board's setup
+then says that displays need a newer platform.
+
+### 14.8 Parts and acceptance
+
+| Part | Content | Done when |
+|---|---|---|
+| **2a** | platform: §14.3 to §14.5 | the tests below pass on `oaap-test` with a small probe app |
+| **2b** | app: §14.6 | the same with `vorgaenge` and the practice team's board |
+| **2c** | one night on a real screen | in the morning the board is live, paged on, and shows a change made then |
+
+What has to be shown, each with a counter-test that fails when the rule is taken out:
+
+1. A paired display gets its view. **Every** other address answers without content: the app's other pages, `/platform/feedback`,
+   `/platform/cases/*`, `/mcp`, another instance, the portal, `/twin/*`, `/broker/*`, `/m/api`, `/authz/*`. The list is made from the
+   generated gateway configuration, not from memory.
+2. Paths that try to leave: `/anzeige/a/../../v/1`, `%2e%2e`, `%2f`, `/anzeige/ab` for `/anzeige/a`.
+3. With the app's own gate switched off the gateway still holds, and the other way round.
+4. A client's `X-OAAP-Terminal` never arrives: on a protected route, a public route and the portal's address.
+5. Revoking: the next request is refused; an open stream ends within five minutes and carried nothing but the counter.
+6. Pairing: code used twice, expired, wrong digits three times, another tenant's administrator, a member without the
+   role, a path outside the declared prefix, a second browser that knows the code but not the secret.
+7. The answer for a display contains no field outside the list. The test plants a marker in every other field of the case
+   and looks for it in all answers and in the stream.
+8. A suggestion's text cannot be read at any display before it is screened, and no answer names a reporter.
+9. A session made by this version is nobody to the version before it.
+10. Workplace terminals without a limit work as before, except for roles (D15) and the profile page.
+
+### 14.9 Decisions
+
+**Decided 2026-12-24 (Jörg): D13–D17 as recommended („Wie empfohlen“).** The alternatives stay as the record of what was not chosen.
+
+| # | Question | Recommendation | Alternative |
+|---|---|---|---|
+| **D13** | The three digits | The person types them on the phone. | Both show them and the person compares, as §8.3 says: easier, and easily confirmed without looking. |
+| **D14** | Somebody wants to sign in at a display | Refused until stage 3 brings the unlocking. | As today: the sign-in replaces the display, which is dead after the sign-out (M9). |
+| **D15** | P2 for terminals that exist already | Yes. The update lists every terminal that loses a role by it. Terminals made in the portal got the principal's roles, so only a principal changed since then is affected. | Only for new ones: two rules for the same thing. |
+| **D16** | The end of the validity | *Verlängern* in the portal, up to 365 days from then; the list marks what ends within 30 days. | Pair again at the device once a year. |
+| **D17** | M8, the terminal that can be renamed | Fix it now, on its own: a few lines, no dependency on stage 2. | Together with 2a. |
+
+### 14.10 Differences from §8
+
+- P3 names `/tafel/<id>`; it becomes `/anzeige/<id>` (§14.3).
+- §8.3 lets the person compare the number; here they type it (D13).
+- §7.2 sends the numbers of the changed cards; a display gets the counter only, and the case number is not on its cards by default.
+- P4's header carried the key's id only; it now names the kind too (§14.4).
+- §8.4 has only suggestions from the terminal screened; here the mark belongs to every suggestion.
 
 ## Deutsche Zusammenfassung
 
@@ -407,6 +654,21 @@ Assets. Stufe 1 braucht keine Änderung an der Plattform.
 **Stufe 1 gebaut (Vorgänge 0.38.0):** Tafeln mit Spalten und Vier Feldern, einstellbare Karten, Ziehen und Knöpfe, Echtzeit.
 Auf `oaap-test` lag jede Änderung einer anderen Person über die öffentliche Adresse nach höchstens 220 ms vor. Ein
 Abriss stand lokal nach 3,7 s auf der Tafel. Zwei echte Rechner nebeneinander stehen noch aus.
+
+**Stufe 2, Spezifikation (§14):** Neben dem heutigen Terminal gibt es eine **Anzeige**: ein Bildschirm, der genau
+eine Adresse einer App erreicht. Das prüft das Gateway bei jedem Aufruf, und die App prüft es noch einmal selbst.
+
+- **Koppeln:** Der Bildschirm öffnet `/auth/terminal` auf der Adresse der App und zeigt QR-Code und drei Ziffern. Der
+  Mandanten-Administrator scannt, wählt die Tafel und **tippt die Ziffern ab**. So koppelt er kein fremdes Gerät. Trennen
+  und Verlängern geht im Portal, ohne hinzugehen.
+- **Was die Anzeige bekommt:** nur Felder aus einer festen Liste, dazu einen öffentlichen Text je Karte. Keine Vorgangsnummer,
+  kein Name, sofern die Tafel ihn nicht erlaubt. Je Tafel ist der Bildschirm zuerst aus.
+- **Vorschläge ohne Namen** sieht der Bildschirm nur als Zahl, bis das Team sie gesichtet hat.
+- **Neu gefunden (lokal gemessen):** Wer vor einem heutigen Terminal steht, kann dessen Anzeigenamen ändern. Eine Anmeldung am
+  Terminal beendet es, und nach dem Abmelden bleibt die Anmeldeseite stehen.
+- **Entschieden (D13–D17, 24.12.2026, wie empfohlen):** Ziffern abtippen; Anmelden an der Anzeige bis Stufe 3 gesperrt; engere Rollen auch für vorhandene
+  Terminals; Verlängern im Portal; die Lücke mit dem
+  Anzeigenamen sofort schließen (gebaut in 0.1.553).
 
 **Entschieden (24.12.2026):** D1–D12 wie empfohlen. Erstes Team: ein Übungsteam in `vuebung`, danach die „Entdecker“ beim
 Hackathon in der „Elbfabrik“ in einem eigenen Mandanten auf `oaapx03`, den Jörg aufbaut. Fotos auf Karten hängen an RFC-0102, das noch
