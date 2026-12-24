@@ -319,6 +319,12 @@ A terminal is meant for a room with controlled access. The pairing page says so.
   the same functions, the same stream.
 - The MCP door gets `board_read` and `card_move`, the latter with the confirmation card (RFC-0154), so that "Was hängt
   bei uns in Check?" can be answered.
+- **The door is built (2026-12-24, `vorgaenge` 0.40.0, CS 1321), tested locally only.** `board_read` gives the cards and fields the board's page gives
+  that person, with the figures per column, so a model need not count. `card_move` asks for number, title, `from` and `to`: the
+  confirmation card is filled from the model's arguments, so the server refuses when title or column is not the card's; otherwise a person could
+  confirm one card and move another. Back from Check to Plan needs the reason, as on the page. Moving in the chat never sets
+  *screened* (§14.12): a title gets to the hall only from the board. New cards, *Fertig* and *Ablehnen* stay on the page.
+  The template *Offene Vorgänge* 2.1.0 offers moving as a third permission, off unless ticked. The boards in the chat's own area are not built.
 
 ## 11. People and their data
 
