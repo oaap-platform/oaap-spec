@@ -1,7 +1,7 @@
 # oaap.ai.assistants — Assistants: a View, a Prompt and a Model Name, Without Rights
 
 - **ID:** `oaap.ai.assistants`
-- **Version:** 0.12 (0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
+- **Version:** 0.13 (0.13: RFC-0102 stage 1: optional field **`inputs`** -- four switches for what a person may put into a message besides text, all off when absent; §2e; additive, the gateway is updated before the chat; reference chat 0.40.0, mcp-gateway 0.60.0. 0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
   RFC-0075 D2). 0.2 (RFC-0074 stage 3: visibility and confirmation enforced by the
   chat app `apps/chat` 0.2.0, §2; the confirmation reaches the gateway as
   `X-OAAP-Confirmed`, §5). 0.1 (RFC-0074 stage 1: the format, the rule "no rights", the
@@ -57,6 +57,7 @@ As JSON the same object; YAML is shown for reading.
 | `views` | `true` or `false` (0.3): the chat shows views of MCP Apps for this assistant's tools (RFC-0075 D2); default `false` |
 | `support_queue` | optional (0.6): the id of a queue of the tenant's `vorgaenge` (`^[a-z0-9][a-z0-9-]{0,39}$`) for "not satisfied" cases of this assistant (RFC-0101 D6); absent or unknown there = the tenant's default queue |
 | `panel` | optional (0.12), only with `view`: tiles beside the conversation, §2d |
+| `inputs` | optional (0.13): `{codes, images, photos, documents}`, each `true` or `false`; absent = `false`, §2e |
 
 - **No rights (D1).** A field that looks like a right — `key`, `api_key`,
   `token`, `secret`, `password`, `roles`, `role`, `on_behalf_of`,
@@ -185,6 +186,39 @@ never part of it.
 - **The conversation.** A press is stored as a call `by: person`, starts no model turn, and reaches the model with the
   person's next message as call and result, introduced by a line of the chat.
 
+## 2e. What may go into a message (0.13, RFC-0102)
+
+```json
+"inputs": { "codes": true, "images": false, "photos": false, "documents": false }
+```
+
+- `codes`: a QR code or barcode read on the person's device. `images`,
+  `photos`, `documents`: attachments (RFC-0102 stages 2 and 3). A reader that
+  does not offer a kind yet ignores its switch.
+- Only an explicit `true` allows. An absent field or key means no.
+- **A switch allows, it grants nothing.** The tenant may switch a kind off for
+  the whole chat (the app's setting `CHAT_INPUTS`); for attachments the model
+  must be able to use the kind, and the conversation's light applies as to
+  text.
+- The chat's server checks the switch of the revision in force with every
+  message, not only the page.
+- **A code is text.** Its picture stays on the device. The message carries
+  `{format, text}`, at most five codes of at most 1,000 characters, without
+  control and direction characters. The chat hands it to the model marked as
+  the content of a code, each on one quoted line. No link in it is opened
+  by itself. Since a person can type any text, this switch is a convenience,
+  not a barrier.
+- **The mark is no protection.** A small model may still follow a sentence
+  printed on a label (measured). What protects is what protects against any
+  foreign text: the model acts with the person's rights only, and a tool that
+  changes something asks first (§5).
+- **After a scan a grant does not count.** While a conversation carries a
+  code, every call of the model that changes something asks, also when a grant
+  (RFC-0132) covers the tool, and the card offers no new grant. This lasts for
+  the whole conversation, because the model reads the code again with every
+  message. A tile the person presses is their own act and keeps its rules
+  (§2d).
+
 ## 3. The exchange file
 
 ```json
@@ -265,6 +299,16 @@ never keeps one beyond the request that brought it.
    door only after the confirmation; a value for a fixed field, a digest of an
    older panel and an unknown tile run nothing (bait: the door records no
    call); no press starts a model turn.
+
+10. (0.13) `inputs` is saved with the revision; an unknown kind and a value
+   that is not `true` or `false` are refused. In the chat: a message with a
+   code reaches an assistant with `codes: true`; without the switch, or with
+   the kind switched off for the tenant, it is refused and nothing is stored
+   (bait: a direct request without the page); a code of 1,001 characters is
+   refused; direction and control characters do not reach the model. With a
+   grant for the tool, a changing call in a conversation with a code still
+   asks (bait: the door records no call before the click); in another
+   conversation it runs under the grant.
 
 The reference reading is `oaap-apps/lib/assistants` (copies in `apps/chat`
 and `apps/mcp-gateway`), tested in both apps.
@@ -381,3 +425,13 @@ Formular. Rechte gibt sie keine. Ein abgeschicktes Formular ist die Zustimmung
 (`X-OAAP-Consent: form`), ein ändernder Knopf zeigt erst die Karte. Läuft etwas
 anderes, als zu sehen war, läuft nichts. Zuerst das MCP-Gateway aktualisieren
 (ab 0.59.0), dann den Chat (ab 0.39.0).
+
+## Deutsche Zusammenfassung (0.13, RFC-0102)
+
+Neues, freiwilliges Feld `inputs`: vier Schalter dafür, was die Person außer
+Text in eine Nachricht legen darf: Codes, Bilder, Fotos, Dokumente. Fehlt ein
+Schalter, heißt das nein. Er erlaubt nur; Mandant, Modell und Ampel gelten
+weiter. Einen Code liest das Gerät, ins Gespräch geht nur sein Text, für das
+Modell als Daten gekennzeichnet. In einem Gespräch mit Code gelten Freigaben
+nicht für Aufrufe der KI: Was etwas ändert, fragt jedes Mal. Zuerst das MCP-Gateway aktualisieren
+(ab 0.60.0), dann den Chat (ab 0.40.0).
