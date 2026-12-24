@@ -1,7 +1,7 @@
 # oaap.ai.assistants — Assistants: a View, a Prompt and a Model Name, Without Rights
 
 - **ID:** `oaap.ai.assistants`
-- **Version:** 0.14 (0.14: RFC-0102 stage 2: `inputs.images` and `inputs.photos` take effect -- pictures in a message, where they are kept, what the model gets of them, §2f; after a picture a grant does not count, as after a scan; no change of the format; reference chat 0.41.0, ai-gateway 0.20.9. 0.13: RFC-0102 stage 1: optional field **`inputs`** -- four switches for what a person may put into a message besides text, all off when absent; §2e; additive, the gateway is updated before the chat; reference chat 0.40.0, mcp-gateway 0.60.0. 0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
+- **Version:** 0.15 (0.15: RFC-0102 stage 3: `inputs.documents` takes effect -- the text of a document in a message, read on the device, how much of it the model gets, §2g; no change of the format; reference chat 0.42.0. 0.14: RFC-0102 stage 2: `inputs.images` and `inputs.photos` take effect -- pictures in a message, where they are kept, what the model gets of them, §2f; after a picture a grant does not count, as after a scan; no change of the format; reference chat 0.41.0, ai-gateway 0.20.9. 0.13: RFC-0102 stage 1: optional field **`inputs`** -- four switches for what a person may put into a message besides text, all off when absent; §2e; additive, the gateway is updated before the chat; reference chat 0.40.0, mcp-gateway 0.60.0. 0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
   RFC-0075 D2). 0.2 (RFC-0074 stage 3: visibility and confirmation enforced by the
   chat app `apps/chat` 0.2.0, §2; the confirmation reaches the gateway as
   `X-OAAP-Confirmed`, §5). 0.1 (RFC-0074 stage 1: the format, the rule "no rights", the
@@ -252,6 +252,40 @@ never part of it.
 - **After a picture a grant does not count,** for the reason and as long as
   after a scan (§2e): a picture can contain sentences too.
 
+## 2g. Documents (0.15, RFC-0102 stage 3)
+
+- **Text travels, the file does not.** Plain text, Markdown, CSV, JSON and PDF.
+  The page reads the file on the device and sends only the text, and only when
+  the person sends. The file itself is not uploaded and not kept.
+- **A PDF is read in a worker of its own** whose response forbids every
+  connection. The chat's server never opens a PDF. No script in a PDF runs.
+  Each page is introduced by a line `[Seite n]`. Refused with a sentence: a PDF
+  without text (scanned), one with a password, a file above 10 MB, a file that is
+  not text.
+- **The person can read exactly what the model gets,** before sending and later
+  in the history.
+- **How much.** At most 40,000 characters per message, all documents together,
+  and at most five documents. If the AI gateway names the model's context
+  (`oaap_context`, in tokens), the limit is at most 1.5 characters per token of
+  it, which leaves about half for the conversation. What does not fit is cut
+  at the end; the page says how much is kept **before** sending, and the model is
+  told that it reads an excerpt.
+- **The server trusts none of it.** It takes UTF-8 text, drops control and
+  direction characters, counts itself, checks the switch and the limit of the
+  model at every message, and refuses before anything is sent. File type, page
+  count and original length are what the page says; they are shown and decide
+  nothing.
+- The record at the message is `{id, name, type, chars, total, pages, light}`;
+  `id` is `sha256:<hex>` of the stored text. Scope, `404` for others, cleanup and
+  the person's 200 MB are those of §2f.
+- **What the model gets:** the documents of the last two messages that carry
+  any, together at most twice the limit of a message, or once if the context is
+  known and small. Older ones become a line with the name; the person can take
+  one along again without uploading it. Each text stands between two marks that
+  contain its own hash, so that a text cannot end itself early, and is marked as
+  something the person sent, not as an instruction.
+- **After a document a grant does not count,** as after a scan and a picture.
+
 ## 3. The exchange file
 
 ```json
@@ -354,6 +388,19 @@ never keeps one beyond the request that brought it.
    messages that carry any reach the model, older ones as a line. With a grant
    for the tool, a changing call after a picture still asks. Deleting the
    conversation deletes its pictures.
+12. (0.15) Documents. Without the switch an upload and a message naming a
+   text uploaded earlier are refused. Bytes that are not UTF-8, an empty text and
+   one above 40,000 characters are refused; a body above the limit is refused
+   unread. Control and direction characters are gone from the stored text.
+   Another person gets `404`, and a document's id opens no picture. With a model
+   whose context is small, a message above its limit is refused before any call
+   of the model, and nothing is stored in the history. Texts of the last two
+   messages that carry any reach the model between marks with their hash, older
+   ones as a line, a cut one with the number of characters. With a grant for the
+   tool, a changing call after a document still asks. In the page: a scanned PDF,
+   one with a password and a damaged one are refused with a sentence; the
+   response of the PDF worker forbids connections; nothing is uploaded before
+   sending.
 
 The reference reading is `oaap-apps/lib/assistants` (copies in `apps/chat`
 and `apps/mcp-gateway`), tested in both apps.
@@ -491,3 +538,14 @@ es. Ans Modell geht es nur, wenn das KI-Gateway „versteht Bilder“ sagt, und 
 aus den letzten zwei Nachrichten mit Bildern. Nach einem Bild fragt der Chat wie
 nach einem Scan vor jeder Änderung, auch bei einer Freigabe. Ob ein Bild wirklich
 aus der Kamera kommt, kann der Server nicht erkennen.
+
+## Deutsche Zusammenfassung (0.15, RFC-0102 Stufe 3)
+
+Der Schalter Dokumente wirkt: PDF, Text, Markdown, CSV und JSON. Die Datei liest
+der Browser der Person, und zwar in einem abgeschotteten Teil, der keine
+Verbindung öffnen darf. Hochgeladen wird erst beim Senden, und nur der Text; die
+Datei selbst bleibt auf dem Gerät. Die Person kann vorher und nachher genau den
+Text ansehen, den das Modell liest. Eine Nachricht trägt höchstens 40.000 Zeichen,
+bei einem kleinen Modell weniger; was nicht passt, wird am Ende abgeschnitten, und
+das steht vor dem Senden da. Mit gehen die Dokumente der letzten zwei Nachrichten,
+die welche haben. Nach einem Dokument fragt der Chat vor jeder Änderung.

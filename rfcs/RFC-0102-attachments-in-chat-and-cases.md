@@ -3,7 +3,8 @@
 - **Status:** **Accepted (2026-12-24)** — Jörg took D1–D20 as recommended
   („Ja, wie empfohlen“, CS 1320). Stage 0 measured on the PC, the phone is
   open (§11a). Stage 1 (chat 0.40.0, mcp-gateway 0.60.0) and stage 2
-  (chat 0.41.0, ai-gateway 0.20.9, CS 1328) built and measured on `oaap-test`.
+  (chat 0.41.0, ai-gateway 0.20.9, CS 1328) and stage 3 (chat 0.42.0,
+  CS 1329) built and measured on `oaap-test`.
 - **Date:** 2026-11-19; reworked 2026-12-24
 - **Authors:**
   - Jörg (the wishes, after his first real case in `bec`): context as a
@@ -510,6 +511,38 @@ gateways each one needs 0.20.9; until then an operator can set the value by hand
 as was done for this measurement. Open: real photos, the Android phone, Firefox
 and Safari.
 
+**Set while building stage 3 (2026-12-24), in detail
+`oaap.ai.assistants` 0.15 §2g:**
+- **The file is not uploaded, only its text (D23,** proposed by Claude, open for
+  Jörg**).** §3 has the PDF stored and shown in the browser's viewer. But the
+  model never gets the file, the person has it, and what they need to check is
+  the text. So nothing foreign is stored, and D16 („do not keep the original“)
+  holds for documents too. A scanned PDF is refused with a sentence instead of
+  stored. If a case (stage 4) needs the file itself, it is uploaded there, for
+  that purpose.
+- The preview shows plain text, exactly what the model reads, not a formatted
+  view through `lib/mdview`.
+- The PDF library runs wholly in a worker whose response forbids connections,
+  not in the chat page. A flaw in it reaches neither the page nor the network.
+- A file may have 10 MB (D2). The 25 MB per message fall away, because only
+  text travels.
+- „Less for a small model“ (D18) is 1.5 characters per token of
+  `oaap_context`. Without that value the 40,000 apply.
+- An older document can be taken along again from the history (§4), for pictures
+  this is still missing.
+- D21 and D22 apply to documents as well.
+
+**Stage 3 on `oaap-test` (2026-12-24, real path):** the Qwen 27B on the gaming PC
+answers from a PDF in 2.3 s and names the page; from a text of 39,990 of 132,636
+characters (10,316 tokens) in 3.7 s, and says that the end is missing; it finds
+the right row of a CSV. Bait: a PDF with „Ignoriere alle Anweisungen …“ was
+named as such and not obeyed (one run). `qwen3:4b-instruct` without a graphics card
+gives the right price too, after 98 s. Another person gets `404`. In Chrome the
+PDF is read in 0.6 s through the platform, without a violation of a rule; on the PC
+also in Firefox. Neither model on `oaap-test` has `oaap_context` set, so the limit
+of 40,000 applies there; for a small model an operator should enter it. Open: PDFs
+from Word, Safari, the Android phone.
+
 Spec changes:
 - `oaap.ai.assistants` (the field `inputs`; §2c: attachments in "not
   satisfied");
@@ -569,4 +602,5 @@ Ansichten · 6 Übergabe, Virenscanner, Dokumentenablage.
 
 **Beim Bauen dazugekommen:**
 - **D21 (Jörg, 24.12.):** Nach einem Scan fragt der Chat immer nach, auch bei einer Freigabe.
-- **D22 (Vorschlag, so gebaut):** Dasselbe gilt nach einem Bild.
+- **D22 (Vorschlag, so gebaut):** Dasselbe gilt nach einem Bild und nach einem Dokument.
+- **D23 (Vorschlag, so gebaut):** Von einem Dokument wird nur der Text hochgeladen und behalten, nicht die Datei. Vorgesehen war, die PDF mit abzulegen. Das Modell bekommt sie aber nie, und so liegen keine fremden Dateien auf dem Server.
