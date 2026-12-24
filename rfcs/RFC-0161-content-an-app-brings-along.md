@@ -1,6 +1,6 @@
 # RFC-0161: Content — Flows, Templates and Other Working Pieces an App or a Tenant Brings Along
 
-- **Status:** **Accepted (2026-12-24)** — D1–D11 as recommended (§12). Stage 1 built and measured on `oaap-test` (2026-12-24, §11.1); stages 2 and 3 not built.
+- **Status:** **Accepted (2026-12-24)** — D1–D11 as recommended (§12). Stage 1 built and measured on `oaap-test` (2026-12-24, §11.1); stage 2 built and measured the same day (§11.2); stage 3 not built.
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need. Rolling out content through our market; a Node-RED flow could be part of an application, like a
@@ -266,6 +266,34 @@ the node (the public store does not carry them yet):
   answered.
 - Not measured: a conversation with a model in the new tenant (it had none).
 
+### 11.2 Stage 2 as built (2026-12-24)
+
+Normative text: `oaap.apps.runtime` 2.55.1 and `oaap.core.tenant` 2.13 (1.41). What the design left open:
+
+- **No new page** (D3): „Eigene Inhalte“ stands on „Einrichten“, „Eigene Vorlagen“ on „Assistenten“, the operator's permission on „Aufbau“.
+- **The node makes the recipe** for a single content, so preview, run, update and undo are the ones that exist.
+- **The operator allows the type, never one file** (D6). A release for one file would hold for whatever it says tomorrow.
+- **A topic is not copied but asked.** A flow that listens to an app of the first tenant carries that tenant's id in its topics.
+  Saving turns it into a value: which app of *this* tenant?
+- **An assistant carries neither lights nor writing tools.** Only one made from a template can be saved; the template brings view and tools.
+- **An assistant from an app's setup** (the hall) points to that setup: it needs more than a template says.
+
+**Measured on `oaap-test` (2026-12-24)**, two tenants, only through the pages of the portal; the tabs were put into Node-RED by
+script, and the operator granted MQTT on the console:
+
+- A tab with a function, an editor group, a wire junction, a broker for all tabs and a value of its own, and the hall's own flow:
+  saved in the first tenant, downloaded, uploaded in the second, set up. Both run there; the first answered with its value and
+  counted the states of **that** tenant's hall, the hall showed its line as connected.
+- Second preview „vorhanden“. A changed tab saved again became 1.0.1; the second tenant saw „neuer Stand vorhanden“ and replaced it.
+  Deleting the file left the flow running; undo removed it.
+- A password in a function node: refused with the node's name and the field, when saving and when uploading.
+- Baits: without the permission no run; the tenant_admin cannot give it to themselves; without the MQTT grant refused; the same
+  version with another content, over 1 MB, an id with a path, no JSON: all refused. Content of another tenant is not there.
+- An assistant made from „Leer“: saved, uploaded in the second tenant; „Vorlage öffnen“ shows title, greeting, instruction and model filled in.
+- **Found by measuring:** a missing MQTT grant came up only in the run and left a failed run behind; now the preview stops.
+  The instance's name had to be typed with the tenant in front; the short name is enough now.
+- Not measured: a move between two nodes; setting up the assistant in the second tenant (it had no gateway).
+
 ## 12. Decisions
 
 **Decided 2026-12-24 (Jörg): D1–D11 as recommended („Ja, angenommen“).** The alternatives stay as the record of what was not chosen.
@@ -335,8 +363,14 @@ bei zwei Kopien derselben Seite zeigt.
 
 **Stufen:**
 1. Flow und Einrichtung kommen mit der App; die Halle zieht nach `oaap-apps` und ist der erste Fall.
-2. Eigene Vorlagen des Mandanten, auch für Assistenten.
+2. Eigene Vorlagen des Mandanten, auch für Assistenten. **Gebaut und gemessen am 24.12.2026.**
 3. Inhaltspakete im Marktplatz und Prozesse als zweiter Typ.
+
+**Stufe 2 in Kürze.** Unter „Einrichten“ gibt es jetzt „Eigene Inhalte“: eine Datei hochladen oder einen Reiter aus Node-RED
+oder einen Assistenten als Vorlage speichern, in einem anderen Mandanten wieder hochladen und dort einrichten. Ein gespeicherter
+Hallen-Flow lief so in einem zweiten Mandanten und sprach mit dessen Halle. Steht ein Kennwort in einem Funktionsknoten, wird
+nichts gespeichert, und die Meldung nennt die Stelle. Flows erlaubt der Betreiber einmal je Mandant. Schreibrechte und Ampeln
+stehen nie in einer Vorlage. Nicht gemessen ist der Weg zwischen zwei Servern.
 
 **Entschieden am 24.12.2026: D1–D11 wie empfohlen.**
 - **D1:** Inhalte dürfen Teil einer App sein. *Ja.*

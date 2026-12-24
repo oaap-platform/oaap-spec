@@ -1,7 +1,7 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.40 (1.40: **an app brings its own setup recipe** -- never free, released per tenant; the recipe item `content`, the step `instance.rights` and `app.config` with `address_of` -- 2.13, RFC-0161 stage 1; reference 0.1.557). 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
+- **Version:** 1.41 (1.41: **a tenant's own content** -- the generated recipe `eigen-<id>`, the right `content:<type>` -- 2.13, RFC-0161 stage 2; reference 0.1.560). 1.40 (1.40: **an app brings its own setup recipe** -- never free, released per tenant; the recipe item `content`, the step `instance.rights` and `app.config` with `address_of` -- 2.13, RFC-0161 stage 1; reference 0.1.557). 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
   never ticked beforehand: may the chat show the app's views; 2.x, RFC-0158 D11, reference 0.1.552). 1.38 (1.38: **the front and the portal name from the portal** -- the tenant settings' page *Adressen*: the tenant_admin for the own tenant, the server_admin for any other but the default tenant, through the host worker, which decides the tenant from the actor's record and runs the same functions as the CLI; the instances that stop or start being the front are restarted there; the tenant's health page names the front -- 2.4.2, RFC-0115 §18 stage 2, reference 0.1.523). 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
@@ -127,7 +127,7 @@ account   (reference only — see 1.3)
 | `former_labels` | previous labels kept as aliases, each with an expiry — see 1.6              |
 | `theme`         | the tenant's face (0.6): `title`, `color_primary`, `color_accent`, `logo`, `logo_type` — see 2.7. Absent means the platform's own look |
 | `idp`           | who lets people in (0.7): `kind`, `issuer`, `client_id`, `version`, `label` — see 2.8. Absent means local accounts only. **Never the client secret**. Made by a connector (0.8): `connector`, `space`, and `version_how` — whether that version was read from the server or stated by a human |
-| `tenant_admin_may` | (1.7) rights a `server_admin` handed to this tenant's `tenant_admin`, beyond the role: a list of known names, today only `destinations` (`oaap.net.destinations` 2.7.1). Absent or empty means the role alone. Only a `server_admin` writes it (`oaap tenant allow|disallow <label> <right>`, or the portal); never for the node's own tenant; each change stands in the tenant's log as `tenant.allow` / `tenant.disallow`. An unknown name is refused, not stored. Travels with the tenant archive like every other field |
+| `tenant_admin_may` | (1.7) rights a `server_admin` handed to this tenant's `tenant_admin`, beyond the role: a list of known names: `destinations` (`oaap.net.destinations` 2.7.1), `recipe:<id>@<major>` (1.13) and `content:<type>` (1.41), both 2.13. Absent or empty means the role alone. Only a `server_admin` writes it (`oaap tenant allow|disallow <label> <right>`, or the portal); never for the node's own tenant; each change stands in the tenant's log as `tenant.allow` / `tenant.disallow`. An unknown name is refused, not stored. Travels with the tenant archive like every other field |
 | `idp_policy`    | what a first login through that provider becomes (0.7): `first_login`, `default_role`, `group_map`, `self_registration`, `reason`. Absent means `eingang`. Extended in 0.9 by `second_factor` (`off`/`required`) and by `realm` — what the provider's space last ANSWERED about those two switches, with the time it was read (§2.10) |
 
 
@@ -1500,6 +1500,21 @@ made for apps that were installed by hand.
   `generate` and `address_of`. `"{flows}/dashboard/halle"` is the public
   address of that instance plus the path, read when the step runs; without
   a public name the address in the local network.
+- **Own content (1.41, RFC-0161 stage 2).** The node makes one recipe per
+  own content of a tenant (`oaap.apps.runtime` 2.55.1), id `eigen-<id>`,
+  with the single step `app.setup`. It exists in that tenant only, and
+  neither a request nor another tenant can name it. Who may run it:
+  - a type **without** a program: the `tenant_admin`, without a release;
+  - a type **with** a program: the `tenant_admin`, once the operator
+    allowed the **type** for this tenant: `content:<type>` in
+    `tenant_admin_may`, set with `oaap tenant allow <label>
+    content:<type>` or on the page *Aufbau*. A type that no app of the
+    tenant declares counts as a program;
+  - a release of a single own content (`recipe:eigen-…`) is refused and
+    never counts: the file behind the name can change at any time.
+  Upload, save, download and delete are the `tenant_admin`'s own and need
+  no release. Withdrawing the type stops new runs; what was set up stays,
+  and undo stays possible. Each change stands in the tenant's log.
 - **Templates an app brings, stage 3b (1.26, RFC-0119 stage 3b, D13).** The
   view of an app's template may carry `"writes": {"<tool>": "{<param>}", ...}`
   -- writing tools of the app's own server, each with its own parameter of
@@ -3007,6 +3022,16 @@ Mitgliedschaft, nur in `/Teams/…`, nur für eine Person, die es im Realm gibt,
 erkannt an ihrer Bindung, nie über den Namen; nichts wird entfernt. Klappt es
 nicht, bleibt das Team und der Grund steht dabei. Weitere Mitglieder pflegt
 der Mandanten-Admin im Realm.
+
+## Deutsche Zusammenfassung (1.41 — eigene Inhalte eines Mandanten, RFC-0161 Stufe 2)
+
+Ein Mandant kann eigene Vorlagen hochladen oder aus einer App speichern, zum Beispiel einen Flow aus Node-RED oder einen
+Assistenten. Eingerichtet werden sie mit Vorschau und Rückbau wie jede andere Einrichtung.
+
+- Vorlagen ohne Programmcode benutzt der Mandanten-Admin frei.
+- Enthält eine Art Programmcode (ein Flow), erlaubt der Betreiber diese **Art** einmal je Mandant: auf der Seite *Aufbau* oder mit
+  `oaap tenant allow <mandant> content:nodered-flow`. Eine einzelne Datei gibt er nicht frei, weil sie sich jederzeit ändern kann.
+- Nimmt er die Erlaubnis zurück, bleibt das Eingerichtete stehen und lässt sich weiter zurückbauen.
 
 ## Deutsche Zusammenfassung (1.40 — eine App bringt ihre Einrichtung mit, RFC-0161 Stufe 1)
 
