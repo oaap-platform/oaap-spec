@@ -3,7 +3,7 @@
 - **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“).
   **Stage 1 built** (`vorgaenge` 0.38.0, §2c), measured on `oaap-test` in the tenant `vuebung`.
   Stage 0: measured locally (§2a) and on `oaap-test` through gateway and public edge (§2b); a night and the asset types are open.
-  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; D17 built (reference 0.1.553); part 2a built (reference 0.1.554, §14.11) and measured on `oaap-test`.**
+  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; D17 built (reference 0.1.553); part 2a built (reference 0.1.554, §14.11) and measured on `oaap-test`; part 2b built (`vorgaenge` 0.39.0, §14.12), tested locally.**
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need (idea I-105). PDCA is one concrete presentation of cases, for a team or a location, with
@@ -639,6 +639,31 @@ Settled while building:
 - The daily call renews the cookie, so *Verlängern* reaches the screen. A screen switched off for longer than its cookie lives is
   paired again.
 
+### 14.12 Part 2b as built (2026-12-24, `vorgaenge` 0.39.0)
+
+Module `anzeige.py`, page `static/anzeige.js`; manifest 0.36 with `display`. Tested **locally only**: `test_anzeige.py` plus 20
+counter-tests that take one rule out each, and a real browser with sample data (hall display in landscape and portrait, form, paging,
+switching off, a cut connection, a new app version). Of §14.8, points 7 and 8 and the app's half of point 3 are met; points 3 (gateway's
+half) and 5 with the real app belong to the measurement on `oaap-test`.
+
+Settled while building:
+
+- **The header counts only from the platform.** If `OAAP_IDENTITY_HEADERS` does not name `X-OAAP-Terminal`, a call with `display:` reaches
+  nothing, not even a board.
+- **A case that goes to another area loses *screened*.** A database trigger does it, whatever the way. Nobody in the new area has read the title for the hall.
+- **Only who may triage the area screens.** An assignee from elsewhere can move the card, the screen still only counts it.
+- ***Auf die Tafel* applies to the title and text the person read.** If somebody changed them meanwhile, the click is refused.
+- **The title is part of the card's form**; a change stands in the history. When a case is put onto the board, the new title is written
+  in the same transaction, so a screen never sees the old one.
+- **The id of a deleted board never comes back**, or its screen would show the next board of that name.
+- The number is on the screen only when the board shows it *on the card*, not when it stands in the details (the default).
+- Rejected cards are not shown.
+- The preview gives no right to read: cards a person may not read are missing there, and a number says so. It takes no suggestions.
+- Nobody can be asked: the status *Rückfrage an die Meldende* is not offered for a suggestion without a name.
+- Cards from 0.38: what was beyond *suggestions* counts as screened, suggestions do not.
+- For signed-in people the details do not close by themselves, because they are a form; paging waits while they are open.
+- An area with an AI first responder gets suggestions without a name too, like every other case. The limits above bound that.
+
 ## Deutsche Zusammenfassung
 
 Eine **Tafel** ist eine Sicht auf Vorgänge. Sie gehört zu einer Einheit (Team oder Ort) und hat Spalten, ein Layout
@@ -692,6 +717,11 @@ eine Adresse einer App erreicht. Das prüft das Gateway bei jedem Aufruf, und di
 - **Entschieden (D13–D17, 24.12.2026, wie empfohlen):** Ziffern abtippen; Anmelden an der Anzeige bis Stufe 3 gesperrt; engere Rollen auch für vorhandene
   Terminals; Verlängern im Portal; die Lücke mit dem
   Anzeigenamen sofort schließen (gebaut in 0.1.553).
+
+**Stufe 2b gebaut (Vorgänge 0.39.0), bisher nur lokal geprüft:** Je Tafel lässt sich ein Bildschirm einschalten. Er zeigt eine gekürzte
+Tafel in großer Schrift, blättert von selbst und nimmt auf Wunsch Vorschläge ohne Namen an. Ungesichtete zählt er nur. Geht ein Vorgang in
+einen anderen Bereich, verschwindet er vom Bildschirm, bis ihn dort jemand freigibt. Zu jeder der 20 wichtigsten Regeln gibt es eine
+Gegenprobe. Es fehlt die Messung mit einem echt gekoppelten Bildschirm auf `oaap-test`.
 
 **Entschieden (24.12.2026):** D1–D12 wie empfohlen. Erstes Team: ein Übungsteam in `vuebung`, danach die „Entdecker“ beim
 Hackathon in der „Elbfabrik“ in einem eigenen Mandanten auf `oaapx03`, den Jörg aufbaut. Fotos auf Karten hängen an RFC-0102, das noch
