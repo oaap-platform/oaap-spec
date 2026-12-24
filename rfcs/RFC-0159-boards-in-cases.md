@@ -1,6 +1,7 @@
 # RFC-0159: Boards in Cases — PDCA as the First Board, Live, on a Screen Without a Sign-in
 
 - **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“). Nothing built.
+  Stage 0: measured locally (§2a) and on `oaap-test` through gateway and public edge (§2b); a night and the asset types are open.
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need (idea I-105). PDCA is one concrete presentation of cases, for a team or a location, with
@@ -63,6 +64,53 @@ Local, against the real code of the identity service (`/auth/terminal`, `/verify
 
 None of the three crosses the tenant boundary. For a screen anyone can touch they are too wide. Stage 2 depends on
 closing them (§8.1).
+
+## 2a. Stage 0, local part: the live board (2026-12-24)
+
+Probe: `oaap-lab/tafel-probe`, an app with the same server as `vorgaenge`, a page and a measuring script. One Windows
+computer, **no gateway, no TLS, no node**. The page ran in the browser of the Claude desktop app.
+
+| Question | Result |
+|---|---|
+| Time from the change to the message | 200 open boards: half within 32 ms, all within 90 ms; none of 6,000 deliveries missing |
+| Page shows a change | 32 ms in the browser, one run |
+| Streams ending on schedule every 2 seconds during 160 changes | 20 boards, nothing lost, no full reload needed |
+| Restart of the app with 50 open boards | all back after 0.5 s, each noticed the restart |
+| Boards beyond the limit | refused with 503; the app keeps answering |
+| Terminal revoked while its stream is open | still gets the number of a changed card, no content; not let in again after the stream ends; the page empties itself |
+| Outage of the app | the board shows "Keine Verbindung – Stand von 06:15" and returns by itself |
+
+What the design had not said:
+
+- **M4 — Six open boards freeze the app in one browser.** Over HTTP/1.1 a browser opens at most six connections per
+  address. With six streams an ordinary request got no answer. A page therefore **closes its stream while its tab is
+  hidden** and loads the board again when it is shown. HTTP/2 lifts the limit; an address without TLS on the LAN stays on HTTP/1.1.
+- **M5 — The sign of life must be an event.** A comment line keeps the connection open, but the page's script never sees it.
+- **M6 — The server's queue for new connections is 5 by default.** After a restart 50 boards needed 1 to 2 seconds
+  and several attempts, with 128 half a second and none. Boards also spread their reconnecting at random.
+- **M7 — The counter needs an identity.** If it starts again after a restart, a board would think it is up to date.
+  In `vorgaenge` it is stored with the board, so this concerns a restored backup.
+
+## 2b. Stage 0 on the node: gateway and public edge (2026-12-24)
+
+The same probe as an instance of tenant `vuebung` on `oaap-test`, 50 boards from one computer, signed in as a test
+person (public address) or with an API key (LAN port). The computer stands in the same LAN as the nodes, so the public
+way ran over the public address and the edge `oaap-demo`, but not over a foreign network.
+
+| Question | Result |
+|---|---|
+| Public address, 50 boards, 30 changes | half within 97 ms, all within 155 ms; none of 1,500 deliveries missing |
+| LAN port, 50 boards, 30 changes | half within 153 ms, all within 192 ms; none of 1,500 missing. Not comparable with the first line: other sign-in |
+| Without a sign-in | `/karten` and `/strom` both redirected to the sign-in |
+| Compression offered as by a browser | the gateway leaves the stream uncompressed and passes each event on at once |
+| Restart of the app, 50 boards | all back within 3.7 s after the command, no failed attempt, each noticed the restart |
+| 330 s with 50 boards | scheduled end after 300 s, nothing lost, no failed attempt |
+| Gateway loads a new configuration three times meanwhile (an app installed and removed) | no stream was cut |
+| Memory of the app with 50 boards | 26 MB |
+
+The public address speaks HTTP/2, so the limit of six (M4) concerns the LAN port only. The rule for hidden tabs stays.
+
+**Not measured:** a real browser through the gateway, more than 50 boards on the node, a night, a mobile network.
 
 ## 3. The board
 
@@ -155,9 +203,10 @@ process says what comes next. Mapping steps to columns is a later question.
    the changed cards**, never content.
 3. The page then loads those cards by the ordinary way, with the ordinary checks.
 4. A changed card is highlighted briefly, without motion if the device asks for less motion.
-5. A sign of life every 20 seconds. If it is missing, the board shows **"Stand von 10:42"** clearly and reconnects.
+5. A sign of life every 20 seconds, as an event (M5). If it is missing, or two attempts to reconnect fail, the board shows **"Stand von 10:42"** clearly and reconnects.
    After reconnecting it loads the whole board.
 6. The server ends each stream after five minutes; the browser reconnects.
+7. A hidden tab holds no stream (M4).
 
 Points 2 and 6 belong together. The gateway asks identity when a stream **opens**, not while it runs. A
 revoked terminal could keep its stream. It learns card numbers for at most five minutes and no content.
@@ -324,6 +373,13 @@ eine Person das Terminal für höchstens zehn Minuten, am besten ebenfalls mit d
 nicht einrichten (403), obwohl das Portal die Begrenzung anbietet. Ein unbegrenztes kommt in jede App seines
 Mandanten, die Rollen und Gruppen zulassen, und die engeren Rollen des Schlüssels wirken nicht. Die Mandantengrenze
 ist nicht betroffen. Das muss vor Stufe 2 behoben sein.
+
+**Stufe 0, lokal gemessen:** Bei 200 offenen Tafeln war jede Änderung in höchstens 90 ms überall. Neustart, Ausfall und
+Sperre verhalten sich wie entworfen. Neu gelernt: Sechs offene Tafeln in einem Browser legen die App dort lahm,
+deshalb hält ein verdeckter Reiter keine Verbindung.
+
+**Stufe 0 auf `oaap-test`:** Mit 50 Tafeln über die öffentliche Adresse kam jede Änderung in höchstens 155 ms an. Neustart,
+planmäßiges Stromende und Neuladen des Gateways kosteten keine Meldung. Eine ganze Nacht und die Asset-Typen fehlen noch.
 
 **Stufen:** 0 messen, 1 Tafel für Angemeldete mit Echtzeit, 2 Terminal und Vorschläge, 3 Entsperren, 4 Ebenen, Chat und
 Assets. Stufe 1 braucht keine Änderung an der Plattform.
