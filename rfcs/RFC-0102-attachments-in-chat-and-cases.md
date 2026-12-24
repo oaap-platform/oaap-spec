@@ -579,7 +579,7 @@ Safari, a large PDF over the edge.
 - The case shows the result as a table when it is one list of records (up to 100
   rows, 12 columns), else as JSON. `origin: ai` is a statement of the report.
 - Found on the way: a list that starts indented froze every page that shows
-  Markdown (`lib/mdview`: chat, vorgaenge, marketplace). Fixed there.
+  Markdown (`lib/mdview`: chat, vorgaenge). Fixed there.
 - **Measured on `oaap-test`** (2026-12-24, real model and Chrome): a table and a diagram of an answer kept,
   the CSV arrived in a case with its origin; a real view (`marketplace_show`, 1.6 KB) arrived as data. Another
   person gets 404 for file and view. No CSP violation.
