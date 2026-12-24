@@ -2,11 +2,10 @@
 
 - **Status:** **Accepted (2026-12-23)** — Jörg took D1–D10 as recommended (§11: „Ja, D1–D10 wie empfohlen“).
   **Stage 1 built and measured on `oaap-test`** (marketplace 0.8.0, 2026-12-23, §2b). **Stage 2 built and measured** (marketplace
-  0.9.0, chat 0.38.0, 2026-12-23, §2c). Open from stage 0: Safari, a phone, the real
-  HTTPS address.
+  0.9.0, chat 0.38.0, 2026-12-23, §2c). Open from stage 0: Safari.
   The sandbox for the preview is measured on one computer in one
   browser (§2);
-  stage 0 is measured in Firefox and Chrome (§2a); HTTPS name, Safari and a phone are open.
+  stage 0 is measured in Firefox and Chrome, on a desktop and on an Android phone, there over the real HTTPS name (§2a); Safari is open.
 - **Date:** 2026-12-23
 - **Authors:**
   - Jörg: the need (idea I-101); not an app per mockup; the marketplace in different shapes; signed-in people
@@ -111,9 +110,14 @@ Chrome 159, headless, empty profiles, same result in both:
   with the same code; the two views of `vorgaenge` behave as before.
 
 **How it was measured:** the generated rules of `oaap-test` ran in a separate Caddy over plain HTTP in the LAN, because
-Let's Encrypt refused certificates for the two new names (50 per week for `oaap-demo.duckdns.org` were used up). **Open:** the same over the
-real HTTPS name, Safari on an iPad, a phone, a click inside the attack page in these browsers, the mockup behind the
-login; a PDF handed over by message (needs a frame on `blob:`, which lock 2 forbids today).
+Let's Encrypt refused certificates for the two new names (50 per week for `oaap-demo.duckdns.org` were used up). **Open:** Safari, the mockup behind the login; a PDF handed over by message (needs a frame on `blob:`, which lock 2 forbids today).
+
+**Phone and real HTTPS name (2026-12-24, platform 0.1.552).** Both names have a certificate now. The same nine cases on
+Jörg's Android phone in the home network, in Firefox 162 (two runs) and Chrome 159 (one run): without a lock, network
+requests and WebRTC packets arrive (at the STUN counter from the phone's own address); in all seven locked cases nothing
+arrives. A tap inside the attack page opens no window and does not lead the page around it away. Firefox 162 and Chrome 159
+on the desktop gave the same over the real name. The 24 detours of M6 ran only on the desktop. Safari stays unmeasured:
+Jörg has no iPad.
 
 ## 2b. Stage 1: the marketplace itself (2026-12-23, `oaap-test`, marketplace 0.8.0)
 
@@ -373,7 +377,8 @@ Regel des Marktplatzes bleibt es leer, mit der des Chats erscheint nur das Gerü
 Daten und Seite nicht heran. Ein Weg nach draußen blieb zunächst offen: **WebRTC**, die Technik für Videoanrufe im Browser. Er lässt
 sich schließen, aber nur gründlich: WebRTC entfernen **und** der Vorschau jeden weiteren Rahmen und jedes `<link>` verbieten, dazu der
 umgebenden Seite nur die Vorschau-Adresse erlauben (§2a). Gemessen in Firefox und Chrome mit den Regeln der Plattform; der Chat hatte
-dieselbe Lücke, behoben in 0.37.1. Safari, Telefon und die echte HTTPS-Adresse fehlen noch.
+dieselbe Lücke, behoben in 0.37.1. Am 24.12. auf Jörgs Android-Telefon über
+die echte HTTPS-Adresse gemessen, Firefox und Chrome: dicht. Safari fehlt noch.
 
 **Stufe 1 ist gebaut und auf oaap-test gemessen (§2b, Marktplatz 0.8.0):** Eine KI hat Jörgs Mockup über die API eingestellt, eine zweite
 Person fand es über zwei Merkmale und bediente es im Browser, ohne dass etwas nach draußen ging. Firefox verhält sich
