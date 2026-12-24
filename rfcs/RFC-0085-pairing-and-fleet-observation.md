@@ -1895,3 +1895,42 @@ so wie gebaut:
 (kritisch, täglich) mailen müssen. Ob es das tat, zeigt
 `data/notify/state.json` auf oaapx01. Das lässt sich nur mit Jörgs Wort
 lesen.
+
+## 19. Amendment A5 — an entry speaks for its own nodes only (CS 1332, 2026-12-24, reference 0.1.559)
+
+An entry's bridge forwards whatever its broker holds. That a node really
+sits behind that entry was the topic's claim, and the hub took the newest
+one. Three rules close this:
+
+- **One way per node.** The hub keeps, in its pairing file, through which
+  entry each node speaks (`hub.ways`), and hands it to the fleet service as
+  `data/fleet/ways.json`. Messages (alive, status, broker, metrics, events,
+  command answers) under a name on another way are not taken; they are
+  counted in `state.json` `foreign` and shown on the page and in
+  `oaap fleet hub show`. A name not known yet keeps the first way it is seen
+  on. A hub from before this record starts with the newest way of each node.
+- **Moving a node** needs the hub's operator: a pairing code through the new
+  entry lets both ways count until the node speaks on the new one (at most
+  an hour after the code expired), then only that one. For a node moved by
+  hand: `oaap fleet pair way <node> [--via <entry>]`.
+- **Names** of nodes and entries in topics MUST match
+  `[a-z0-9][a-z0-9-]{1,39}`; others are not placed.
+
+At the entry:
+
+- **„As replacement“ (§4.2) covers the hub's own nodes.** A code with
+  `replace` is refused when an active key of that node was not issued by a
+  pairing of this hub (another hub's, or made by hand); the entry's operator
+  revokes it first. A hub that is itself the entry may replace any.
+- **A known hub is not taken over by an offer.** An entry offer names no
+  hub, so the entry refuses it for a hub it already knows, and for its own
+  name. To couple a hub anew: `oaap fleet pair offer <hub> --replace`, or
+  „Ersatz für“ on the page; the hub's former operator key is revoked.
+
+**Deutsche Zusammenfassung.** Die Zentrale merkt sich je Knoten, über welchen
+Eingang er spricht, und übernimmt unter diesem Namen nichts, was auf einem
+anderen Weg kommt. Bestehende Flotten laufen ohne Zutun weiter. Zieht ein Knoten
+um, genügt ein neuer Kopplungscode über den neuen Eingang; bei Umzug von Hand
+`oaap fleet pair way`. Am Eingang ersetzt eine Zentrale nur noch eigene Knoten,
+und eine vorhandene Zentrale lässt sich nur mit einem Angebot neu koppeln, das
+genau für sie erzeugt wurde.

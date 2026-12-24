@@ -375,3 +375,13 @@ Jörg decided all six in one pass, following every recommendation:
 
 D6 needs no code today — there is no shared data source yet. What
 exists of it already is D3's rule that app links are not carried over.
+
+## Correction (CS 1332, 2026-12-24, reference 0.1.559)
+
+`--code-from` also accepts a full registry key, but only of a test instance
+in the **same tenant**. Until 0.1.558 a key of another tenant was taken and
+its package run beside this tenant's data; it now gets the answer of an
+instance that does not exist.
+
+**Deutsche Zusammenfassung.** Die Testinstanz, deren Paket eine Generalprobe
+ausführt, muss zum selben Mandanten gehören.

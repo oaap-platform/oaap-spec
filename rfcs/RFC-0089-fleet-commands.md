@@ -1022,3 +1022,14 @@ es (erledigt nach Rückkehr); Knoten eine Stunde weg: „keine Antwort“ mit
 einer Mail, nach Rückkehr erledigt bzw. „abgelaufen“ abgelehnt – das
 meldete eine zweite Mail; seit 0.1.530 nur noch eine Mail je Kommando. **Offen:** Stufen
 2–4 über die Brücke nach oaapx01.
+
+## 13. An answer counts only from the node that was asked (CS 1332, 2026-12-24, reference 0.1.559)
+
+The hub matched answers by command id alone. It now also requires the node
+of the command and its way: the entry it was sent through, or the node's own
+login at the hub's broker. The way a command takes comes from the hub's own
+record (RFC-0085 §19), no longer from the newest message.
+
+**Deutsche Zusammenfassung.** Eine Antwort zählt nur, wenn sie vom gefragten
+Knoten auf dem Weg des Kommandos kommt. Den Weg nimmt die Zentrale aus ihrem
+eigenen Verzeichnis, nicht mehr aus der neuesten Meldung.
