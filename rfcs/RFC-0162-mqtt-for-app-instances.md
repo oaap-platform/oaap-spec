@@ -1,6 +1,7 @@
 # RFC-0162: MQTT for App Instances — a Topic Tree of One's Own, Without an Open Port
 
-- **Status:** **Accepted (2026-12-24)** — D1–D9 as recommended (§9). Nothing built; §7 lists what has to be measured first.
+- **Status:** **Accepted (2026-12-24)** — D1–D9 as recommended (§9). Stage 0 measured (§7.1); stage 1 built in 0.1.555 and measured (§8.1), specified in
+  `oaap.apps.runtime` 2.54, `oaap.events.broker` 0.8 and `oaap.core.portal` 2.31.
 - **Date:** 2026-12-24
 - **Authors:** Jörg (the need: the workshop hall, vehicles, more apps with live data), Claude (facts, design)
 - **Depends on:** RFC-0032 and `oaap.events.broker`, RFC-0016 (a network per instance), RFC-0027 (keys),
@@ -121,6 +122,26 @@ An app that floods the broker must not silence the fleet's messages (F9). Stage 
 
 If M3 fails, D6 changes to a broker of its own for apps.
 
+### 7.1 Results (2026-12-24)
+
+M1 on the running broker of `oaap-test`; M2 on a workstation; M3–M5 with a copy of broker and identity on the hardware
+of `oaap-test`. Scripts: `oaap-lab/mqtt-fuer-apps`.
+
+| # | Result |
+|---|---|
+| M1 | **Holds, with the low gateway priority.** Three networks joined and left ten times: no connection lost, 8883 stayed open. Joined **without** the low priority, Node-RED's connection broke. A restart keeps the networks, a recreation (as in an update) loses them; putting them back worked. A reboot of the machine was not measured. |
+| M2 | Without a limit 5 MB pass. `message_size_limit` drops a message **and confirms it to the sender**; `max_packet_size` ends the connection and logs it. So: `max_packet_size 262144`. Largest platform messages: 21 KB (a node's status), 1.4 KB (a twin state). |
+| M3 | **Holds.** Up to 5,000 messages a second on fixed topics, and unbraked about 28,000: no fleet message lost, sign-in and identity unaffected. D6 stays: one broker. |
+| M4 | A new topic per message: 100 a second pass on `oaap-test` (median 4 ms), while the slower workstation queued for seconds at 100. Hence the rule: **fixed topics**; an answer goes to a topic per receiver, not per request. |
+| M5 | 1,000 kept messages on new topics were stored in 1.7 s and read in 1.7 s; in that time fleet messages arrived up to 1.6 s late, none was lost. **Nobody counts in stage 1**; the size limit and the clearing at removal bound the damage. A limit per instance stays open. |
+
+Found on the way: an app container that calls itself `identity` answers for the real service inside every network it
+shares with the gateway or the broker, while the real one is being recreated. So service names of the platform are
+refused in a manifest, and the broker asks for identity by its full name (`identity.oaap_default`).
+
+Two additions to the design: a part of a tree may hold `+` for a whole level (`halle/+/befehl`), because the hall puts
+the room before the kind; and an instance learns its granted filters from `OAAP_MQTT_GRANTS`.
+
 ## 8. Stages
 
 | Stage | What | Done when |
@@ -131,6 +152,21 @@ If M3 fails, D6 changes to a broker of its own for apps.
 
 Conformance baits: subscribe `#`, `oaap-app/#`, `oaap-app/<other tenant>/#`, `oaap-app/<tenant>/+/zustand`; publish on a twin
 topic; write with a read grant; use the key at `/verify`; use it after removal of the instance.
+
+### 8.1 Stage 1, results (2026-12-24)
+
+Platform 0.1.555 on `oaap-test`, hall app 0.5.0, Node-RED package 0.6.0. Scripts: `oaap-lab/mqtt-fuer-apps`.
+
+- **Done as the table asks:** with `exposed` off and 8883 closed, two teams finished their orders in the real chat. Nobody
+  typed a key. A third instance of the tenant got every bait refused and heard nothing in 10 s.
+- **The broker was recreated** (profile removed): it was back in both instance networks at once, both apps were connected
+  again after about 5 s.
+- **Grant for a part:** only that part was heard, writing was refused; after the withdrawal nothing more.
+- **Replaced key:** refused by the broker after 60 s, as documented. The sign-in never took it (403, "for the MQTT broker only").
+- **Removal:** the instance's kept messages were gone when an instance of the same name was installed. Renaming moved the tree.
+- **Size:** 250 KB pass, 300 KB end the connection.
+- **Portal:** granted and withdrawn there, 11 s each, because Node-RED starts anew.
+- **Not measured:** a reboot of the machine; whether a rename clears the kept messages of the old tree (unit test only).
 
 ## 9. Decisions
 
@@ -178,6 +214,12 @@ aufhalten. Zeigt die Messung ein Problem, bekommen Apps einen eigenen Broker.
 - **0:** messen.
 - **1:** Apps untereinander; die Halle läuft ohne offenen Port.
 - **2:** Geräte wie Fahrzeuge und Sensoren, mit einer Seite im Portal.
+
+**Gemessen am 24.12.2026 (Stufe 0).** Ein Broker reicht: Bei 5.000 Nachrichten je Sekunde ging keine Meldung der Flotte
+verloren. Er bekommt eine Obergrenze von 256 KB je Nachricht; die größte Nachricht der Plattform hat 21 KB. Teuer sind nur
+ständig neue Themen, deshalb die Regel: feste Themen benutzen. Wie viele Nachrichten eine App ablegt, zählt in Stufe 1
+niemand. Dabei gefunden: Ein App-Container darf nicht wie ein Dienst der Plattform heißen, sonst könnte er kurzzeitig
+für ihn antworten. Das lehnt die Prüfung des Manifests jetzt ab.
 
 **Entschieden am 24.12.2026: D1–D9 wie empfohlen.**
 - **D1:** Eigener Baum je Instanz, benannt nach der Instanz. *Ja.*

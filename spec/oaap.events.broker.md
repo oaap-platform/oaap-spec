@@ -1,8 +1,9 @@
 # oaap.events.broker — The MQTT Broker per Node
 
 - **ID:** `oaap.events.broker`
-- **Version:** 0.7
-- **Maturity:** draft (0.7: commands from the hub, RFC-0089 stage 1 —
+- **Version:** 0.8
+- **Maturity:** draft (0.8: **keys of app instances**, §2.4, and a limit of
+  256 KB per message, §3 -- RFC-0162 stage 1; 0.7: commands from the hub, RFC-0089 stage 1 —
   a node key also **reads its own commands**
   (`oaap-fleet/control/+/cmd/<node>/#`), and the hub's principal
   **`oaap.command`** publishes them and does nothing else, §2.4; 0.6: the auth plugin **caches identity's answers
@@ -236,6 +237,18 @@ that knows" posture `/verify` already uses for every HTTP route.
   the node was away arrived at its next run, also across a broker
   restart; a redelivery got no second answer.
 
+**App instances (0.8, RFC-0162):**
+
+- A third kind of broker key, `instance`, beside `node` and `operator`. The platform makes it for an instance with a tree
+  or a grant (`oaap.apps.runtime` 2.54); no person can issue one. It opens the broker and nothing else, belongs to a tenant,
+  has no expiry date and is revoked with the instance.
+- It reads and writes `oaap-app/<its tenant>/<its instance>/#` when the instance has a tree of its own, and reads **or**
+  writes the filters granted to it. A grant outside `oaap-app/<its tenant>/` never counts, whatever the record says.
+- Everything else is refused: `oaap/`, `oaap-node/`, `oaap-via/`, `oaap-fleet/`, `$SYS`, `#`, `oaap-app/#`, another tenant's
+  tree, a tree of its own tenant without a grant, a filter wider than the grant.
+- The broker is reached as `oaap-mqtt:1883` inside the instance's own network. The way is unencrypted: that network holds the
+  instance's containers, the gateway and the broker.
+
 Identity exposes two internal routes for this
 (`/mqtt-auth/getuser`, `/mqtt-auth/aclcheck`, matching the
 `mosquitto-go-auth` HTTP backend's own contract) — deliberately
@@ -301,6 +314,11 @@ surface, RFC-0027).
   of `data/broker-conf.d/` they are refused and the broker does not start
   (measured). A node that reaches 0.6 by updating has its running broker
   restarted once by the migration step, like 0.4.
+- **Message size (0.8):** `max_packet_size 262144`. A client that sends more is disconnected and the broker logs it.
+  Chosen over `message_size_limit`, which drops the message and confirms it to the sender (measured 2026-12-24). The
+  largest platform message is a node's status with 21 KB.
+- **The way to identity (0.8)** is its full name, `identity.oaap_default`. The broker is in the networks of apps now, and a
+  short name is answered by whoever carries it there while identity is being recreated (measured 2026-12-24).
 - **Start order (0.4):** the broker starts only once identity answers
   (waiting at most 90 s), and never with a configuration that lacks
   the auth plugin. Every delivery is an ACL call to identity; when
@@ -541,3 +559,10 @@ Neu ist das Plattform-Konto `oaap.command` mit dem Geheimnis
 Gemessen am 05.12. auf oaap-test: Fremde Abos lehnt der Broker ab.
 Kommandos, die ankamen, während der Knoten weg war, erreichen ihn auch
 nach einem Broker-Neustart beim nächsten Lauf.
+
+## Deutsche Zusammenfassung (Nachtrag v0.8)
+
+Apps bekommen eigene Schlüssel für den Broker (RFC-0162 Stufe 1). Ein solcher Schlüssel erreicht den Themenbaum der
+eigenen Instanz und die Teile, die der Mandant freigibt, sonst nichts: weder Zwilling noch Flotte noch andere Mandanten.
+Nur die Plattform stellt ihn aus. Eine Nachricht darf höchstens 256 KB groß sein; wer mehr schickt, wird getrennt. Der Broker
+fragt den Anmeldedienst jetzt unter seinem vollen Namen, damit kein App-Container für ihn antworten kann.

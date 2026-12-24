@@ -2719,8 +2719,16 @@
         },
         "events": {
           "type": "boolean"
+        },
+        "mqtt": {
+          "type": "boolean",
+          "description": "Manifest 0.37 (RFC-0162): other instances' MQTT trees, read or written, per grant."
         }
       }
+    },
+    "mqtt": {
+      "type": "boolean",
+      "description": "Manifest 0.37, oaap.apps.runtime 2.54 (RFC-0162): every instance gets a topic tree of its own (oaap-app/<tenant-id>/<instance>/) on the node's broker, a key and the way to it (OAAP_MQTT_*). No port is opened."
     }
   },
   "$defs": {
