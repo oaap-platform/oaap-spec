@@ -3,7 +3,7 @@
 - **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“).
   **Stage 1 built** (`vorgaenge` 0.38.0, §2c), measured on `oaap-test` in the tenant `vuebung`.
   Stage 0: measured locally (§2a) and on `oaap-test` through gateway and public edge (§2b); a night and the asset types are open.
-  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; D17 built (reference 0.1.553); part 2a built (reference 0.1.554, §14.11), not yet measured on a node.**
+  **Stage 2: specified (§14), D13–D17 decided 2026-12-24 as recommended; D17 built (reference 0.1.553); part 2a built (reference 0.1.554, §14.11) and measured on `oaap-test`.**
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need (idea I-105). PDCA is one concrete presentation of cases, for a team or a location, with
@@ -619,7 +619,16 @@ What has to be shown, each with a counter-test that fails when the rule is taken
 ### 14.11 Part 2a as built (2026-12-24, reference 0.1.554)
 
 Identity 2.19, gateway 0.2.39, runtime 2.32.10, portal 2.35. Tested locally (`test/test_displays.py`, the central rules with
-counter-tests); the acceptance of §14.8 on `oaap-test` with a probe app is open. Settled while building:
+counter-tests).
+
+**Measured on `oaap-test`, 2026-12-24**, through the public address with a probe app (`oaap-lab/anzeige-probe`): pairing by app and
+portal, wrong digits, a second browser, a member without the role; 17 addresses of the app, detours included, closed; 491 paths from the
+generated gateway files on four addresses gave the screen nothing an unknown visitor does not get; forged headers do not arrive;
+after *Trennen* the next request got 401; a real browser went through the whole circle; removing the instance ended its
+screen; workplace terminals as decided (D15, M1). Of §14.8, points 1, 2, 4, 5, 6 and 10 are met. Point 6's expired code and foreign
+administrator and point 9 were tested locally only; 3, 7 and 8 belong to 2b.
+
+Settled while building:
 
 - **Removing or renaming an instance ends its displays** and the terminals limited to it. §14 did not say it; without it the next
   instance under the same name would have been open to them. After a rename the screen is paired again.

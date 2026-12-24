@@ -2549,7 +2549,7 @@ display:
 - Both are required, nothing else is allowed. Paths follow the rules of `apis` (2.51), never `/`. Both MUST lie under a route that asks
   for the role `user`, not a public one and not one with `may_be_public`; `choose` MUST NOT lie below `path`.
 - `choose` gets `?c=<code>` and leads the person on to the portal:
-  `$OAAP_PORTAL_URL/instances/<instance>/bildschirm?pfad=<view>&titel=<name>&c=<code>`. The view lies **below** `path`, by whole segments.
+  `$OAAP_PORTAL_URL/bildschirm?pfad=<view>&titel=<name>&c=<code>` (`OAAP_PORTAL_URL` is the instance's page, 2.38). The view lies **below** `path`, by whole segments.
 - Everything the view loads, scripts included, MUST lie below the view: the gateway lets a display reach nothing else. The page calls
   `/auth/terminal/state` once a day and opens `/auth/terminal` on 401 `display_ended`.
 - The app sees `X-OAAP-Terminal: display:<id>` (`oaap.core.identity` 2.19) and SHOULD refuse such a call everywhere but on its view.
