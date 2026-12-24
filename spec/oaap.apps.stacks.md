@@ -1,7 +1,7 @@
 # oaap.apps.stacks — Guest Stacks: Found, Adopted, Exposed
 
 - **ID:** `oaap.apps.stacks`
-- **Version:** 0.6.2
+- **Version:** 0.6.3 (§5: no exposure in a network that carries another network's full name, reference 0.1.556)
 - **Maturity:** draft. 0.6.2 records RFC-0122 §12 line 10 as measured: a
   database stack restored onto a node that never had it starts with its data
   (§13, 2026-12-07). 0.6.1 opens and closes that remote access from the page
@@ -89,7 +89,12 @@ der Plattform“.
    cannot take an instance's name, and an instance cannot take an
    exposure's.
 4. The gateway joins the stack's network and routes to the **container
-   name**, never to a service name another network could also answer to.
+   name in that network** (`<container>.<network>`), never to a name
+   another network could also answer to. Refused, and ended by the next
+   sweep when it appears later: a network in which a container carries the
+   full name of a container elsewhere (`identity.oaap_default`,
+   `oaap-app-x.oaap-inst-x`). Ordinary service names such as `portal` or
+   `identity` are allowed: nobody asks for them by their short name.
 5. The site is written into `guest-stacks.caddy` with the site body of an
    instance (the tenant check, the roles, the host names of the tenant's
    domains). The identity headers `X-OAAP-*` are removed before the stack,

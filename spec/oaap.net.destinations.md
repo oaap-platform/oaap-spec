@@ -76,7 +76,8 @@ within it. Fields:
   or service there would turn the proxy into a way around the gateway's
   own login and around the isolation of other tenants' apps. The
   implementation MUST refuse at least: a host without a dot (container
-  and compose service names), `localhost` and loopback addresses,
+  and compose service names), the full name of a container on this node
+  (`<container>.<network>`), `localhost` and loopback addresses,
   link-local addresses, and any literal address inside a network
   the container runtime currently manages. §4 names what this check
   cannot cover.

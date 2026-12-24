@@ -3376,7 +3376,8 @@ instance_rights:
 - **A rehearsal** gets nothing of this. **Without the profile `broker`** the install says what is missing and goes on; the
   app has no `OAAP_MQTT_*` and MUST say so itself. Once the profile is there, `oaap app mqtt <instance> renew` gives it the way.
 - **Reserved service names.** A manifest MUST NOT name a service like one of the platform: `broker`, `bus`, `connect`,
-  `fleet`, `gateway`, `hooks`, `identity`, `portal`, `relay`, `store`, `twin`, `oaap-mqtt`. The name of a service is a name in the
+  `fleet`, `gateway`, `hooks`, `identity`, `portal`, `relay`, `store`, `twin`, `oaap-mqtt`, and none starting with `oaap-` (0.1.556: `oaap-app-<other>`
+  took that app's requests). The name of a service is a name in the
   instance's network, and the gateway and the broker are in it: measured 2026-12-24, such a container answered every
   request meant for the platform's service while that one was being recreated. Validation refuses it; the runtime sets no
   such name for an instance installed before.
