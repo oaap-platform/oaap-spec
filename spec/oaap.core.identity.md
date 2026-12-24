@@ -1249,7 +1249,7 @@ Without fetch metadata (plain http in a LAN) a request that accepts HTML counts 
 |---|---|---|
 | `GET /auth/terminal` | the screen | QR code of `<origin><choose>?c=<code>`, code, three digits; 429 above 10 open pairings per client address or 200 per node. A live display goes back to its view |
 | `POST /auth/terminal/poll` | the screen, every 2 s | `{"state": "open" \| "gone"}`, or once `{"state": "paired", "next": <path>}` with the session |
-| `GET /auth/terminal/state` | the display's page, once a day | `{"state": "ok", "until", "place"}`; writes the cookie again; 401 `display_ended` |
+| `GET /auth/terminal/state` | the display's page, at least once a day (runtime 2.32.10) | `{"state": "ok", "until", "place"}`; writes the cookie again; 401 `display_ended` |
 | `GET /internal/displays/pairing?actor&code` | portal | `{"instance", "tenant"}` |
 | `POST /internal/displays/pair` | portal | `{actor, code, digits, instance, view, title, place, days, group}` → 201 with the public key record |
 | `POST /internal/displays/<id>/extend`, `/remove` | portal | `{actor, days}`, `{actor}` |

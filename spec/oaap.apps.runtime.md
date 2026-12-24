@@ -2551,7 +2551,8 @@ display:
 - `choose` gets `?c=<code>` and leads the person on to the portal:
   `$OAAP_PORTAL_URL/bildschirm?pfad=<view>&titel=<name>&c=<code>` (`OAAP_PORTAL_URL` is the instance's page, 2.38). The view lies **below** `path`, by whole segments.
 - Everything the view loads, scripts included, MUST lie below the view: the gateway lets a display reach nothing else. The page calls
-  `/auth/terminal/state` once a day and opens `/auth/terminal` on 401 `display_ended`.
+  `/auth/terminal/state` at least once a day and opens `/auth/terminal` on 401 `display_ended`. A page that holds a stream open SHOULD ask
+  every 20 s and empty itself on that 401: revoking refuses the next request, it does not end an open stream.
 - The app sees `X-OAAP-Terminal: display:<id>` (`oaap.core.identity` 2.19) and SHOULD refuse such a call everywhere but on its view.
 - The registry keeps `display` (`{}` when none), re-read on every install. Nodes before 0.36 skip the block and offer no pairing.
 

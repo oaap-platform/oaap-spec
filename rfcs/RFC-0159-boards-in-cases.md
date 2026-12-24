@@ -501,8 +501,8 @@ person talked into it; that device would see one board in its reduced form until
 200 per node, then 429. An open pairing gives no access.
 
 **Afterwards.** The portal's *Zugänge* shows place, view, last use and end, with *Trennen* and *Verlängern* (D16).
-*Trennen* also removes the principal, as for app clients. The page of a display calls `/auth/terminal/state` once a day, so its cookie
-does not run out before its key. Audit: `display.pair`, `display.refused`, `display.extend`, `display.revoke`, with the place
+*Trennen* also removes the principal, as for app clients. The page of a display calls `/auth/terminal/state` at least once a day, so its cookie
+does not run out before its key; the board asks every 20 s, so that it goes blank after *Trennen* (§14.12). Audit: `display.pair`, `display.refused`, `display.extend`, `display.revoke`, with the place
 and the view, never the code.
 
 **What this does not stop:** a person with a keyboard at the device can copy its cookie to another browser. It opens
@@ -652,6 +652,9 @@ paths (point 3). A change was on the screen after at most 272 ms. No marker, cas
 suggestion showed as a number until screened, and its text never (8). After *Trennen* the next call got 401 within 75 ms; the stream it still held
 ended after 297 s and carried only the counter (5). **Seen there:** the cards already loaded stay on the glass until that stream ends, unless
 something changes on the board; the portal's message ("zeigt ab sofort nichts mehr") promises more than that.
+**Closed with 0.39.1:** the page asks `/auth/terminal/state` every 20 s; on 401 it empties itself, closes an open form and opens the pairing
+page. Measured there with a paired browser: blank 12.5 s (form open) and 2.1 s after *Trennen*; the acceptance script above is all green again. The most is
+20 s plus one call. If the node cannot be reached, the cards stay, marked "Keine Verbindung", until it answers.
 A real browser was paired as well and showed the board live. Of §14.8 only points 6 (expired code, foreign administrator) and 9 rest on
 local tests.
 
@@ -732,6 +735,7 @@ Tafel in großer Schrift, blättert von selbst und nimmt auf Wunsch Vorschläge 
 einen anderen Bereich, verschwindet er vom Bildschirm, bis ihn dort jemand freigibt. Zu jeder der 20 wichtigsten Regeln gibt es eine
 Gegenprobe. Auf `oaap-test` erreichte der gekoppelte Bildschirm nur seine Tafel; eine Änderung stand dort nach höchstens
 272 ms. Offen ist Stufe 2c, eine Nacht am echten Bildschirm.
+Seit 0.39.1 fragt der Bildschirm alle 20 Sekunden, ob er noch gekoppelt ist, und wird nach dem Trennen leer (gemessen: 12,5 und 2,1 Sekunden).
 
 **Entschieden (24.12.2026):** D1–D12 wie empfohlen. Erstes Team: ein Übungsteam in `vuebung`, danach die „Entdecker“ beim
 Hackathon in der „Elbfabrik“ in einem eigenen Mandanten auf `oaapx03`, den Jörg aufbaut. Fotos auf Karten hängen an RFC-0102, das noch
