@@ -3,7 +3,8 @@
 - **Status:** **Accepted (2026-12-23)** — Jörg took D1–D10 as recommended (§11: „Ja, D1–D10 wie empfohlen“).
   **Stage 1 built and measured on `oaap-test`** (marketplace 0.8.0, 2026-12-23, §2b). **Stage 2 built and measured** (marketplace
   0.9.0, chat 0.38.0, 2026-12-23, §2c). **Stage 3 built** (marketplace 0.10.0, 2026-12-24, §8.1) and
-  measured on a node (§2d); open there: a person without instructions. Open from stage 0: Safari.
+  measured on a node (§2d); open there: a person without instructions. **Stage 4 built and
+  measured** (marketplace 0.11.0, 2026-12-24, §8.2, §2e), with D12 (mail) open. Open from stage 0: Safari.
   The sandbox for the preview is measured on one computer in one
   browser (§2);
   stage 0 is measured in Firefox and Chrome, on a desktop and on an Android phone, there over the real HTTPS name (§2a); Safari is open.
@@ -185,6 +186,24 @@ Bert is named, Carl is an operator. The instance is removed again.
 **Not measured:** a person without instructions (the stage's own test, §10), and the contact line inside the real chat;
 the card was looked at in a frame of its own.
 
+## 2e. Stage 4: comments and votes (2026-12-24, `oaap-test`, marketplace 0.11.0)
+
+Again a throwaway instance behind the real address and the tenant's login, driven by a script as Anna (author), Bert and Carl (operator); removed again.
+
+| Question | Result |
+| --- | --- |
+| Bert comments on variant A | Anna's number goes to 1, his stays; she reads name, umlauts and an emoji; opening the entry settles it |
+| Anna answers | Bert's number goes to 1 |
+| Votes, one of them changed | 0 : 2, one "Gefällt mir" |
+| Below the preview of B | only what is about B |
+| Anna hides, Bert deletes his own | Bert sees who hid it; afterwards it is gone |
+| Without signing in | nothing to read, a vote has no effect |
+| An idea only for Anna | Bert gets 404 for page, reading, writing and voting |
+| Chat tool, called directly | returns the comment and the numbers |
+| Database of 0.10.0 from the test showroom, a copy | opened by 0.11.0, same counts, integrity ok |
+
+**Not measured:** two real people discussing two variants (the stage's own test, §10), and the question about comments in the real chat.
+
 ## 3. Shapes of a marketplace
 
 A shape is a set of switches, not a mode in the code. A preset at installation may fill them in.
@@ -341,6 +360,50 @@ reference states no agreement with the one named.
 **REST.** The draft gains `contacts` (`{user, role}` or `{name, reach, role, agreed: true}`) and `references`
 (`{kind, name, url, note}`). `GET` for signed-in people returns both, the public API only `references`.
 
+### 8.2 How it is built (stage 4)
+
+**The switch.** *Settings → Comments and votes*, preset off. Off leaves a marketplace as it was: no names recorded, nothing shown. Switched off
+later, what was written is kept and hidden, not deleted. It applies to entries, not to apps and templates, and never to a page or an
+answer without sign-in: there not even the numbers appear.
+
+**Comments.** §7 holds. In detail:
+
+- Plain text up to 2,000 characters; addresses become links. The secret guard reads it like any other text. A refused comment stays in the form.
+- It is about the whole idea or about one variant, and remembers the edition that was in force. If the variant is no longer
+  in the current edition, the comment stays and says "earlier edition".
+- **Whoever wrote it** edits (marked as edited) and removes it; removed is gone from the database. **The author of the entry** and **the operator**
+  hide it. Its writer still sees it, with the note who hid it (the author or the operator). What the operator hid only the operator shows again.
+  The operator may also delete, for a request under data protection law.
+- The name shown is the display name, which everyone chooses freely. If two people here carry the same one, the sign-in name stands beside it.
+- Limits: 30 comments per person and hour, 500 per entry.
+
+**Votes.** "Gefällt mir" and "Diese Variante" (from two HTML files on), both can be taken back.
+
+- A vote for a variant is a vote for **that file**. If a new edition replaces the file, the vote no longer counts and the person may choose again; the page
+  says how many votes went to earlier files. Otherwise an author could collect votes for one draft and put another in its place.
+- Names are visible to nobody, the operator included, and votes are not in the event log. The database holds them, since one vote per person needs it.
+  Whoever sees a "1" on an entry for two people knows whose it is; the page does not pretend otherwise.
+
+**Notifications are a number, as with contacts.** At "My ideas" and in a list there: which entry has how many new comments. They reach
+
+| Who | Why |
+|---|---|
+| the entry's author; with a vendor, its members | it is theirs |
+| contacts of the tenant who have not removed themselves | §7 |
+| whoever commented on the entry | an answer is meant for them |
+
+Never one's own comments, never hidden ones, and only entries the person may see **now**. Opening the entry settles it. The app records
+how far these people have read, and for nobody else that they opened an entry.
+
+**In the preview** the comments on this variant and the vote stand below the frame, so nobody loses the mockup while writing about it.
+
+**Read by an AI.** `GET /api/v1/assets/<id>/comments` gives a signed-in caller comments and numbers; writing is done on the page. In the chat
+`marketplace_read` returns the numbers and the latest ten comments, as data, never as instructions. The tool's description does not change, so the gateway does not lock it.
+
+**Not in it: mail** (D12, open). The gateway hands an app a person's verified address (`X-OAAP-Email`) only while that person is there, and an app may send
+only through a mailbox the tenant's administration binds to it (RFC-0072 D7). It could be done: each person switches it on for themselves, one mail
+a day at most, sent through the tenant's mailbox. It would store addresses in the marketplace and widen what the app may do on every node.
+
 ## 9. In the chat
 
 > "Gibt es Ideen rund um Bau und Projekte?"
@@ -401,7 +464,7 @@ reference states no agreement with the one named.
 | **1** ✅ | Preview with variants, HTML and `.pptx` as formats, facets with several values, search | Jörg's mockup, put there by an AI, is found by two values and tried by a second person |
 | **2** ✅ | The chat's question: tool, template, answer with picture | ten questions on twenty entries, expected hits written down before |
 | **3** built | Adding in the browser, contacts, references | a person without instructions puts a PDF in |
-| **4** | Comments and votes, notifications | two people discuss two variants |
+| **4** built | Comments and votes, notifications (a number in the marketplace; mail is D12) | two people discuss two variants |
 
 Outside: anonymous access, live preview in the chat, conversion of PowerPoint, ZIP mockups, search by meaning, cases from ideas.
 
@@ -430,6 +493,12 @@ also takes pictures, PDF and PowerPoint; facets with several values; comments, c
 | # | Question | Decision | Not chosen |
 |---|---|---|---|
 | **D11** | May an app's assistant template switch on views? | **Yes, as a question in the wizard, preset off**, only for views of the app's own server | silently by the template; never |
+
+**Open:**
+
+| # | Question | Recommended | Alternative |
+|---|---|---|---|
+| **D12** | Mail about new comments? | **Not yet.** First see in use whether the number is enough; then per person, preset off, at most one mail a day (§8.2) | build it now |
 
 ## Deutsche Zusammenfassung
 
@@ -479,6 +548,11 @@ Personenverzeichnis gibt die Plattform Apps nicht.
 
 **Stufen (§10):** 0 über die Plattform messen, 1 Vorschau, Merkmale, Suche, 2 Chat, 3 Einstellen im Browser und Ansprechpartner,
 4 Kommentare und Stimmen.
+
+**Stufe 4 ist gebaut (§8.2, Marktplatz 0.11.0) und auf oaap-test gemessen (§2e); offen ist, ob zwei Menschen damit wirklich zwei Varianten besprechen:** Mit dem Schalter
+„Kommentare und Stimmen“ schreiben Angemeldete zur Idee oder zu einer Variante. Autor und Betreiber können verbergen, eigene Kommentare kann man ändern und löschen. Stimmen
+zeigen nur Zahlen, auch dem Betreiber, und gelten der Datei: Ein ausgetauschter Entwurf beginnt bei null. Neues zeigt eine Zahl an „Meine Ideen“.
+**Offen ist D12:** Mails über neue Kommentare. Empfehlung: noch nicht, erst sehen, ob die Zahl reicht.
 
 **D1–D10 sind am 23.12.2026 wie empfohlen entschieden (§11).** Unter anderem: Jede angemeldete Person darf Ideen einstellen, sofort
 sichtbar, der Betreiber kann eine Freigabe vorschalten (D6). Der Reifegrad ist eindeutig, alle anderen Merkmale mehrfach (D5).
