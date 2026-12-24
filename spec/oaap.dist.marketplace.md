@@ -1,7 +1,7 @@
 # oaap.dist.marketplace — Digital Assets with Channels, Visibility and Entitlements
 
 - **ID:** `oaap.dist.marketplace`
-- **Version:** 0.6 (RFC-0077 §17.5: the operator's limit for reading raw text from other sites, §6d); 0.5 (RFC-0077 §17:
+- **Version:** 0.7 (RFC-0161 stage 3: the asset type `oaap-content`, §6b); 0.6 (RFC-0077 §17.5: the operator's limit for reading raw text from other sites, §6d); 0.5 (RFC-0077 §17:
   quality gate, readable formats, error reports, §6d); 0.4 (RFC-0077 §16: vendors, entries with drafts and editions, the public
   read API, the switch for public pages, §6c); 0.3 (RFC-0077 §15.8/§15.9: landscapes and categories, the
   asset type `oaap-profile`, texts per language, the secret gate, review with
@@ -191,6 +191,11 @@ user with an API key):
   and grant or revoke entitlements for it, in the channels it may publish
   into. Visibility stays the operator's.
 
+**Content packages (0.7, RFC-0161 stage 3).** Asset type `oaap-content`: a ZIP as `oaap.apps.runtime` 2.55.2 describes it. Id,
+version, title and summary come from `oaap-content.json`. The marketplace checks the form of the package and of each content,
+and the secret gate reads every file. It names the contents with their types on the page and does not judge a body; the node
+checks again on upload. A type the marketplace does not know is no reason to refuse.
+
 ## 7. Security
 
 - Nothing uploaded is executed or unpacked to disk.
@@ -257,6 +262,9 @@ Grenze. Darüber fehlt die Adresse, der Abruf antwortet `413`, der Download geht
 Befund sofort; sonst wartet sie, und die Antwort nennt die Befunde. Markdown, YAML, JSON, SVG und Text sind
 dargestellt und roh lesbar und werden beim Hochladen geprüft. SVG nur ohne aktive Inhalte. Leser melden Fehler,
 ohne Anmeldung nur, wenn der Betreiber es erlaubt; der Urheber beantwortet sie, ohne den Namen zu sehen.
+
+**0.7 (Inhaltspakete):** Neuer Typ `oaap-content`: ein ZIP mit Flows, Prozessen und Vorlagen ohne eigene App. Kennung und
+Texte kommen aus dem Paket, die Seite nennt die Inhalte. Eingerichtet wird im Portal des Mandanten, nach einer Vorschau.
 
 **0.4 (Einträge von Urhebern):** Ein Urheber pflegt nur seine Einträge. Entwürfe sind nirgends öffentlich,
 Fassungen unveränderlich. Ohne eigenes Recht zum Veröffentlichen wartet alles auf den Betreiber. Die

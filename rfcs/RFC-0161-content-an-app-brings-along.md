@@ -1,6 +1,6 @@
 # RFC-0161: Content — Flows, Templates and Other Working Pieces an App or a Tenant Brings Along
 
-- **Status:** **Accepted (2026-12-24)** — D1–D11 as recommended (§12). Stage 1 built and measured on `oaap-test` (2026-12-24, §11.1); stage 2 built and measured the same day (§11.2); stage 3 not built.
+- **Status:** **Accepted (2026-12-24)** — D1–D11 as recommended (§12). Stage 1 built and measured on `oaap-test` (2026-12-24, §11.1); stage 2 built and measured the same day (§11.2); stage 3 built and measured the same day (§11.3).
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the need. Rolling out content through our market; a Node-RED flow could be part of an application, like a
@@ -294,6 +294,31 @@ script, and the operator granted MQTT on the console:
   The instance's name had to be typed with the tenant in front; the short name is enough now.
 - Not measured: a move between two nodes; setting up the assistant in the second tenant (it had no gateway).
 
+### 11.3 Stage 3 as built (2026-12-24)
+
+Normative text: `oaap.apps.runtime` 2.55.2, `oaap.core.tenant` 2.13 (1.42), `oaap.dist.marketplace` 0.7. What the design left open:
+
+- **A package brings no recipe** (§7.3 said „if needed“). A recipe can touch other apps, and this one would come from a
+  stranger, by upload. The node makes it from the contents: one need per app, one step per content, equal values asked once.
+- **Its contents are the tenant's own contents**, grouped. All rules of stage 2 hold; the group comes, changes and leaves as a whole.
+- **Names of types are data** (`content-types.json`), not code. Only the assistant template stays known, because a page opens it.
+- **A process has versions that never change.** A new state becomes the next version, running cases stay on theirs. Undo
+  withdraws a version no case uses, otherwise it stays and the run says so.
+- **A value stays text.** `${NAME}` in a model is escaped for XML; a value cannot add a step.
+
+**Measured on `oaap-test` (2026-12-24)**, one tenant, through the pages:
+
+- Package with a flow and a process checked in to the marketplace, downloaded as tenant_admin, byte for byte the same, uploaded,
+  preview, set up in five seconds. The flow answered with its value; the process stood there, a value with `&` and `<` intact.
+- Without the operator's permission for flows the whole package could not be set up.
+- 1.1.0: „neuer Stand vorhanden“, both replaced, undo brought both back to 1.0.0. With a case on the process, undo removed the
+  flow, kept the process and named the reason.
+- Baits: a package with a recipe is refused by the marketplace and by the node; a content of a package cannot be deleted alone.
+- **Found by measuring:** the marketplace told people to paste the link into a package catalog, which does not take this type.
+  The page now says what to do.
+- Only in tests: archive bombs, links, paths, a version published by a person, a process started by a timer.
+- Not measured: a second node; a package that calls a destination.
+
 ## 12. Decisions
 
 **Decided 2026-12-24 (Jörg): D1–D11 as recommended („Ja, angenommen“).** The alternatives stay as the record of what was not chosen.
@@ -364,7 +389,8 @@ bei zwei Kopien derselben Seite zeigt.
 **Stufen:**
 1. Flow und Einrichtung kommen mit der App; die Halle zieht nach `oaap-apps` und ist der erste Fall.
 2. Eigene Vorlagen des Mandanten, auch für Assistenten. **Gebaut und gemessen am 24.12.2026.**
-3. Inhaltspakete im Marktplatz und Prozesse als zweiter Typ.
+3. Inhaltspakete im Marktplatz und Prozesse als zweiter Typ. **Gebaut und gemessen am 24.12.2026.** Ein Paket bringt keine
+   eigene Einrichtung mit, der Knoten macht sie selbst: Eine fremde Einrichtung könnte sonst andere Apps ändern.
 
 **Stufe 2 in Kürze.** Unter „Einrichten“ gibt es jetzt „Eigene Inhalte“: eine Datei hochladen oder einen Reiter aus Node-RED
 oder einen Assistenten als Vorlage speichern, in einem anderen Mandanten wieder hochladen und dort einrichten. Ein gespeicherter

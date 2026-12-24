@@ -1,7 +1,7 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.41 (1.41: **a tenant's own content** -- the generated recipe `eigen-<id>`, the right `content:<type>` -- 2.13, RFC-0161 stage 2; reference 0.1.560). 1.40 (1.40: **an app brings its own setup recipe** -- never free, released per tenant; the recipe item `content`, the step `instance.rights` and `app.config` with `address_of` -- 2.13, RFC-0161 stage 1; reference 0.1.557). 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
+- **Version:** 1.42 (1.42: **a content package** -- the generated recipe `eigenpaket-<id>` -- 2.13, RFC-0161 stage 3; reference 0.1.561). 1.41 (1.41: **a tenant's own content** -- the generated recipe `eigen-<id>`, the right `content:<type>` -- 2.13, RFC-0161 stage 2; reference 0.1.560). 1.40 (1.40: **an app brings its own setup recipe** -- never free, released per tenant; the recipe item `content`, the step `instance.rights` and `app.config` with `address_of` -- 2.13, RFC-0161 stage 1; reference 0.1.557). 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
   never ticked beforehand: may the chat show the app's views; 2.x, RFC-0158 D11, reference 0.1.552). 1.38 (1.38: **the front and the portal name from the portal** -- the tenant settings' page *Adressen*: the tenant_admin for the own tenant, the server_admin for any other but the default tenant, through the host worker, which decides the tenant from the actor's record and runs the same functions as the CLI; the instances that stop or start being the front are restarted there; the tenant's health page names the front -- 2.4.2, RFC-0115 §18 stage 2, reference 0.1.523). 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
@@ -1515,6 +1515,9 @@ made for apps that were installed by hand.
   Upload, save, download and delete are the `tenant_admin`'s own and need
   no release. Withdrawing the type stops new runs; what was set up stays,
   and undo stays possible. Each change stands in the tenant's log.
+  A **content package** (1.42, `oaap.apps.runtime` 2.55.2) gives one such
+  recipe for all its contents, `eigenpaket-<id>`; the `tenant_admin` may run
+  it when every type in it may be run.
 - **Templates an app brings, stage 3b (1.26, RFC-0119 stage 3b, D13).** The
   view of an app's template may carry `"writes": {"<tool>": "{<param>}", ...}`
   -- writing tools of the app's own server, each with its own parameter of
