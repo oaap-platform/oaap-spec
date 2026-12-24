@@ -1,7 +1,7 @@
 # oaap.ai.assistants — Assistants: a View, a Prompt and a Model Name, Without Rights
 
 - **ID:** `oaap.ai.assistants`
-- **Version:** 0.13 (0.13: RFC-0102 stage 1: optional field **`inputs`** -- four switches for what a person may put into a message besides text, all off when absent; §2e; additive, the gateway is updated before the chat; reference chat 0.40.0, mcp-gateway 0.60.0. 0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
+- **Version:** 0.14 (0.14: RFC-0102 stage 2: `inputs.images` and `inputs.photos` take effect -- pictures in a message, where they are kept, what the model gets of them, §2f; after a picture a grant does not count, as after a scan; no change of the format; reference chat 0.41.0, ai-gateway 0.20.9. 0.13: RFC-0102 stage 1: optional field **`inputs`** -- four switches for what a person may put into a message besides text, all off when absent; §2e; additive, the gateway is updated before the chat; reference chat 0.40.0, mcp-gateway 0.60.0. 0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
   RFC-0075 D2). 0.2 (RFC-0074 stage 3: visibility and confirmation enforced by the
   chat app `apps/chat` 0.2.0, §2; the confirmation reaches the gateway as
   `X-OAAP-Confirmed`, §5). 0.1 (RFC-0074 stage 1: the format, the rule "no rights", the
@@ -219,6 +219,39 @@ never part of it.
   message. A tile the person presses is their own act and keeps its rules
   (§2d).
 
+## 2f. Pictures (0.14, RFC-0102 stage 2)
+
+- **Two switches, one kind of data.** `images` offers choosing, pasting and
+  dropping a picture, `photos` the camera of the device. The upload names which
+  of the two it was, and the server checks that switch. It cannot see whether a
+  picture really came from the camera: the difference is a convenience, that a
+  picture is allowed at all is enforced.
+- **Nothing leaves the device before the person sends.** The page prepares the
+  picture: at most 2,048 pixels on the longer side, drawn anew, so location and
+  other metadata are gone. An SVG, a GIF or whatever else the browser can show
+  is sent as the drawn picture, never as the file. The original is not kept.
+- **The server trusts none of it.** It accepts PNG, JPEG and WebP by their
+  bytes, reads the structure to its end, drops every part that is not picture
+  data (metadata, comments, anything after the end), and refuses the rest with a
+  sentence: animated, above 2,048 pixels, above 1.25 MB, not what it claims.
+- **At most four pictures per message.** The record at the message is `{id,
+  name, kind, type, size, width, height, light}`; `id` is `sha256:<hex>` of the
+  stored bytes, `name` is shown and never decides anything.
+- **Scope is the person and the conversation.** Another person gets `404`. The
+  response carries `Content-Security-Policy: sandbox` and `nosniff`. Pictures go
+  with their conversation; what no message names is swept at the next upload
+  and at the start of the app. A person has 200 MB (setting `CHAT_FILES_MB`).
+- **Only a model that sees.** The AI gateway must say `oaap_vision: true` for
+  the name; unknown means no. The page says so at the button, before a picture
+  is chosen, and names a model that would do within the conversation's light.
+  The server asks again with every message and never sends a picture elsewhere.
+- **What the model gets:** the pictures of the last two messages that carry
+  any. Older ones, and all of them once the switch is off or the model does not
+  see, become a line with the name. The pictures are marked as something the
+  person sent, not as an instruction.
+- **After a picture a grant does not count,** for the reason and as long as
+  after a scan (§2e): a picture can contain sentences too.
+
 ## 3. The exchange file
 
 ```json
@@ -309,6 +342,18 @@ never keeps one beyond the request that brought it.
    grant for the tool, a changing call in a conversation with a code still
    asks (bait: the door records no call before the click); in another
    conversation it runs under the grant.
+11. (0.14) Pictures. Without the switch an upload and a message naming a
+   picture uploaded earlier are refused. An HTML file named `bild.png`, a PNG
+   header followed by HTML, an SVG, an animated picture and one above 2,048
+   pixels are refused; a picture above the size limit is refused with its body
+   unread. A JPEG with a location and a PNG with a text chunk, sent past the
+   page, are stored without them. Another person gets `404` for the picture's
+   address, also after uploading the same bytes. With a model whose
+   `oaap_vision` is not `true` the message is refused before any call of the
+   model, and nothing is stored in the history. Pictures of the last two
+   messages that carry any reach the model, older ones as a line. With a grant
+   for the tool, a changing call after a picture still asks. Deleting the
+   conversation deletes its pictures.
 
 The reference reading is `oaap-apps/lib/assistants` (copies in `apps/chat`
 and `apps/mcp-gateway`), tested in both apps.
@@ -435,3 +480,14 @@ weiter. Einen Code liest das Gerät, ins Gespräch geht nur sein Text, für das
 Modell als Daten gekennzeichnet. In einem Gespräch mit Code gelten Freigaben
 nicht für Aufrufe der KI: Was etwas ändert, fragt jedes Mal. Zuerst das MCP-Gateway aktualisieren
 (ab 0.60.0), dann den Chat (ab 0.40.0).
+
+## Deutsche Zusammenfassung (0.14, RFC-0102 Stufe 2)
+
+Die Schalter Bilder und Fotos wirken. Ein Bild bleibt auf dem Gerät, bis die
+Person sendet; vorher wird es verkleinert und neu gezeichnet, ohne Standort.
+Der Server prüft es noch einmal am Inhalt und entfernt, was nicht zum Bild
+gehört. Sehen kann es nur die Person selbst, und mit dem Gespräch verschwindet
+es. Ans Modell geht es nur, wenn das KI-Gateway „versteht Bilder“ sagt, und nur
+aus den letzten zwei Nachrichten mit Bildern. Nach einem Bild fragt der Chat wie
+nach einem Scan vor jeder Änderung, auch bei einer Freigabe. Ob ein Bild wirklich
+aus der Kamera kommt, kann der Server nicht erkennen.
