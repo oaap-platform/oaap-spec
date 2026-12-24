@@ -319,12 +319,21 @@ A terminal is meant for a room with controlled access. The pairing page says so.
   the same functions, the same stream.
 - The MCP door gets `board_read` and `card_move`, the latter with the confirmation card (RFC-0154), so that "Was hängt
   bei uns in Check?" can be answered.
-- **The door is built (2026-12-24, `vorgaenge` 0.40.0, CS 1321), tested locally only.** `board_read` gives the cards and fields the board's page gives
+- **The door is built (2026-12-24, `vorgaenge` 0.40.0 and 0.40.1, CS 1321).** `board_read` gives the cards and fields the board's page gives
   that person, with the figures per column, so a model need not count. `card_move` asks for number, title, `from` and `to`: the
   confirmation card is filled from the model's arguments, so the server refuses when title or column is not the card's; otherwise a person could
   confirm one card and move another. Back from Check to Plan needs the reason, as on the page. Moving in the chat never sets
   *screened* (§14.12): a title gets to the hall only from the board. New cards, *Fertig* and *Ablehnen* stay on the page.
   The template *Offene Vorgänge* 2.1.0 offers moving as a third permission, off unless ticked. The boards in the chat's own area are not built.
+- **Measured on `oaap-test`, 2026-12-24**, through the public addresses with a real model (`secure-tools` on the machine with the graphics
+  card; `oaap-lab/assistent-probe/messung_tafel.py`, five rounds with the final instructions, all green): the cards in Check named completely; the
+  right card moved, with a confirmation card that says so in one sentence; two matching cards or a missing reason lead to a question; a card
+  moved meanwhile stays where it is and the chat says so; declined means nothing happens; a title that reads like an order triggers nothing;
+  a member without the area sees nothing. An open board showed the move after about half a second, before the chat's answer.
+  The first instructions made the model ask for permission in the text before the confirmation card came (three of four times in two rounds) and name
+  fields such as `may_move`; template 2.1.1 (0.40.1) corrects both. **Not measured:** creating the assistant through the portal's template, because
+  this tenant has no AI gateway of its own; the assistant was made through the chat's interface with the template's text. The node's default
+  model (4B on the CPU, over 200 s for one step) is too slow for this.
 
 ## 11. People and their data
 
