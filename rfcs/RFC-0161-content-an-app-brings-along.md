@@ -262,7 +262,9 @@ the node (the public store does not carry them yet):
 - Baits: foreign content id, over 1 MB, a secret: the app is installed, the content is refused with the reason. Without release
   the tenant_admin does not see the recipe and cannot run it. A type nobody receives: only in the test, not on the node.
 - Found on the way: „Beim Betreiber anfragen“ listed recipes that apps of **other** tenants had brought. Now only one's own.
-- Not measured: a conversation with a model in the new tenant (it had none), and the installation from the public store.
+- After the push, with reference 0.1.557: the same from the **public store** in the emptied tenant, everything set up, the hall
+  answered.
+- Not measured: a conversation with a model in the new tenant (it had none).
 
 ## 12. Decisions
 
