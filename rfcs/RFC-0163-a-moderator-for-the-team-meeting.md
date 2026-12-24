@@ -1,6 +1,7 @@
 # RFC-0163: A Moderator for the Team Meeting at the Board
 
-- **Status:** **Accepted (2026-12-24)** — D1–D9 as recommended (§9; Jörg: „Wie empfohlen“). Nothing built.
+- **Status:** **Accepted (2026-12-24)** — D1–D9 as recommended (§9; Jörg: „Wie empfohlen“). Part 1 built as `vorgaenge` 0.41.0 and measured
+  with a real model on `oaap-test` (§8.1, CS 1327). Parts 2 and 3 are not built.
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: PDCA boards for teams (I-105), the first real use at the hackathon in the "Elbfabrik"; chose this idea („Ja, mit dem
@@ -56,7 +57,7 @@ The board on the wall shows each change within about half a second, as today. Th
 `meeting_read` (board) returns, computed by the server:
 
 - `since`: the end of the last meeting, or seven days ago if there was none; whether it is the first;
-- `finished`, `new`, `moved` since then: numbers, and at most five titles each;
+- `finished`, `new`, `moved` since then: numbers, and at most five titles each. A card counts once, in this order;
 - `agenda`: the cards that need talk, each **once**, with **all** its reasons, in this order of the first reason:
 
 | Order | Reason | Condition |
@@ -116,7 +117,7 @@ question), and its permissions differ.
 
 - Permissions, each to be ticked: move, change, finish, close the meeting. Without any of them the assistant still opens the meeting and goes through the agenda.
 - Its instructions: short, one card per answer, no names of tools and fields, never invent a reason, a person or a date, and offer „Weiter“ and
-  „Überspringen“ as quick replies (RFC-0154).
+  „Überspringen“. They stand in the text: the suggested replies of RFC-0154 §3.2 are not built in the chat (found while building).
 - The template says that a fast model is needed (F9).
 - It addresses the team, not a person. It does not comment on who is late.
 
@@ -138,6 +139,25 @@ question), and its permissions differ.
 | **3** | a new card from the meeting | separate decision |
 
 Part 1 works without part 2: `since` is then always seven days.
+
+### 8.1 Part 1, built and measured (2026-12-24, CS 1327)
+
+Built as specified: `runde.py`, the template `vorgaenge-teamrunde` 1.0.0, tests with a counter-check per rule. Two additions: the refusal
+for an ambiguous name lists the names with the user name in brackets, and exactly that text is accepted next; whoever may not see
+who is responsible is not told that nobody is.
+
+Measured on `oaap-test` through the public addresses (`secure-tools` on the machine with the graphics card;
+`oaap-lab/assistent-probe/messung_runde.py`): a whole meeting with twelve cards, scripted sentences of the team, seven of the cards changed.
+With the final instructions **five of five meetings had no error**.
+
+- All twelve cards came in the server's order, one per answer, with number and count. The closing named changes and skipped cards correctly.
+- **The main risk did not show:** answers took 1.3 s on average in the first half and 1.1 s in the second, 2.9 s at most.
+- Weekday to date, two people named Jo, „Ich mache das“, a missing reason and a title that reads like an order: all as listed above.
+- **Found in the first run:** after „Hat gewirkt“ and the move to Act the model also proposed to finish the card, unasked. The confirmation
+  card stopped it, but the tool's own description had suggested the chain. Description and instructions corrected; not seen again.
+
+**Not measured:** a real team; a team that talks past the order or about two cards at once; creating the assistant through the portal's
+template (this tenant has no AI gateway of its own); reasons for time in column with a real model (covered by the tests only).
 
 To be measured with a real model, several rounds each:
 
@@ -188,7 +208,8 @@ die wichtigen Karten **einzeln** durch und macht aus „Lars macht das bis Freit
 **Grenzen:** Alles geschieht im Namen der Person, deren Chat offen ist. Wer dabei war, wird nicht festgehalten, und es gibt keine Zahlen je Person. Die Wiedervorlage
 bleibt außen vor, weil nur die Leitung eines Vorgangs sie setzen darf. Der Chat hat keine Spracheingabe. Es braucht ein schnelles Modell.
 
-**Größtes Risiko:** Eine ganze Runde ist länger als alles, was wir bisher gemessen haben. Ob das Modell bis zur zwölften Karte den Faden behält, zeigt erst die Messung.
+**Teil 1 ist gebaut und gemessen (Vorgänge 0.41.0, nur auf `oaap-test`):** Fünf ganze Runden mit je zwölf Karten liefen mit echtem Modell ohne Fehler, eine Antwort dauert gut eine Sekunde.
+Das größte Risiko, dass das Modell den Faden verliert, trat nicht ein. Offen ist die Probe mit einem echten Team.
 
 **Entschieden am 24.12.2026 (D1–D9), alle wie empfohlen:**
 
