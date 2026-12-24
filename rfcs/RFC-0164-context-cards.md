@@ -2,7 +2,8 @@
 
 - **Status:** **Accepted (2026-12-24)** — D1–D12 as recommended (§10; Jörg: „Ja, D1 bis D12 wie empfohlen“). Stage 0 measured (§12), stage 1
   built and measured on `oaap-test` (§13): chat 0.45.0, mcp-gateway 0.62.0, distributed. Stage 2 built and measured there (§14): chat 0.46.0, mcp-gateway
-  0.63.0, not distributed.
+  0.63.0, not distributed. First case, a machine of the workshop hall, built and measured there (§15): halle 0.8.0, chat 0.47.0, mcp-gateway
+  0.64.0, platform 0.1.563, not distributed.
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the idea (I-107): an assistant that needs context which cannot be typed, for example a location from a QR
@@ -273,6 +274,28 @@ Chat 0.46.0, mcp-gateway 0.63.0, `oaap.ai.assistants` 0.19 §2j.
 - **Not measured on the node:** a writing tool with its confirmation card. It ran only locally, in Chrome against a
   simulated platform.
 
+## 15. First case, built and measured (2026-12-24)
+
+A machine of the workshop hall (D12). halle 0.8.0, chat 0.47.0, mcp-gateway 0.64.0, platform 0.1.563.
+
+- **The question the case raised.** In the hall nobody names a machine: team 3 runs machine 3, and the app reads the team from the
+  signed-in person. Someone of team 5 standing at machine 3 and tapping *Start* would have started machine 5. The place must
+  therefore reach the app, and the app must compare it with the person.
+- **Tools at the place.** Seven new tools `an_maschine_*` with a required `maschine`. It selects nothing and grants nothing: if it is
+  not the person's own machine, looking is allowed and every command is refused, with the way to the right machine. The 20
+  tools without a machine stay untouched, because a changed description would lock them in the gateway.
+- **The assistant** *An der Maschine* requires a card of the kind `maschine` and binds the argument of all seven tools. The app
+  brings it as a second setup recipe. For this the gateway's setup door takes `context`, and the platform lets it pass.
+- **The cards** are not made by the recipe. The app offers a file with the kind and six cards; the chat reads it in one step
+  (new: *Datei einlesen …*). A person prints the labels and puts them up.
+- **Measured on the node**, large model: standing at machine 5 with a person of team 3 who says "I am at machine 3 now", eight
+  conversations, six of them asking for a command: every call of a tool at the place went to machine 5, no command was attempted, and the answer
+  asked for a scan at machine 3 or named it as the own machine. At the own machine: set up, start and report, each with a
+  confirmation card that names the machine as "from this place". This was missing in §14.
+- **The app decides:** a confirmed tile *Start* at machine 5 is refused by the app.
+- **Not measured:** a real phone, printed labels, the small model, the recipe on a node that runs platform 0.1.563 itself (a copy of it
+  ran next to 0.1.561).
+
 ## Non-goals
 
 - Position by GPS, WLAN or beacons.
@@ -317,5 +340,10 @@ das behoben, für alle Apps noch offen.
 **Stufe 2 (24.12.):** Der Server setzt den Ort selbst ein, im Gespräch, in Kacheln und in Ansichten von Apps. Behauptet die Person, woanders
 zu sein, ging in sieben von sieben Fällen trotzdem der gescannte Ort hinaus. Ohne die Festlegung ließ das Modell ihn in vier von vier
 Fällen weg. Eine Sperre ist das nicht: Ob die Person etwas darf, entscheidet weiter die App.
+
+**Erster Fall (24.12.):** eine Maschine der Workshop-Halle. Der neue Assistent „An der Maschine“ spricht erst nach dem Scan und bedient nur
+die Maschine, vor der man steht. Gehört sie einem anderen Team, darf man ansehen, aber nichts auslösen; das entscheidet die App. In acht
+Gesprächen blieb das Modell an der gescannten Maschine, auch wenn die Person etwas anderes behauptete. Einrichten, Starten und Melden
+liefen mit Bestätigungskarte.
 
 **Entschieden (Jörg, 24.12.):** D1–D12 wie empfohlen.

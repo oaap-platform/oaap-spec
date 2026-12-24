@@ -1,7 +1,7 @@
 # oaap.core.tenant — Account and Tenant, the Boundary of Belonging
 
 - **ID:** `oaap.core.tenant`
-- **Version:** 1.42 (1.42: **a content package** -- the generated recipe `eigenpaket-<id>` -- 2.13, RFC-0161 stage 3; reference 0.1.561). 1.41 (1.41: **a tenant's own content** -- the generated recipe `eigen-<id>`, the right `content:<type>` -- 2.13, RFC-0161 stage 2; reference 0.1.560). 1.40 (1.40: **an app brings its own setup recipe** -- never free, released per tenant; the recipe item `content`, the step `instance.rights` and `app.config` with `address_of` -- 2.13, RFC-0161 stage 1; reference 0.1.557). 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
+- **Version:** 1.43 (1.43: an `assistant` item may carry `context`, the place it asks for -- it passes as it is, like `panel`; an app's recipe then names an MCP gateway from 0.64.0 -- 2.13, RFC-0164 §15; reference 0.1.563). 1.42 (1.42: **a content package** -- the generated recipe `eigenpaket-<id>` -- 2.13, RFC-0161 stage 3; reference 0.1.561). 1.41 (1.41: **a tenant's own content** -- the generated recipe `eigen-<id>`, the right `content:<type>` -- 2.13, RFC-0161 stage 2; reference 0.1.560). 1.40 (1.40: **an app brings its own setup recipe** -- never free, released per tenant; the recipe item `content`, the step `instance.rights` and `app.config` with `address_of` -- 2.13, RFC-0161 stage 1; reference 0.1.557). 1.39 (1.39: **a template asks for the app's views** -- an app's assistant template may put one yes/no before the tenant_admin,
   never ticked beforehand: may the chat show the app's views; 2.x, RFC-0158 D11, reference 0.1.552). 1.38 (1.38: **the front and the portal name from the portal** -- the tenant settings' page *Adressen*: the tenant_admin for the own tenant, the server_admin for any other but the default tenant, through the host worker, which decides the tenant from the actor's record and runs the same functions as the CLI; the instances that stop or start being the front are restarted there; the tenant's health page names the front -- 2.4.2, RFC-0115 §18 stage 2, reference 0.1.523). 1.37 (1.37: **the tenant's front** -- `front` names an instance whose app offers it (manifest 0.33); the tenant's address and its domain's apex show that instance, served; the place answers at `<portal name>.<address>`, always; `portal_name` (default `portal`) with former names for the rename grace, reserved as instance names; `oaap tenant front|portal-name`, log `tenant.front` -- 2.4.2, RFC-0115 §18, reference 0.1.522). 1.36 (1.36: **a node-wide event is one event** -- the reboot entries filed in every tenant's log carry `scope: "node"` and one `event` id; the node's health page shows them once as the *node log*, the operator's overview of all logs shows them as one row "alle Mandanten (n)"; each tenant's log keeps its line, nothing is rewritten -- 1.7.1, Vorprüfung V12, reference 0.1.519). 1.35 (1.35: a recipe's need may say **`or_destination`** -- met by a
   destination another need's instance has bound, the chat's `ki` instead of an AI gateway
   -- 2.13, Vorprüfung V28, reference 0.1.515). 1.34 (1.34: **a team's first owner into its realm group** -- the connector's
@@ -1463,6 +1463,14 @@ made for apps that were installed by hand.
   *Assistenten* shows the platform's cards first, then those of the apps,
   marked "von der App …". Reference 0.1.342: `vorgaenge` 0.18.0 brings
   `vorgaenge-ueberblick` 1.0.0.
+
+- **Trees that pass as they are (1.43).** Two fields of an `assistant` item
+  are trees and reach the gateway unchanged, without parameters: `panel`
+  (RFC-0160) and `context` (RFC-0164, which kinds of card the assistant
+  wants and which tool arguments they fill). The platform checks only that
+  each is an object of at most 16 KB without a field that names a secret;
+  the gateway judges the content. An app's template or setup recipe with
+  `context` needs `min_version` 0.64.0 or newer at its MCP gateway.
 
 - **An app's setup recipe (1.40, RFC-0161 section 7.2).** Manifest 0.38
   `setup_recipes`. Unlike an assistant template it may touch other apps,
@@ -3025,6 +3033,11 @@ Mitgliedschaft, nur in `/Teams/…`, nur für eine Person, die es im Realm gibt,
 erkannt an ihrer Bindung, nie über den Namen; nichts wird entfernt. Klappt es
 nicht, bleibt das Team und der Grund steht dabei. Weitere Mitglieder pflegt
 der Mandanten-Admin im Realm.
+
+## Deutsche Zusammenfassung (1.43 — ein Assistent, der seinen Ort verlangt, RFC-0164)
+
+Ein Rezept darf am Assistenten jetzt auch `context` nennen: welche Karten er verlangt und welche Felder sie füllen. Die Plattform
+reicht das unverändert weiter, wie das Bedienfeld. Das MCP-Gateway muss dafür mindestens 0.64.0 sein.
 
 ## Deutsche Zusammenfassung (1.41 — eigene Inhalte eines Mandanten, RFC-0161 Stufe 2)
 
