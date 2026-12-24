@@ -543,6 +543,30 @@ also in Firefox. Neither model on `oaap-test` has `oaap_context` set, so the lim
 of 40,000 applies there; for a small model an operator should enter it. Open: PDFs
 from Word, Safari, the Android phone.
 
+**Set while building stage 4 (2026-12-24), chat and vorgaenge 0.43.0:**
+- Every attachment is an entry of its own in the history of the case, not a
+  part of a comment. Who may comment may add one; „internal“ works as for
+  comments. An attachment of the reporter answers a query like a comment.
+- Limits: 10 MB per file, 2 MB for a text, 40 attachments and 50 MB per case, ten
+  per report. They are fixed for now, not a tenant setting.
+- In a case a **PDF itself** can be added, on the case page. It is only offered
+  as a download, never opened in the page. From the chat its text comes (D23).
+- What a file is decides one shared module (`lib/filecheck` in `oaap-apps`), so
+  the hash stays the same on the way.
+- HTML and other text is stored as text; the download name gets the ending of the
+  checked type („x.html.txt“).
+- A model that reads a case (MCP door, specialist) gets name, type and size, not
+  the content.
+- An attachment cannot be taken back by the person; it goes with Q6 (D8).
+- The preview shows CSV and JSON as text, not as a table.
+
+**Measured on `oaap-test` (2026-12-24), with chat and vorgaenge 0.44.0 (stages 4 and 5), real path, one
+run each:** Without a tick nothing travels; with one tick exactly that picture
+arrived in the case and is shown there. The token of another person 403, other
+bytes 400, a second use 410. Chrome: no CSP violation on chat and case page. The
+database of 378 cases was unchanged after the update. Not measured: phone,
+Safari, a large PDF over the edge.
+
 Spec changes:
 - `oaap.ai.assistants` (the field `inputs`; §2c: attachments in "not
   satisfied");
