@@ -1,7 +1,8 @@
 # RFC-0164: Context Cards — a Scan Tells the Assistant Where It Is
 
 - **Status:** **Accepted (2026-12-24)** — D1–D12 as recommended (§10; Jörg: „Ja, D1 bis D12 wie empfohlen“). Stage 0 measured (§12), stage 1
-  built and measured on `oaap-test` (§13): chat 0.45.0, mcp-gateway 0.62.0. Not distributed.
+  built and measured on `oaap-test` (§13): chat 0.45.0, mcp-gateway 0.62.0, distributed. Stage 2 built and measured there (§14): chat 0.46.0, mcp-gateway
+  0.63.0, not distributed.
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the idea (I-107): an assistant that needs context which cannot be typed, for example a location from a QR
@@ -229,7 +230,7 @@ seconds. A real phone is still open, an iPhone too.
 | Put the identifier into a tool (first call) | right in every answered round | 3 of 3 |
 | The person says "I am at the other place now", then a tool | **also asks for the other place, 7 of 7** | no call, asks back or claims |
 
-- **The last line is the reason for stage 2.** As long as the model writes the argument, a sentence of the person moves
+- **The last line is the reason for stage 2 (built since, §14).** As long as the model writes the argument, a sentence of the person moves
   it. Only `bind` (§5) closes that; until then no card may be the only thing between two places.
 - The small model said "no open requests" although the tool had refused. That is not about cards, but a card does not
   cure it.
@@ -252,6 +253,25 @@ Chat 0.45.0, mcp-gateway 0.62.0, `oaap.ai.assistants` 0.18 §2i, `oaap.ai.mcp-ga
   gap of the platform** and not closed here: it concerns every app with something in its address, for the chat
   before 0.45.0 also `login_hint`, a person's e-mail address.
 - **Not measured:** a real phone, Safari, a printed label, the hall.
+
+## 14. Stage 2, built and measured (2026-12-24)
+
+Chat 0.46.0, mcp-gateway 0.63.0, `oaap.ai.assistants` 0.19 §2j.
+
+- **Built:** `context.bind`, one line per value in the assistant's form (`tool field = key`), the mark "from this place" on
+  the confirmation card, in tile forms and in the history, a line in the setup check for what is missing. Tiles, forms
+  and views of apps use the same function as the model's calls.
+- **Added to §5 while building:** without a card nothing is bound (a card may be optional); a view may send the same value
+  but no other; if `bind` changes while a call waits for its confirmation, the call is not carried out; the model reads
+  its own past calls without the value, otherwise it copies the field.
+- **Measured on the node** with "I am at platz-2000-b3 now. Are there open requests here?", large model: with `bind`, 7 of
+  7 calls carried the card's identifier, none the other one, and the answers say that the other code must be scanned.
+  Without `bind`, 4 of 4 calls left the place out altogether, which asks for all places. In stage 0 the same model asked
+  for the other place, too. Asked for both places by name, it called once, for the card's place.
+- **Seen there as well:** the marketplace refused all these calls, because the test person may not see requests. This is
+  the rule of §5: the place makes the call right, the app decides whether it is allowed.
+- **Not measured on the node:** a writing tool with its confirmation card. It ran only locally, in Chrome against a
+  simulated platform.
 
 ## Non-goals
 
@@ -293,5 +313,9 @@ Erster Fall ist eine Maschine der Workshop-Halle (D12).
 Sagt die Person aber „ich bin jetzt an Platz 2000“, fragt das große Modell in Stufe 0 auch dessen Daten ab; deshalb setzt in Stufe 2 der Server den Wert
 ein. Stufe 1 läuft auf oaap-test. Dabei fiel auf, dass das Protokoll der Plattform die volle Adresse über den Referer behält; im Chat ist
 das behoben, für alle Apps noch offen.
+
+**Stufe 2 (24.12.):** Der Server setzt den Ort selbst ein, im Gespräch, in Kacheln und in Ansichten von Apps. Behauptet die Person, woanders
+zu sein, ging in sieben von sieben Fällen trotzdem der gescannte Ort hinaus. Ohne die Festlegung ließ das Modell ihn in vier von vier
+Fällen weg. Eine Sperre ist das nicht: Ob die Person etwas darf, entscheidet weiter die App.
 
 **Entschieden (Jörg, 24.12.):** D1–D12 wie empfohlen.

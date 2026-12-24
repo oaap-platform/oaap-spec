@@ -1,7 +1,7 @@
 # oaap.ai.assistants — Assistants: a View, a Prompt and a Model Name, Without Rights
 
 - **ID:** `oaap.ai.assistants`
-- **Version:** 0.18 (0.18: RFC-0164 stage 1: optional field `context`, context cards, §2i; reference mcp-gateway 0.62.0, chat 0.45.0. 0.17: RFC-0102 stage 5: a person may keep a block of an answer as a file, and „not satisfied“ may carry kept files and the views of the round as data, §2c, §2h; no change of the format; reference chat 0.44.0, vorgaenge 0.44.0. 0.16: RFC-0102 stage 4: „not satisfied“ may carry the attachments of the round, each with its own tick, §2c; no change of the format; reference chat 0.43.0, vorgaenge 0.43.0. 0.15: RFC-0102 stage 3: `inputs.documents` takes effect -- the text of a document in a message, read on the device, how much of it the model gets, §2g; no change of the format; reference chat 0.42.0. 0.14: RFC-0102 stage 2: `inputs.images` and `inputs.photos` take effect -- pictures in a message, where they are kept, what the model gets of them, §2f; after a picture a grant does not count, as after a scan; no change of the format; reference chat 0.41.0, ai-gateway 0.20.9. 0.13: RFC-0102 stage 1: optional field **`inputs`** -- four switches for what a person may put into a message besides text, all off when absent; §2e; additive, the gateway is updated before the chat; reference chat 0.40.0, mcp-gateway 0.60.0. 0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
+- **Version:** 0.19 (0.19: RFC-0164 stage 2: `context.bind`, values of the place in tools and tiles, §2j; reference mcp-gateway 0.63.0, chat 0.46.0. 0.18: RFC-0164 stage 1: optional field `context`, context cards, §2i; reference mcp-gateway 0.62.0, chat 0.45.0. 0.17: RFC-0102 stage 5: a person may keep a block of an answer as a file, and „not satisfied“ may carry kept files and the views of the round as data, §2c, §2h; no change of the format; reference chat 0.44.0, vorgaenge 0.44.0. 0.16: RFC-0102 stage 4: „not satisfied“ may carry the attachments of the round, each with its own tick, §2c; no change of the format; reference chat 0.43.0, vorgaenge 0.43.0. 0.15: RFC-0102 stage 3: `inputs.documents` takes effect -- the text of a document in a message, read on the device, how much of it the model gets, §2g; no change of the format; reference chat 0.42.0. 0.14: RFC-0102 stage 2: `inputs.images` and `inputs.photos` take effect -- pictures in a message, where they are kept, what the model gets of them, §2f; after a picture a grant does not count, as after a scan; no change of the format; reference chat 0.41.0, ai-gateway 0.20.9. 0.13: RFC-0102 stage 1: optional field **`inputs`** -- four switches for what a person may put into a message besides text, all off when absent; §2e; additive, the gateway is updated before the chat; reference chat 0.40.0, mcp-gateway 0.60.0. 0.12: RFC-0160: optional field **`panel`** -- tiles that call a tool of the view as a button or a form, without a model; the consent word `form`; §2d, §5; additive, a reader before 0.12 refuses the field, so the gateway is updated before the chat; reference chat 0.39.0, mcp-gateway 0.59.0. 0.11: the id of a deleted assistant stays with whoever could manage it — §2a; 0.10: RFC-0132: a changing call may run under a **grant** -- one tool, in one reach (conversation, assistant, workspace), given in the confirmation, visible at every call, listed, paused or deleted by the person; deleting tools at most for one conversation; the chat sends `X-OAAP-Consent: click | grant:<scope>` with `X-OAAP-Confirmed: yes`, reference chat 0.30.0). 0.9 (RFC-0119 §6: when the gateway names **`tools_gone: all`** for an assistant -- every tool of its view came from an app that was removed -- a chat starts no conversation with it and answers a running one with "Die Werkzeuge dieses Assistenten gibt es nicht mehr", instead of letting the model answer without tools; with `some` the conversation goes on; the chat's card says it, reference chat 0.21.0, `oaap.ai.mcp-gateway` 0.36). 0.8 (RFC-0117 stage 2: an entry of an exchange file MAY carry **`from`** -- `recipe:<id>@<major>`, the template the setup door made it from; a statement for the import, never part of the assistant: a gateway strips it on import and save, §3). 0.7 (RFC-0116 D9: **`view` is optional** -- an assistant without a view talks without tools: the chat asks no MCP gateway, sends the model no tools, and a tool call the model invents reaches no door; `gateway` without `view`, and `views: true` without `view`, are refused with a sentence, §2; additive. 0.6: RFC-0101 stage 3: optional field `support_queue`, the queue of the tenant's `vorgaenge` that a "not satisfied" case of this assistant goes to, §2, §2c; additive. 0.5: RFC-0101 stage 2: a person may rate an answer or a conversation with 0–5 stars; the rating names `assistant@rev` and is kept by the gateway that keeps the assistant, §2b. 0.4: RFC-0097 stage 1: assistants **live in the tenant's MCP gateway**, next to the views they name, with numbered revisions, a state `active | inactive` and the usage row's `assistant@rev`; the chat is the runtime; an assistant from the chat's configuration stays as "managed by configuration", §2a; additive for the format. 0.3: field `views`: the chat shows the views of MCP Apps,
   RFC-0075 D2). 0.2 (RFC-0074 stage 3: visibility and confirmation enforced by the
   chat app `apps/chat` 0.2.0, §2; the confirmation reaches the gateway as
   `X-OAAP-Confirmed`, §5). 0.1 (RFC-0074 stage 1: the format, the rule "no rights", the
@@ -57,7 +57,7 @@ As JSON the same object; YAML is shown for reading.
 | `views` | `true` or `false` (0.3): the chat shows views of MCP Apps for this assistant's tools (RFC-0075 D2); default `false` |
 | `support_queue` | optional (0.6): the id of a queue of the tenant's `vorgaenge` (`^[a-z0-9][a-z0-9-]{0,39}$`) for "not satisfied" cases of this assistant (RFC-0101 D6); absent or unknown there = the tenant's default queue |
 | `panel` | optional (0.12), only with `view`: tiles beside the conversation, §2d |
-| `context` | optional (0.18): `{required, kinds}`, §2i |
+| `context` | optional (0.18): `{required, kinds}`, §2i; `bind` (0.19), §2j |
 | `inputs` | optional (0.13): `{codes, images, photos, documents}`, each `true` or `false`; absent = `false`, §2e |
 
 - **No rights (D1).** A field that looks like a right — `key`, `api_key`,
@@ -362,8 +362,43 @@ never part of it.
   (`Referrer-Policy: strict-origin`): otherwise it reaches the access log as the
   referrer of the page's scripts.
 - **No right, no proof.** A printed code can be photographed. A card never
-  unlocks anything. Until stage 2 a value reaches a tool only through the
-  model, which may use another one (measured, RFC-0164 §12).
+  unlocks anything. Without `bind` (§2j) a value reaches a tool only through
+  the model, which may use another one (measured, RFC-0164 §12).
+
+## 2j. Values of the place in tools (0.19, RFC-0164 stage 2)
+
+```json
+"context": {"required": true, "kinds": ["arbeitsplatz"],
+            "bind": {"create_case": {"asset": "arbeitsplatz"}}}
+```
+
+- `bind`: `{tool: {argument: key}}`, 1 to 20 tools with 1 to 10 arguments each;
+  the key is one of the card (`oaap.ai.mcp-gateway` §3.9f). It needs `view`. A
+  tile of the panel (§2d) that fixes or presets a bound argument is refused when
+  the assistant is saved.
+- **In a conversation with a card** the chat's server
+  - removes the argument from the schema the model sees and says in the tool's
+    description that the chat sets it;
+  - sets it when the call goes out, converted to the type of the schema;
+  - **refuses** a call of the model that carries the argument, also with the
+    right value; nothing reaches the gateway;
+  - does not offer the tool at all if it does not know the argument, if the card
+    has no value for the key, or if the value does not fit the type. A tile says
+    why; so does the setup check.
+- **Tiles and forms** of such a tool do not ask for the argument. They show it,
+  marked as coming from the place. It is part of the digest of what the person
+  saw.
+- **A view of an app** may leave the argument out, or send the same value. Another
+  value is refused.
+- The confirmation card always shows bound values, marked "from this place", even
+  if other arguments are cut off. The history and "not satisfied" show them too.
+- **Without a card**, where the assistant does not require one, nothing is bound:
+  the tool works as without `bind`. Who wants no other place requires the card.
+- If `bind` changed while a call waited for its confirmation, the call is not
+  carried out; the model may ask again.
+- **It makes calls right, it is no barrier.** Another client with the same view can
+  call the tool with any value the person may use. Where a value must be enforced,
+  the bounds of the view or the rights of the app do it.
 
 ## 3. The exchange file
 
@@ -501,6 +536,12 @@ never keeps one beyond the request that brought it.
    card becomes inactive the next round does not run. The instruction stands
    after the assistant's text, a line break or a quotation mark in a value does
    not leave its line. A wider grant does not count and is not offered.
+16. (0.19) A bound value. The model does not see the argument; a call that carries
+   it reaches no door, also with the right value; the call goes out with the
+   card's value, for the model, a button, a form and a view. A tool without the
+   argument, or a card without the key, is not offered. The confirmation card
+   names the value although six other arguments stand before it. Without a card
+   the argument is open.
 
 The reference reading is `oaap-apps/lib/assistants` (copies in `apps/chat`
 and `apps/mcp-gateway`), tested in both apps.
@@ -674,3 +715,14 @@ hat einen eigenen Haken, der zunächst aus ist. Ohne Haken geht nichts mit; der
 Vorgang sagt nur, wie viele fehlen. Mit Haken bringt der Browser der Person die
 Datei selbst in den Vorgang, mit einem Schlüssel, der einmal, 15 Minuten und nur
 für sie gilt. Von einem Dokument geht der Text mit.
+
+## Deutsche Zusammenfassung (0.19, RFC-0164 Stufe 2)
+
+`context.bind` sagt, welches Feld eines Werkzeugs aus der Kontextkarte kommt. In
+einem Gespräch mit Ort sieht das Modell dieses Feld nicht mehr; der Server des
+Chats setzt es ein. Schickt das Modell es trotzdem mit, läuft der Aufruf nicht.
+Kacheln fragen nicht danach. Bestätigungskarte, Verlauf und „Nicht zufrieden“
+zeigen den Wert mit dem Zusatz „von diesem Ort“. Kennt das Werkzeug das Feld nicht
+oder fehlt der Karte der Wert, wird das Werkzeug nicht angeboten. Das macht Aufrufe
+richtig, ist aber keine Sperre: Dafür sind die Grenzen der Sicht und die Rechte der
+App da.
