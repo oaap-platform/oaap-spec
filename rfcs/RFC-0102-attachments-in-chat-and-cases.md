@@ -567,6 +567,23 @@ bytes 400, a second use 410. Chrome: no CSP violation on chat and case page. The
 database of 378 cases was unchanged after the update. Not measured: phone,
 Safari, a large PDF over the edge.
 
+**Set while building stage 5 (2026-12-24), chat and vorgaenge 0.44.0:**
+- The browser names message and block number; the server reads the block from the
+  answer. Both count with the same rules (4,000 random texts compared).
+- A kept file stays at the message until the person removes it or the
+  conversation goes. It is not a second store beside the documents of stage 3.
+- Tables become CSV with semicolons, cells starting with `= + - @` become text.
+  Mermaid and SVG stay Markdown with a code block.
+- A view travels as `{tool, view, result[, arguments]}` with the result the chat
+  kept (up to 60,000 characters; a longer one only as its text).
+- The case shows the result as a table when it is one list of records (up to 100
+  rows, 12 columns), else as JSON. `origin: ai` is a statement of the report.
+- Found on the way: a list that starts indented froze every page that shows
+  Markdown (`lib/mdview`: chat, vorgaenge, marketplace). Fixed there.
+- **Measured on `oaap-test`** (2026-12-24, real model and Chrome): a table and a diagram of an answer kept,
+  the CSV arrived in a case with its origin; a real view (`marketplace_show`, 1.6 KB) arrived as data. Another
+  person gets 404 for file and view. No CSP violation.
+
 Spec changes:
 - `oaap.ai.assistants` (the field `inputs`; §2c: attachments in "not
   satisfied");
