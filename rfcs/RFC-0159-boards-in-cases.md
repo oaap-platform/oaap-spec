@@ -1,6 +1,7 @@
 # RFC-0159: Boards in Cases — PDCA as the First Board, Live, on a Screen Without a Sign-in
 
-- **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“). Nothing built.
+- **Status:** **Accepted (2026-12-24)** — Jörg took D1–D12 as recommended (§13: „Ja, wie empfohlen“).
+  **Stage 1 built** (`vorgaenge` 0.38.0, §2c), measured on `oaap-test` in the tenant `vuebung`.
   Stage 0: measured locally (§2a) and on `oaap-test` through gateway and public edge (§2b); a night and the asset types are open.
 - **Date:** 2026-12-24
 - **Authors:**
@@ -111,6 +112,25 @@ way ran over the public address and the edge `oaap-demo`, but not over a foreign
 The public address speaks HTTP/2, so the limit of six (M4) concerns the LAN port only. The rule for hidden tabs stays.
 
 **Not measured:** a real browser through the gateway, more than 50 boards on the node, a night, a mobile network.
+
+## 2c. Stage 1 as built (2026-12-24, `vorgaenge` 0.38.0)
+
+- **Where:** `tafel.py` (data, rules, waking the streams), `tafel_web.py` (pages, JSON, stream), `static/tafel.js`.
+  No change to the platform and no new route in the manifest.
+- **The counter is written by SQLite triggers.** A change counts however it arrives: from the board, the case page, the
+  chat, a process or another app. No code path has to remember it.
+- **More precise than §4.1:** a card that goes straight from Suggestions or Plan to Check or Act also becomes
+  `in_progress`. Otherwise finished work would still be called `new`.
+- **Moving compares with what the person saw.** If the card has moved in the meantime, the move is refused.
+- **A column hidden by the board's settings does not leave the server.**
+- **Measured locally, two sessions through the app:** another person's change was reported and loaded within 75 to 224 ms
+  (20 changes). A stopped server was shown on the page after 3.7 s with the time of the last state.
+- **First team:** a practice team in the tenant `vuebung` on `oaap-test`. **First real use:** the "Entdecker" at the
+  hackathon in the "Elbfabrik", on a tenant of their own on `oaapx03`, which Jörg sets up.
+- **Measured on `oaap-test`, public address, two people signed in through Keycloak:** ten changes, each reported and loaded
+  within 178 to 220 ms. No content in the stream; without a sign-in only the sign-in page. Script:
+  `oaap-lab/tafel-probe/stufe1.py`.
+- **Open:** two real computers with real browsers; the cut connection was seen locally only.
 
 ## 3. The board
 
@@ -347,7 +367,7 @@ the gateway, so their specification comes first.
 | **D11** | Who may pair | `tenant_admin`, as with terminals today. | Also members of the area: easier, but they then hand out access. |
 | **D12** | Unlocking | Phone first, password second. | Password only: works without a phone, leaves more behind. |
 
-**Still needed from Jörg:** the first team or location for stage 1.
+**First team (Jörg, 2026-12-24):** a practice team in `vuebung`; then the "Entdecker" at the hackathon in the "Elbfabrik" (§2c).
 
 ## Deutsche Zusammenfassung
 
@@ -384,5 +404,10 @@ planmäßiges Stromende und Neuladen des Gateways kosteten keine Meldung. Eine g
 **Stufen:** 0 messen, 1 Tafel für Angemeldete mit Echtzeit, 2 Terminal und Vorschläge, 3 Entsperren, 4 Ebenen, Chat und
 Assets. Stufe 1 braucht keine Änderung an der Plattform.
 
-**Entschieden (24.12.2026):** D1–D12 wie empfohlen. **Offen bei Jörg:** das erste Team oder der erste Ort. Fotos auf Karten hängen an RFC-0102, das noch
+**Stufe 1 gebaut (Vorgänge 0.38.0):** Tafeln mit Spalten und Vier Feldern, einstellbare Karten, Ziehen und Knöpfe, Echtzeit.
+Auf `oaap-test` lag jede Änderung einer anderen Person über die öffentliche Adresse nach höchstens 220 ms vor. Ein
+Abriss stand lokal nach 3,7 s auf der Tafel. Zwei echte Rechner nebeneinander stehen noch aus.
+
+**Entschieden (24.12.2026):** D1–D12 wie empfohlen. Erstes Team: ein Übungsteam in `vuebung`, danach die „Entdecker“ beim
+Hackathon in der „Elbfabrik“ in einem eigenen Mandanten auf `oaapx03`, den Jörg aufbaut. Fotos auf Karten hängen an RFC-0102, das noch
 Entwurf ist.
