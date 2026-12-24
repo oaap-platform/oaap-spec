@@ -2,7 +2,8 @@
 
 - **Status:** **Accepted (2026-12-23)** — Jörg took D1–D10 as recommended (§11: „Ja, D1–D10 wie empfohlen“).
   **Stage 1 built and measured on `oaap-test`** (marketplace 0.8.0, 2026-12-23, §2b). **Stage 2 built and measured** (marketplace
-  0.9.0, chat 0.38.0, 2026-12-23, §2c). Open from stage 0: Safari.
+  0.9.0, chat 0.38.0, 2026-12-23, §2c). **Stage 3 built** (marketplace 0.10.0, 2026-12-24, §8.1) and
+  measured on a node (§2d); open there: a person without instructions. Open from stage 0: Safari.
   The sandbox for the preview is measured on one computer in one
   browser (§2);
   stage 0 is measured in Firefox and Chrome, on a desktop and on an Android phone, there over the real HTTPS name (§2a); Safari is open.
@@ -165,6 +166,25 @@ assistant were set up by hand with the template's values. The node does accept t
 ticked (assistant with `views`) and unticked (without), and was rolled back both times. An assistant that exists already and differs
 in the tick is reported as a conflict, not changed. The question was seen on the portal's page in Chrome, unticked.
 
+## 2d. Stage 3: adding in the browser (2026-12-24, `oaap-test`, marketplace 0.10.0)
+
+A throwaway instance behind the real address and the tenant's login, driven by a script as three people: Anna adds,
+Bert is named, Carl is an operator. The instance is removed again.
+
+| Question | Result |
+| --- | --- |
+| Three files, 25 MB in all, one name with an umlaut | published, 7 s |
+| Display names from the platform's header | suggested as "Bert Probe (vuebung.bert)"; a bare "bert" is refused, with the reason |
+| Bert named as contact | sees the number at "My ideas", takes himself out, is gone for others |
+| Without signing in | page, public read API and file: 404; the form leads to the login |
+| "Only these people", Anna named, Bert not | Anna: found in all six ways; Bert: none (page, API, file, list, chat search, chat card) |
+| An operator | sees such an idea too, as intended; cannot edit it as the author |
+| Chat tools, called directly | search finds the idea, `marketplace_show` names contact and role |
+| Database of 0.9.1 with 22 assets, a copy | opened by 0.10.0 in 0.25 s, same counts, integrity ok |
+
+**Not measured:** a person without instructions (the stage's own test, §10), and the contact line inside the real chat;
+the card was looked at in a frame of its own.
+
 ## 3. Shapes of a marketplace
 
 A shape is a set of switches, not a mode in the code. A preset at installation may fill them in.
@@ -276,6 +296,51 @@ If the way in the browser is longer than sending the file by mail, nobody will u
 `secretguard.py` (RFC-0077 §15.8.4) also reads HTML and slide texts. It knows patterns, not customers: an entry for one
 customer's eyes needs its visibility set. The form asks for it instead of assuming it.
 
+### 8.1 How it is built (stage 3)
+
+**The switch.** *Settings → Ideas from signed-in people*: `off` (preset), `review` (every edition waits for the operator),
+`on` (at once, D6). `off` leaves a marketplace as it was: no button, no names recorded. Switched off later, people may
+still read and withdraw what is theirs, not add or publish.
+
+**Whose idea it is.** A person's first idea creates a vendor of a second kind: *a person*. Its identifier is random (`p` and
+eight hex digits, never the sign-in name), its title follows the person's display name, it holds 200 MB. Everything behind it exists
+already: draft, editions, withdrawal, quota, the operator's approval, the filter by author. Three differences:
+
+- **Visible to signed-in people from the start**, never "anyone", so an idea does not reach the public read API. The form offers
+  "all signed-in people" or "only these people"; the operator can change it as for any asset.
+- **The machine's quality check does not hold it back.** A person gives a title, a sentence and a file. Missing translations,
+  description or picture are named, not demanded. The secret guard and the file checks hold as everywhere.
+- **The name is not editable here** and a person is absent from the public list of vendors. Nobody publishes under
+  another name by renaming themselves in this app.
+
+Somebody who also works for a vendor keeps both; an idea added in the browser is the person's own.
+
+**The page.** One form: title, one sentence, files (drop or choose; pictures are recognised by themselves), values per facet, who may
+see it, and closed below: description, contacts, references. **Publish** and **save as draft**. It works without a script; the script
+adds dropping and the list of chosen files. If one file is refused, the rest is kept as a draft and the page says which and why.
+"My ideas" lists the person's own ideas with their state, and the entries that name them as a contact.
+
+**Contacts.** Two kinds, up to ten, each with a role in words:
+
+| Kind | Stored | Needs |
+|---|---|---|
+| person of the tenant | sign-in name; the display name is looked up when shown | has opened this marketplace signed in |
+| anybody else | name and a way to reach them | the author's statement that the person agreed |
+
+- **An app has no directory of the tenant's people** and the platform offers none. So the marketplace remembers the display name of whoever opens it
+  signed in, only while the switch is not `off`, and suggests those names to people who may add ideas.
+- **Informed means: inside the marketplace.** The person sees a number at "My ideas" and the entry there, with "All right" and "Remove me". No
+  mail: the platform has no way for an app to write to one person. That belongs to stage 4 with the notifications.
+- **Removing oneself** takes effect at once in every edition, also if the author names the person again. Only the person can undo it.
+- Contacts appear only to signed-in people who may see the entry. The chat gets name and role, not the way to reach them.
+- With "only these people", the author and the contacts of the tenant belong to them.
+
+**References.** Up to ten: kind (partner, product, customer, other), name, optional link, optional sentence. Names are searchable. Above them the page says that a
+reference states no agreement with the one named.
+
+**REST.** The draft gains `contacts` (`{user, role}` or `{name, reach, role, agreed: true}`) and `references`
+(`{kind, name, url, note}`). `GET` for signed-in people returns both, the public API only `references`.
+
 ## 9. In the chat
 
 > "Gibt es Ideen rund um Bau und Projekte?"
@@ -335,7 +400,7 @@ customer's eyes needs its visibility set. The form asks for it instead of assumi
 | **0** | Measure the preview through the platform: `ui_sandbox`, gateway, file by message; Firefox, Safari on an iPad, a phone | the mockup runs, and the opponent's page reaches nothing, in each |
 | **1** ✅ | Preview with variants, HTML and `.pptx` as formats, facets with several values, search | Jörg's mockup, put there by an AI, is found by two values and tried by a second person |
 | **2** ✅ | The chat's question: tool, template, answer with picture | ten questions on twenty entries, expected hits written down before |
-| **3** | Adding in the browser, contacts, references | a person without instructions puts a PDF in |
+| **3** built | Adding in the browser, contacts, references | a person without instructions puts a PDF in |
 | **4** | Comments and votes, notifications | two people discuss two variants |
 
 Outside: anonymous access, live preview in the chat, conversion of PowerPoint, ZIP mockups, search by meaning, cases from ideas.
@@ -406,6 +471,11 @@ der Variante. Keine Sterne, keine Namen bei den Stimmen.
 **Chat (§9):** Auf „Gibt es Ideen rund um Bau und Projekte?“ findet die heutige Suche **nichts**, weil sie alle Wörter
 zugleich verlangt. Künftig zählen die Merkmale mit, Teiltreffer folgen, und das Werkzeug nimmt mehrere Merkmale an. Die Antwort
 nennt Titel, Reifegrad, Ansprechpartner, Bild und Link. Das Mockup selbst startet im Showroom, nicht im Chat.
+
+**Stufe 3 ist gebaut (§8.1, Marktplatz 0.10.0) und auf oaap-test gemessen (§2d); offen ist, ob ein Mensch ohne Anleitung zurechtkommt:** Schaltet der Betreiber es ein, stellt jede angemeldete Person
+im Browser eine Idee ein: Titel, ein Satz, Dateien, Merkmale. Sehen können sie nur Angemeldete oder nur ausgewählte Personen. Ansprechpartner aus dem Haus sehen ihre
+Nennung im Marktplatz und können sich austragen; eine Mail bekommen sie nicht. Vorschlagen kann der Marktplatz nur, wer ihn schon einmal geöffnet hat, denn ein
+Personenverzeichnis gibt die Plattform Apps nicht.
 
 **Stufen (§10):** 0 über die Plattform messen, 1 Vorschau, Merkmale, Suche, 2 Chat, 3 Einstellen im Browser und Ansprechpartner,
 4 Kommentare und Stimmen.
