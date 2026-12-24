@@ -1,7 +1,7 @@
 # RFC-0163: A Moderator for the Team Meeting at the Board
 
 - **Status:** **Accepted (2026-12-24)** — D1–D9 as recommended (§9; Jörg: „Wie empfohlen“). Part 1 built as `vorgaenge` 0.41.0 and measured
-  with a real model on `oaap-test` (§8.1, CS 1327). Parts 2 and 3 are not built.
+  with a real model on `oaap-test` (§8.1, CS 1327); part 2 built as 0.42.0 and measured there (§8.2, CS 1330). Part 3 is not built.
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: PDCA boards for teams (I-105), the first real use at the hackathon in the "Elbfabrik"; chose this idea („Ja, mit dem
@@ -159,6 +159,26 @@ With the final instructions **five of five meetings had no error**.
 **Not measured:** a real team; a team that talks past the order or about two cards at once; creating the assistant through the portal's
 template (this tenant has no AI gateway of its own); reasons for time in column with a real model (covered by the tests only).
 
+### 8.2 Part 2, built and measured (2026-12-24, CS 1330)
+
+Built as specified: `meeting_close`, the table `meetings`, „Letzte Teamrunde“ below the board, template 1.1.0. Details the text above left open:
+
+- A record also keeps two positions in the history (after the previous meeting, at the close). Times have only seconds; the positions
+  make sure that no change counts in two meetings and none after the close slips in.
+- The list gives **the result per card**: a date corrected twice appears once, a card moved there and back not at all.
+- A change counts only while the card lay on this board. Cards the reader may not see are a number; fields the board hides are left out.
+  Who made a change is not named.
+- The board's page shows it closed, with the number of changed cards; an open page gets it without reloading. The hall screen shows nothing of it.
+- A meeting whose start is not after the end of the last one is refused, so repeating the call does not cover the list with an empty one (found by the test).
+- `meeting_read` says `may_close`, and counts finished cards since the last meeting even if the board no longer shows them.
+
+Measured with the real model in six whole meetings of twelve cards, closing included, one card being moved on the page meanwhile by another person:
+in **six of six** the record was exact (all eight changed cards with the right content, nothing else), the start was passed literally, and the next agenda began there.
+The model never closed on its own. Two checks missed only by wording (a title inflected, a question without a question mark). Once the model asked
+whether „Jo“ was a name or a „ja“; nothing was changed. In the first meeting the closing named cards by number only; the instructions now ask for titles.
+
+An existing view in the MCP gateway does not get the new tool by itself: an administrator adds `meeting_close`, or creates the assistant anew from the template.
+
 To be measured with a real model, several rounds each:
 
 1. The agenda is named completely and in the server's order; no card is invented or left out.
@@ -209,7 +229,11 @@ die wichtigen Karten **einzeln** durch und macht aus „Lars macht das bis Freit
 bleibt außen vor, weil nur die Leitung eines Vorgangs sie setzen darf. Der Chat hat keine Spracheingabe. Es braucht ein schnelles Modell.
 
 **Teil 1 ist gebaut und gemessen (Vorgänge 0.41.0, nur auf `oaap-test`):** Fünf ganze Runden mit je zwölf Karten liefen mit echtem Modell ohne Fehler, eine Antwort dauert gut eine Sekunde.
-Das größte Risiko, dass das Modell den Faden verliert, trat nicht ein. Offen ist die Probe mit einem echten Team.
+Das größte Risiko, dass das Modell den Faden verliert, trat nicht ein.
+
+**Teil 2 ist gebaut und gemessen (Vorgänge 0.42.0, nur auf `oaap-test`):** „Runde abschließen“ hält Beginn, Ende, wer abschloss und eine kurze Notiz fest. Was vereinbart
+wurde, liest der Server aus dem Verlauf; es steht unter der Tafel als „Letzte Teamrunde“, und die nächste Runde beginnt dort. In sechs von sechs Messrunden stimmte die
+Liste genau. Offen ist die Probe mit einem echten Team.
 
 **Entschieden am 24.12.2026 (D1–D9), alle wie empfohlen:**
 
