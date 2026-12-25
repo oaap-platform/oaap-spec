@@ -904,3 +904,17 @@ sentence refused on the page, with one rejected, the answer listed.
 **Deutsch:** Der Betreiber kann jede offene Anfrage auf „Aufbau“
 erledigen oder ablehnen (mit Satz), auch ohne Posteingang; der Mandant
 sieht die Antwort auf „Einrichten“.
+
+## 18. A run belongs to a tenant, not to a label (CS 1347, 2026-12-25, reference 0.1.565)
+
+Runs and requests carry the tenant's id (`tid`). Who sees, continues or takes
+back a run is judged by it. A record from before has only the label; it counts
+for a tenant only when that tenant had the label at the time the record was
+made. What belongs to nobody any more is shown at the command line only (an
+open request also to the operator, marked). After a rename the tenant still
+sees its earlier runs, but does not continue or take them back.
+
+**Deutsche Zusammenfassung.** Rezeptläufe und Anfragen hängen an der festen
+Kennung des Mandanten. Wird ein Kürzel neu vergeben, sieht der neue Mandant
+nichts vom früheren. Nach einer Umbenennung bleiben die eigenen Läufe sichtbar,
+lassen sich aber nicht mehr fortsetzen oder zurücknehmen.

@@ -1033,3 +1033,19 @@ record (RFC-0085 §19), no longer from the newest message.
 **Deutsche Zusammenfassung.** Eine Antwort zählt nur, wenn sie vom gefragten
 Knoten auf dem Weg des Kommandos kommt. Den Weg nimmt die Zentrale aus ihrem
 eigenen Verzeichnis, nicht mehr aus der neuesten Meldung.
+
+## 14. The secret ends with the pairing, and no message ends the run (CS 1347, 2026-12-25, reference 0.1.565)
+
+- A node that unpairs, removes its sender, pairs with another hub or sets
+  another target by hand MUST delete its command secret. The former hub could
+  otherwise still command it when both hubs use the same entry. Pairing anew
+  with the same hub keeps it. Commands are switched on again by the operator,
+  with a new key.
+- A command that cannot be read or checked (over 16 KB, nested without end,
+  letters that cannot be compared) is refused or dropped, and logged. It MUST
+  NOT end the sender's run: the node would look silent.
+
+**Deutsche Zusammenfassung.** Wer die Kopplung löst oder die Zentrale wechselt,
+hat danach die Kommandos ausgeschaltet; der alte Schlüssel gilt nicht mehr. Ein
+kaputtes Kommando wird abgelehnt oder verworfen und hält den Sender nicht mehr
+auf.

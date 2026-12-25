@@ -1934,3 +1934,25 @@ um, genügt ein neuer Kopplungscode über den neuen Eingang; bei Umzug von Hand
 `oaap fleet pair way`. Am Eingang ersetzt eine Zentrale nur noch eigene Knoten,
 und eine vorhandene Zentrale lässt sich nur mit einem Angebot neu koppeln, das
 genau für sie erzeugt wurde.
+
+## 20. Amendment A6 — an entry sends a hub away, and the door stays small (CS 1347, 2026-12-25, reference 0.1.565)
+
+- **Removing a hub at the entry.** `oaap fleet pair remove-hub <hub>`, or
+  „Entfernen“ beside the hub on the page. The entry MUST drop the pairing
+  secret, revoke the hub's operator key and every node key its pairings
+  issued, and withdraw an open renewal offer. Revoking the operator key alone
+  is not enough: the hub could still sign node codes. The nodes must be paired
+  anew. The entry's broker watch does not report a removed hub as unreachable.
+- **The door `/fleet/pair/*`.** A node that is no entry refuses at once. A call
+  that is bound to fail (unknown hub, expired code, no open offer) is refused
+  without the host. One call at a time waits for the host, over all of the
+  portal's workers; another gets 503. Every call that does not end well counts
+  against the caller's address, also a busy host's 503 and a 504. A body
+  without a length is refused with 411.
+- **Leaving a hub ends its commands**, see RFC-0089 §14.
+
+**Deutsche Zusammenfassung.** Der Eingang kann eine Zentrale jetzt ganz
+entfernen: Ihr Schlüssel, ihr Recht auf neue Codes und die Schlüssel der von ihr
+gekoppelten Knoten enden zusammen. Die Kopplungsadresse lehnt sofort ab, was
+sicher scheitert, und lässt nur einen Anruf zur Zeit auf den Knoten warten. So
+bleibt das Portal auch bei vielen Anrufen erreichbar.
