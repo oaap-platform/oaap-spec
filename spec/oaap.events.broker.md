@@ -1,8 +1,10 @@
 # oaap.events.broker — The MQTT Broker per Node
 
 - **ID:** `oaap.events.broker`
-- **Version:** 0.8
-- **Maturity:** draft (0.8: **keys of app instances**, §2.4, and a limit of
+- **Version:** 0.9
+- **Maturity:** draft (0.9: **a locked principal stops reading** -- each
+  topic check also asks whether the key's principal still exists and is active,
+  §2.4; reference 0.1.564; 0.8: **keys of app instances**, §2.4, and a limit of
   256 KB per message, §3 -- RFC-0162 stage 1; 0.7: commands from the hub, RFC-0089 stage 1 —
   a node key also **reads its own commands**
   (`oaap-fleet/control/+/cmd/<node>/#`), and the hub's principal
@@ -258,6 +260,13 @@ set one. The same shared platform key instead travels in the query
 string, which is safe here because the call never leaves the
 platform network (`auth_opt_http_host` names the container, not a
 public address).
+
+Both routes ask for the same standing: the key neither revoked nor
+expired, and — unless it is a node's, an operator's or an instance's key,
+which has no person behind it — its principal present and active (0.9).
+`aclcheck` MUST ask this too: a connection can outlive the login by weeks,
+and locking an account must reach it. With the cache of §3 it does within
+60 seconds.
 
 A browser or a device that never obtained a key (no session, or a
 session without a machine key of its own) simply cannot connect — this
@@ -566,3 +575,8 @@ Apps bekommen eigene Schlüssel für den Broker (RFC-0162 Stufe 1). Ein solcher 
 eigenen Instanz und die Teile, die der Mandant freigibt, sonst nichts: weder Zwilling noch Flotte noch andere Mandanten.
 Nur die Plattform stellt ihn aus. Eine Nachricht darf höchstens 256 KB groß sein; wer mehr schickt, wird getrennt. Der Broker
 fragt den Anmeldedienst jetzt unter seinem vollen Namen, damit kein App-Container für ihn antworten kann.
+
+## Deutsche Zusammenfassung (Nachtrag v0.9)
+
+Wird ein Konto gesperrt oder gelöscht, endet auch das Mitlesen über eine schon offene MQTT-Verbindung, spätestens nach
+60 Sekunden. Bisher galt die Sperre nur für neue Anmeldungen. Schlüssel von Knoten und Apps sind davon nicht betroffen.

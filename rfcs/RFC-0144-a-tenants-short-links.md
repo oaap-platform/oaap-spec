@@ -649,7 +649,11 @@ channel). Mutation (count `bot` as a call again) fails 2 of them.
   active links from the view — at most 200, the oldest first, the rest
   counted and named — and asks each target once: `HEAD`, a `GET` of at most
   1 KiB where `HEAD` is refused (405/501), no redirect followed, IPv4, the
-  site check's User-Agent, 0.2 s apart, 10 s each. **2xx and 3xx are alive**
+  site check's User-Agent, 0.2 s apart, 10 s each. **Only public addresses
+  are asked** (0.1.564, CS 1345): the address the connection goes to is judged
+  itself; a private one, one of the container runtime, or the node's own at
+  a port other than 443 is not asked, counted as such, and the link is neither
+  alive nor dead. **2xx and 3xx are alive**
   (a redirect to a sign-in is a page that exists); 4xx, 5xx and no answer
   are not.
 - **The record per link:** target, day, answer, failures in a row, since
@@ -1167,3 +1171,9 @@ nach Ablauf** (302 dorthin statt 404); abgeschaltet bleibt 404. Auf
 oaap-test über die Tür von `slprobe` gemessen, alle Schritte wie erwartet,
 keine Adresse gespeichert. hbvp hat seinen Kurzlinkdienst:
 `hbvp-kurzlinks` auf oaapx01 (`https://kurzlinks.hbvp.oaap.joomp.de`).
+
+### Nachtrag — nur öffentliche Ziele werden geprüft (2026-12-25)
+
+Die tägliche Prüfung und die Prüfung nach dem Umleiten fragen nur noch öffentliche Adressen (Referenz 0.1.564, CS 1345).
+Vorher konnte ein Verantwortlicher über das Ziel eines Kurzlinks erfragen, was im Netz hinter dem Knoten antwortet. Ein Link
+auf eine interne Adresse funktioniert weiter; die Plattform sagt nur nicht mehr, ob das Ziel lebt.

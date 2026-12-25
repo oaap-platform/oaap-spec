@@ -1242,3 +1242,8 @@ Die Lese-Werkzeuge des Chats nennen keine Namen mehr. Statt der Person steht
 die Rolle (`wer_rolle`, `root` als „Plattform“). Bei „Lage gesehen“ steht nur
 noch die Zahl (`gesehen`). Den Namen sieht die Person am Handy oder im Portal.
 Offen bleibt, ob das Handy dieselbe Regel bekommt.
+
+**Nachgeschärft (25.12., CS 1345, Referenz 0.1.564):** Die Registrierung des Fingerabdrucks trägt die Unterschrift des
+Geräteschlüssels, und ein vorhandener wird nie ersetzt -- sonst hätte ein entwendetes Token sich die zweite Bestätigung
+selbst gemacht. Ein zurückgesetztes Passwort trennt die Handys der Person; beim eigenen Wechsel fragt die Seite danach
+(`oaap.core.identity` 0.6.39).
