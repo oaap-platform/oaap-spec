@@ -80,7 +80,10 @@ break in.
    following, for the redirect answers. Nothing else. **No `/.env`, no
    `/.git/`:** what the secret-file guard does, the gateway's own config
    and RFC-0084's log say.
-2. **How:** one request at a time, 200 ms apart, timeout 15 s each, from
+2. **How:** one request at a time, 200 ms apart, timeout 15 s each -- and
+   30 s for the whole request, however slowly it trickles; after 300 s a
+   run asks for no further file or page and says how many it left. A
+   compressed answer is unpacked to 5 MB at most (CS 1350). All this from
    the node itself (§5), User-Agent `OAAP-Seiten-Check/1 (+<node's external
    name>)`. The page statistics count it as an automaton of its own and
    never as a visit.
