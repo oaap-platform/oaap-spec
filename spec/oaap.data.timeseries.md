@@ -1,7 +1,8 @@
 # oaap.data.timeseries — Values Over Time
 
 - **ID:** `oaap.data.timeseries`
-- **Version:** 0.1
+- **Version:** 0.2 (bounds of a number, a time and an answer of text states;
+  the expiry does not wait for the roll-up; reference 0.1.569)
 - **Maturity:** draft
 - **Based on:** RFC-0086 (accepted 2026-11-12; D1 amended by Jörg: short
   texts as well as numbers); `oaap.data.twin` (every series belongs to a
@@ -37,7 +38,10 @@ the interface honest (§6).
 
 ### 2.1 Kinds
 
-- **`number`** — a finite double. NaN and infinities are refused.
+- **`number`** — a finite double of at most **1e100**, either sign. NaN,
+  infinities and anything beyond are refused: a sum of larger values
+  overflows in the store. A larger point from before this bound is left out
+  of the roll-up and of every answer.
 - **`text`** — at most **64 Unicode code points**, not empty, no control
   characters (Unicode category C), no line breaks. A longer value is
   **refused with a reason, never cut**. The bound is also the column type
@@ -84,7 +88,8 @@ write is answered with its reason and the others are written.
 - **Late points** inside the raw retention are accepted; the buckets they
   touch are recomputed by the next roll-up, tier by tier upward. Older
   points are refused with a reason.
-- A point more than **one hour in the future** is refused.
+- A point more than **one hour in the future** is refused; so is a time
+  outside the years 1 to 9998, in a point and in a query (400).
 - **Limits per tenant:** 10 000 series (driver), 20 000 points per minute;
   refused with a reason. The minute is counted in the tenant's schema, so
   every worker of the service counts against the same number; an offer
@@ -143,6 +148,11 @@ Reading without `step`: the intervals clipped to `[from, to]`, each with
 end (`at_end`), the number of states that began in it (`changes`) and the
 value held longest (`longest`).
 
+**One answer reads at most 50 000 states.** More between `from` and `to`
+is refused with a reason (400: ask for a shorter time), never cut — a cut
+answer would show a state that did not hold. A driver works through the
+states once, not once per bucket.
+
 Text intervals are kept as long as the policy's longest tier, counted from
 **`last_seen`**: a state that has held for years stays.
 
@@ -171,7 +181,8 @@ Text intervals are kept as long as the policy's longest tier, counted from
   `audit` (deleted series).
 - **Job** (the store node's minutely unit, `oaap data timeseries job`):
   for every `ts_*` schema, bring the tables up to this build, create
-  today's and the next days' partitions, roll up, expire. It never fails
+  today's and the next days' partitions, roll up, expire. Expiry runs also
+  when the roll-up failed: retention is a promise of its own. It never fails
   the unit; what failed is one line per schema in the journal. Nothing
   runs on a node where no tenant has time series.
 - **Backup:** the node archive carries every `ts_*` schema (`pg_dumpall`);
@@ -205,7 +216,9 @@ one row per change, gap after three intervals, 64 accepted and 65 refused
 by the API and by the column, duplicates, late splits, per-step summary,
 expiry by `last_seen`; the tenant boundary; the export/import round trip
 and its idempotency; the minute's allowance across two connections, with
-no transaction left open after a refusal; a deleted series in the audit.
+no transaction left open after a refusal; a deleted series in the audit;
+a number beyond the bound refused, and one already stored that stops no
+roll-up; more states than one answer reads refused, not cut.
 **A driver that fails it is not offered.**
 
 **The interface test** (reference: `test/test_timeseries_api.py`) runs

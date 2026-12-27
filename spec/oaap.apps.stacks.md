@@ -1,7 +1,7 @@
 # oaap.apps.stacks — Guest Stacks: Found, Adopted, Exposed
 
 - **ID:** `oaap.apps.stacks`
-- **Version:** 0.6.3 (§5: no exposure in a network that carries another network's full name, reference 0.1.556)
+- **Version:** 0.6.4 (§11: an app of OAAP is never NPM, NPM's data read within bounds, reference 0.1.569). 0.6.3 (§5: no exposure in a network that carries another network's full name, reference 0.1.556)
 - **Maturity:** draft. 0.6.2 records RFC-0122 §12 line 10 as measured: a
   database stack restored onto a node that never had it starts with its data
   (§13, 2026-12-07). 0.6.1 opens and closes that remote access from the page
@@ -328,12 +328,19 @@ Only an **adopted** stack is watched; a found one gets nothing (RFC-0122
    gateway answers under each name with the exposure's site body; behind
    an edge, the edge needs a route for it, as for an instance.
 3. **Reading Nginx Proxy Manager.** A container whose image is
-   `*nginx-proxy-manager*` is NPM. OAAP reads its proxy hosts from NPM's
+   `*nginx-proxy-manager*` is NPM, **unless OAAP made it** (§3): a tenant
+   names its own app, and what is NPM is read by root and stopped by the
+   switch. OAAP reads its proxy hosts from NPM's
    own data in the container's `/data` mount -- never through NPM's login:
    the SQLite database `database.sqlite` (copied with its `-wal`/`-shm`
    files, the copy opened read-only), or, when there is none (a MySQL
    installation), the files NPM writes, `nginx/proxy_host/<id>.conf`.
-   Deleted hosts are dropped; a disabled one is shown as such.
+   Deleted hosts are dropped; a disabled one is shown as such. **The data is
+   foreign:** only regular files are read, no symlink is followed below the
+   mount, a pipe does not hold the reader; the database is read up to 64 MB,
+   2 000 rows and five seconds and only from a *table* `proxy_host`, a file of
+   nginx up to 256 KB. A broken row is left out, not the list. A name is shown
+   with letters, digits and `*.-_:[]`, anything else as `?`.
 4. **Where a host leads.** Its target in Docker's words: a container name;
    an address in a Docker network; this machine (`127.0.0.1`,
    `host.docker.internal`, the node's LAN address) plus a port a
@@ -345,7 +352,9 @@ Only an **adopted** stack is watched; a found one gets nothing (RFC-0122
 5. **Proposals.** One per host: `übernommen` (every name of the host is an
    own name of an exposure of that stack), `bereit` (with the exact
    `oaap stacks expose` line), `Stack erst übernehmen` (with the `adopt`
-   line), `nicht übernehmbar`, `in NPM aus`. Notes: an NPM access list is
+   line), `nicht übernehmbar`, `in NPM aus`. The line is copied into a root
+   shell: it names only full host names, and every word is quoted; a name that
+   is none (a wildcard) is in the notes. Notes: an NPM access list is
    not carried over (the tenant's login is put in front instead), own
    nginx lines are not carried over, an `https` target is spoken to in
    `http` by the gateway. `oaap stacks npm show` and the page `/stacks`
