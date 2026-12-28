@@ -684,7 +684,8 @@ instance **per seat**. This section reuses the pieces, not the cohort.
   tenant). `groups` is a comma list of OAAP groups. Business grants
   (`oaap.core.authorization`) stay with `authz.setup` and the tenant's
   own administrator — not this step.
-- **Always** `must_change_password: true`. Not a parameter: a password
+- **Always** `must_change_password: true` (since 0.1.571 the default, see
+  §19.15). Not a parameter: a password
   someone else chose is a password someone else knows (RFC-0046 D2).
 - **Every account belongs to the tenant this build made** (the
   `tenant.create` step before it). A profile without that step, or with
@@ -1080,6 +1081,33 @@ tenant in the request).
 - **Not measured:** a `tenant_admin` using the buttons in the browser and a
   key holder in a real selection (both covered by the test).
 
+### 19.15 Initial passwords that stay (decided by Jörg 2026-12-28, reference 0.1.571, CS 1356)
+
+Jörg, after signing in as participants of a training: the forced change at
+the first sign-in costs a class time and gains it little, and a password in
+short blocks is pleasant to type. This changes one line of §19.2 ("Always
+`must_change_password: true`. Not a parameter"):
+
+- `accounts.batch` takes **`keep_password`** (`true`/`false`, default
+  `false`). Default and existing profiles behave as before: the person
+  chooses an own password at the first sign-in.
+- With `true` the password of the list stays valid. RFC-0046 D2 still holds
+  -- someone else knows it, and whoever has the list can sign in as every
+  participant. So the accounts **must end**: without `deactivate_after` or
+  `delete_after` the step is refused before the first account exists.
+- The list gets a column `password_stays` (`yes`) only then; the printed
+  page says the password is valid until the end of the course instead of
+  promising a change. The audit line of `user.add-batch` names it.
+- **Form of a password:** three blocks of four, `abcd-efgh-jkmn`, lower case
+  and digits without `0 1 i l o` (31 characters, about 59 bits), for every
+  participant account, whether it stays or not. Other generated passwords
+  are unchanged.
+- **Doors:** portal *Teilnehmer anlegen* ("Passwort beim ersten Anmelden:
+  ändern / bleibt"), `oaap user add-batch --keep-password`, and the tick
+  "Passwort bleibt" of the profile `schulung` 1.1.0 (refused as an unknown
+  key by a node before 0.1.571).
+- T8 is unchanged: OAAP creates nobody in a realm.
+
 ## Zusammenfassung für Jörg (Deutsch)
 
 **Was das ist:** Ein **Profil** ist eine kleine Datei auf dem Knoten. Sie sagt,
@@ -1301,3 +1329,10 @@ abgelehnt. Damit sind alle drei Stufen von §19 gebaut.
     Schulungsmandanten melden sich über OAAP an).
 - **Stufen:** 1 Schritt + Kommandozeile + Profil `schulung`; 2 Portal
   (Liste holen, Teilnehmer-Knöpfe); 3 gesammelte Aktionen in der Benutzerliste.
+
+### Nachtrag §19.15 (Deutsch, 2026-12-28)
+
+Beim Anlegen von Teilnehmern ist jetzt wählbar, ob das Passwort beim ersten Anmelden geändert
+werden muss (Vorgabe) oder bleibt. „Bleibt“ geht nur, wenn die Konten eine Sperr- oder Löschfrist
+haben: Wer die Liste hat, kann sich sonst unbegrenzt als jede dieser Personen anmelden. Alle
+Teilnehmer-Passwörter haben die Form `abcd-efgh-jkmn`, ohne leicht zu verwechselnde Zeichen.
