@@ -174,6 +174,9 @@ So:
   person alone, as every conversation.
 - A report ("not satisfied", a case) carries the card only as a value the person sees before sending.
 
+RFC-0165 §4.2 (2026-12-28) lets a tenant record sightings by the camera page, by name only if switched on and announced. Scans that open a
+conversation stay as described here.
+
 ## 9. Stages
 
 | Stage | What | Where |
