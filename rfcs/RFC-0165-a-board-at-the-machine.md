@@ -1,7 +1,7 @@
 # RFC-0165: A Board at the Machine — the Camera Sees the Label, the Values Appear Beside It
 
 - **Status:** **Accepted (2026-12-28)** — D1–D12 (§12): D6, D8 and D11 changed by Jörg, the others as recommended. D13 and D14 open; they concern
-  stage 3 only. Nothing built. Measured so far: a probe page on one tablet and one phone (§1).
+  stage 3 only. Stage 0 measured on Android, **stage 1 built** (§10.1), on the test node only. An iPhone is not measured.
 - **Date:** 2026-12-28
 - **Authors:**
   - Jörg: the idea (I-108), after the example of 3DQR: codes as anchor points in the real room; WebXR as the basis, nothing
@@ -243,6 +243,21 @@ the next read; one label in the picture for a minute counts one scan; a failed r
 person with a card; at `person` nothing is recorded before *Verstanden*; somebody outside the named group reads no name; names are gone after the
 days and at once after switching back.
 
+### 10.1 Stage 1 as built (2026-12-28, CS 1359)
+
+chat 0.50.0, mcp-gateway 0.65.0, halle 0.11.0, platform 0.1.575. The contract is `oaap.ai.assistants` §2k and `oaap.ai.mcp-gateway` §9.0. What differs from the
+text above:
+
+- **§4.1, a marked call of a tool that writes is refused**, with a row, instead of executed without the mark. A board never has a reason to write, and
+  a call that is executed although its mark is wrong would hide the mistake.
+- **§4.1, reads are counted per day, access profile, view and tool.** The profile belongs to an app, not to a person. Without it a board would read past the
+  profile's budget.
+- **A platform change was needed after all:** a recipe hands `board` to the assistant only from 0.1.575 on (`oaap.core.tenant` 1.44).
+- **The code never stands in an address.** Between the chat and the camera page it travels in the tab's session storage.
+- **The colours of the six machines** are chosen from the chat's list. The playing field has no team colours to take over.
+- **A recipe never changes an assistant that exists.** An installation set up before takes its run back and sets up again; cards and codes stay.
+- **There is no form for `board` yet.** It comes with an app's recipe; changing the assistant in the chat keeps it.
+
 ## 11. Changes to specifications (with the stage that needs them)
 
 - `oaap.ai.assistants`: field `board`, tests.
@@ -323,6 +338,9 @@ ein großes mit 80 mm, das bis 182 cm gelesen wird (gemessen am 28.12., das Tele
 
 **Stufen:** 0 Messen, 1 Anzeige in der Halle, 2 Historie und Energie über den Zwilling, 3 Sichtungen, 4 Knöpfe am Rand, 5 Tafel im Raum, 6 später:
 Bedienen aus dem Bild, Meta Quest, Paletten, Wiki und 3D.
+
+**Stufe 1 ist gebaut (28.12.)**, nur auf dem Testknoten. Anders als oben: Ein schreibendes Werkzeug wird als Tafel abgelehnt statt ohne Marke ausgeführt. Gezählt wird
+auch je Zugangsprofil, sonst läse eine Tafel an dessen Budget vorbei. Die Plattform musste mit: Erst ab 0.1.575 reicht ein Rezept die Tafel weiter.
 
 **Entschieden (Jörg, 28.12.):** D6, D8 und D11 wie oben, die übrigen wie empfohlen. **Offen vor Stufe 3:** D13 (wer Namen einschaltet) und D14 (Sichtung von selbst
 oder per Tipp).
