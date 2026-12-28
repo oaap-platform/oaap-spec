@@ -1,7 +1,7 @@
 # oaap.net.connector — The Inner Node Dials Out, the Outer Node Only Answers
 
 - **ID:** `oaap.net.connector`
-- **Version:** 0.7 (0.7: neither side keeps a cookie between calls — §2.8.4, acceptance 21, reference 0.1.543, 2026-12-23; 0.6: the state carries a `beat` and is rewritten on it; a state left behind by a stopped service is no state, reference 0.1.286, 2026-11-15; 0.5: the state names each tunnel's `tunnel_id`, RFC-0087 §3, 2026-11-14)
+- **Version:** 0.8 (0.8: a window per call, a slow reader holds up only itself — §2.4, acceptance 27, reference 0.1.579, 2026-12-28; 0.7: neither side keeps a cookie between calls — §2.8.4, acceptance 21, reference 0.1.543, 2026-12-23; 0.6: the state carries a `beat` and is rewritten on it; a state left behind by a stopped service is no state, reference 0.1.286, 2026-11-15; 0.5: the state names each tunnel's `tunnel_id`, RFC-0087 §3, 2026-11-14)
 - **Maturity:** draft (0.1 was RFC-0033 stage 2: connect keys on the
   outer node, the connector and its offer list on the inner node, the
   tunnel between them, `via` targets for HTTP destinations, pause and
@@ -141,15 +141,35 @@ endian][payload]`, type `1` = data, type `2` = end of body.
 
 | message | direction | fields |
 | --- | --- | --- |
-| `hello` | inner → outer | `connector`, `offers: [{name, kind}]`, `version: 1` |
+| `hello` | inner → outer | `connector`, `offers: [{name, kind}]`, `version: 1`, `window` (0.8) |
 | `offers` | inner → outer | `offers: [{name, kind}]` |
-| `open` | outer → inner | `id`, `offer`, `method`, `path` (raw, with query), `headers`, `body` (whether one follows), `caller`, `destination` |
+| `open` | outer → inner | `id`, `offer`, `method`, `path` (raw, with query), `headers`, `body` (whether one follows), `caller`, `destination`, `window` (0.8, only when `hello` named one) |
 | `head` | inner → outer | `id`, `status`, `headers` |
 | `error` | inner → outer | `id`, `status`, `reason` |
 | `cancel` | either | `id` |
+| `more` (0.8) | either | `id`, `bytes` |
 
 Many calls share one tunnel; bodies flow in chunks of at most 64 KiB in
-both directions. A WebSocket upgrade *through* the tunnel is not part
+both directions.
+
+**A window per call (0.8).** The one reader of a tunnel never waits for
+one call's reader. Each side names in `window` how many body bytes it
+holds per call, unread (the reference: 1 MiB; at least one chunk). The
+sender sends a chunk only while the window has room for it; `end of body`
+needs none. The receiver gives back what its reader took with `more`, at
+the latest when a quarter of the window is due. What arrives beyond the
+window ends that call (`cancel`), never the tunnel. A caller that takes
+nothing for 120 s is let go. An answer that breaks off after `head` is
+passed on as a broken connection, never as a short but complete answer.
+
+Additive to wire version 1: a side that names no `window` gets no `more`.
+Toward an old inner node the outer node buffers at most 16 MiB per call
+and 64 MiB per tunnel, then ends the call that holds the most: a very
+slow download of more than 16 MiB can break off there until the inner
+node is updated. An old outer node still stalls its tunnel, whatever the
+inner node does.
+
+A WebSocket upgrade *through* the tunnel is not part
 of 0.1 and is answered 501.
 
 ### 2.5 A `via` destination (outer side)
@@ -598,6 +618,11 @@ this needs the router to loop the call back (hairpin NAT); on
 26. When the outer node refuses an open from the portal, the request is
     withdrawn on the inner side at once — it does not go on sitting there
     unanswered.
+27. (0.8) While callers that read nothing hold large answers open,
+    another call through the same tunnel is answered within a second. A
+    slow reader still gets 30 MiB whole, and a request body of 30 MiB
+    arrives whole. An answer cut off by the inner side is an error for
+    the caller.
 
 ## 6. Dependencies
 
@@ -897,3 +922,15 @@ ein Ziel für einen Besucher setzt, geht nur an diesen Besucher zurück und
 nie mit dem Aufruf eines anderen hinaus. Dasselbe gilt für die Anmeldung
 des Knotens: Erneuert sie die Sitzung eines Terminals, kommt danach kein
 Fremder ohne Anmeldung durch eine geschützte Freigabe (CS 1285).
+
+## Deutsche Zusammenfassung (0.8 — ein Fenster je Aufruf)
+
+Bisher wartete der ganze Tunnel, solange ein einzelner Besucher seine
+Antwort nicht abnahm: gemessen 28 Sekunden für jeden anderen Aufruf. Jetzt
+nennt jede Seite, wie viel sie je Aufruf zwischenlagert (1 MiB), und die
+andere schickt nur so viel, bis Platz gemeldet wird (`more`). Wer mehr
+schickt oder 120 Sekunden nichts abnimmt, verliert nur seinen eigenen
+Aufruf. Eine abgebrochene Antwort kommt als Fehler an, nicht mehr als
+kürzere, scheinbar vollständige Datei. Alte und neue Knoten verstehen sich
+weiter; die Wirkung hängt am äußeren Knoten. Solange der innere noch alt
+ist, kann ein sehr langsamer Abruf über 16 MiB abbrechen (CS 1369).
