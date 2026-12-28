@@ -408,7 +408,8 @@ see "Working with the platform side"), and it comes with these facts:
   on a freshly pulled base changes nothing but the base, because every
   dependency is pinned. If you cannot promise that, write
   `rebuild: release`; then only your next version heals.
-- **Limits:** a package (ZIP) is at most **256 MB**; `node_modules`,
+- **Limits:** a package (ZIP) is at most **256 MB**, packed the usual
+  way (deflate or stored, not bzip2 or LZMA); `node_modules`,
   build output and virtual environments do not belong in it. A whole
   deployment — build plus start until healthy — is aborted after
   **20 minutes**, cleaned up, and reported as failed.
@@ -858,7 +859,8 @@ Größe) → die Plattform prüft und gibt eine **Einmal-Erlaubnis** zurück
 zeichengleich zum angemeldeten sein, `app.version` muss sich bei jedem
 Deployment ändern, und das Archiv enthält das Projektverzeichnis
 (Manifest in der Wurzel oder in genau einem Oberordner, keine
-absoluten Pfade, kein `..`, keine Symlinks). **Keine Antwort ist keine
+absoluten Pfade, kein `..`, keine Symlinks), gepackt wie üblich (Deflate,
+nicht bzip2 oder LZMA). **Keine Antwort ist keine
 Ablehnung** — dauert der Bau länger als die Geduld des Clients, fragt
 man `GET <hook>/status`, statt blind zu wiederholen.
 
