@@ -1,7 +1,7 @@
 # RFC-0165: A Board at the Machine — the Camera Sees the Label, the Values Appear Beside It
 
 - **Status:** **Accepted (2026-12-28)** — D1–D12 (§12): D6, D8 and D11 changed by Jörg, the others as recommended. D13 and D14 open; they concern
-  stage 3 only. Stage 0 measured on Android, **stage 1 built** (§10.1), on the test node only. An iPhone is not measured.
+  stage 3 only. Stage 0 measured on Android, **stage 1 built** (§10.1) and accepted by Jörg on tablet and phone (2026-12-28). An iPhone is not measured.
 - **Date:** 2026-12-28
 - **Authors:**
   - Jörg: the idea (I-108), after the example of 3DQR: codes as anchor points in the real room; WebXR as the basis, nothing
@@ -60,7 +60,7 @@ room while the label is out of sight, but **the label is the truth and the room 
 
 ## 2. What a person sees
 
-1. **Open.** *An der Maschine ansehen* in the chat, or the label scanned with the phone's own camera and then *Tafel zeigen*. The sign-in
+1. **Open.** *QR-Code erkennen* in the chat (called *An der Maschine ansehen* until 28 December 2026: a label can hang on anything), or the label scanned with the phone's own camera and then *Tafel zeigen*. The sign-in
    is the usual one.
 2. **Look.** The camera picture fills the screen. A label of this chat gets a frame and a board beside it: title of the card, values, age of the
    values. Other codes get nothing: no text, no link, no hint.

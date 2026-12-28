@@ -789,7 +789,7 @@ App da.
 
 ## Deutsche Zusammenfassung (0.20, RFC-0165 Stufe 1)
 
-`board` beschreibt eine **Tafel**: ein lesendes Werkzeug und bis zu sechs Werte daraus. Auf der Seite „An der Maschine ansehen“ hält man die
+`board` beschreibt eine **Tafel**: ein lesendes Werkzeug und bis zu sechs Werte daraus. Auf der Seite „QR-Code erkennen“ hält man die
 Kamera auf ein Etikett, und die Werte stehen daneben, ohne KI und ohne Gespräch. Die Seite nennt dem Server nur den Code und den Assistenten;
 Werkzeug und Ort kommen aus dem, was gespeichert ist. Gelesen wird als die Person und nur, solange jemand hinschaut. Bilder verlassen das Gerät nicht.
 Alte Werte werden grau und verschwinden nach 30 Sekunden. Eine Tafel informiert, sie ist keine Sicherheitseinrichtung.
