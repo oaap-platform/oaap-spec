@@ -1,8 +1,8 @@
 # oaap.events.bus — Events Between Apps, in the CloudEvents Envelope
 
 - **ID:** `oaap.events.bus`
-- **Version:** 0.11
-- **Maturity:** draft (0.11: **the gates' events** -- `oaap.gate.delivery.accepted.v1` / `oaap.gate.delivery.refused.v1`, published by the node from its count of the gateway's access log, audience `tenant`, no payload, §2.11; RFC-0135 stage 2b, reference 0.1.385. 0.10: **Jörg's D13–D15** — a grant delivers from its moment on for instances too (feed and push), one rule for every receiver; integration clients for events only (`add-client --events`, the portal's box "Nur Ereignisse"); the clients' door `/twin/v1` at the node's external name, with the client's key and for clients only (no key `401`); §2.7, §2.8, §2.17; reference 0.1.373, measured on `oaap-test` and from outside 2026-11-24, RFC-0127 §1.19. 0.9: **the way in** (RFC-0127 D8) — a client's
+- **Version:** 0.12
+- **Maturity:** draft (0.12: **somebody else's pattern and somebody else's answer hold nobody** -- a limit for checking `pattern` (2.3), a time for the whole of a push and for an instance's share of a pass, an error of one instance ends its turn only (2.10), tests 8, 9; reference 0.1.570. 0.11: **the gates' events** -- `oaap.gate.delivery.accepted.v1` / `oaap.gate.delivery.refused.v1`, published by the node from its count of the gateway's access log, audience `tenant`, no payload, §2.11; RFC-0135 stage 2b, reference 0.1.385. 0.10: **Jörg's D13–D15** — a grant delivers from its moment on for instances too (feed and push), one rule for every receiver; integration clients for events only (`add-client --events`, the portal's box "Nur Ereignisse"); the clients' door `/twin/v1` at the node's external name, with the client's key and for clients only (no key `401`); §2.7, §2.8, §2.17; reference 0.1.373, measured on `oaap-test` and from outside 2026-11-24, RFC-0127 §1.19. 0.9: **the way in** (RFC-0127 D8) — a client's
   receiver declares `ext.` types; a CloudEvent (structured, batched or
   binary, SAP's form) becomes an event of the type its sender's type maps
   to, the original kept as `oaapextsource|type|id`, once per sender's
@@ -150,6 +150,13 @@ install. The subset: `type` (`object`, `array`, `string`, `integer`,
 `re`, searched), `description`/`title` (ignored). Any other keyword refuses
 the schema at install (a schema the platform cannot check is not checked
 silently). `data` must be an object at the top.
+
+A `pattern` is written by an app or an integration client, and some patterns
+take practically for ever on a short text. The platform therefore ends the
+check of one request's patterns -- a publish, or a whole delivery to a
+receiver (2.16) -- after 2 seconds; the request is then refused like one that
+does not fit (`422`), naming the path. A pattern without groups and with at
+most one repetition never meets that limit on texts up to 128 characters.
 
 ### 2.4 The catalogue on the node
 
@@ -335,6 +342,12 @@ pushed:
   **stops** with the reason (`oaap events list` shows it) until
   `oaap events resume <instance>` (audited `events.resume`); the feed still
   serves meanwhile.
+- **One app never holds the others** (0.12). A push ends 10 seconds after it
+  began, however slowly the answer arrives, and counts as a failure. An
+  instance gets at most about 20 seconds of a pass; its other events wait for
+  the next. An unexpected error at one instance ends that instance's turn (it
+  is asked again after a minute), never the service. The kept reason carries no
+  NUL character.
 - **Where it starts.** An instance the service sees for the first time starts
   at the store's newest event; the past is the feed's.
 
@@ -629,6 +642,12 @@ needs another value.
    503, and its container stopped, hold the cursor; afterwards the events
    arrive once, in order. Ten failures stop the push; `resume` delivers what
    waited. An app container calling `gateway:8099/e/<other>` gets 403.
+8. (0.12) A receiver whose schema carries `^(a+)+$` gets forty `a` and an
+   exclamation mark: refused within a few seconds, and the twin answers others
+   meanwhile. Ordinary patterns, with groups too, decide as before.
+9. (0.12) An app answers `500` with a NUL character in the body, another one
+   byte by byte: both count as failures with their reason, and a third
+   instance, of another tenant too, still gets its events.
 
 ## 6. Dependencies
 
@@ -804,3 +823,13 @@ Knoten zählt jede Minute das Zugriffsprotokoll des Gateways und schickt je
 Lieferung und je Ablehnung ein Ereignis, mit Tor, Status und Grund, ohne
 Nutzlast, ohne Zugang. Apps und Integrations-Clients des Mandanten bekommen
 sie nach einer Freigabe wie andere Typen des Mandanten.
+
+## Deutsche Zusammenfassung (Nachtrag v0.12)
+
+Der Bus lässt sich nicht mehr von einer einzelnen App oder einem Partner
+aufhalten. Suchmuster in einem Prüfschema bekommen zusammen höchstens zwei
+Sekunden je Anfrage; dauert es länger, wird die Anfrage abgelehnt. Eine
+Zustellung an eine App endet nach zehn Sekunden, auch wenn die Antwort nur
+tröpfelt, und eine App bekommt höchstens rund zwanzig Sekunden je Durchgang.
+Geht bei einer App etwas Unerwartetes schief, wartet nur sie eine Minute; alle
+anderen bekommen ihre Ereignisse weiter.
