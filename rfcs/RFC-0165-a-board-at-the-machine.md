@@ -193,6 +193,30 @@ Offered as *Im Raum zeigen* if the browser supports it. The page never depends o
 4. **What the board belongs to comes from the label, never from the position.** With 35 cm of error a board can hang at the neighbour's
    machine. So the title of the machine is always on it, and a board that only the anchor holds never takes a command (§8).
 
+### 7.1 A label on the floor, a 3D object on it (Jörg, 2026-12-28)
+
+Jörg's idea: the label lies on the floor, a 3D object stands on it and one walks around it; a card with the values turns towards the person. This joins stage 5 with the
+3D object of stage 6. Tried with a probe (`oaap-lab/xr-probe`, `/pub/boden`, four versions, all runs in its README); sample values, nothing built in the chat.
+
+**Result** (2026-12-29, one run per device, label on paper): the object stood still at 30 cm and at 1.5 m on the tablet and on the S22, all twelve sides were walked, the label was read from eight and nine of
+them. After looking away it was set right by 3 to 6 cm. Jörg accepts the result.
+
+**What it took, as rules for stage 5:**
+
+1. **The size of the label must not be an assumption.** The first run used a label that was too small; nothing reported an error, the object jumped and stood in the wrong place. The size belongs to the card (`label_mm`) or into the code.
+2. **Coarse modules.** 37 modules were hardly read from the side, 29 modules on 145 to 165 mm were (paper, 35° to 65°: 109 of 153 pictures on the S22, 40 of 82 on the tablet). So a floor label needs a short address (§6).
+3. **Only place and direction come from the label.** Upright comes from the device.
+4. **A single reading moves nothing.** Three must agree. Below 1.5 cm the object stays, up to 15 cm it glides, beyond that it fades out and appears at the right place.
+5. **The floor the device detects is a hint, not a fact.** It wandered by up to 15 cm and once lay above the label. It counts only when it is steady and not above the label; otherwise the object stands at the height of the label.
+6. **Without the label the object fades** between 3 and 8 m of walking. The tablet once was off by 49 cm after 4 m (F4: 35 cm after 15 m).
+7. **The scale is measured, not corrected.** Both rooms were right within about 3 %; correcting made the object jump.
+8. **The person switches** the size of the object and moves the card between *above* (default) and *in front* (Jörg: keep).
+
+**Not measured or not explained:** an iPhone (no WebXR in Safari is assumed, not tested), daylight, several floor labels at once; the drawn ruler read 155 and 158 cm for 150.
+
+**The part that sees and places is meant to be shared.** What stands on the label is a second question: a machine, any other asset, or a figure (I-109). It is therefore built as one component without knowledge of
+machines, and an app brings the object and the text of the card.
+
 ## 8. Doing something (D8)
 
 Later than the display. The way to call a tool stays the one that exists: the assistant's tiles (RFC-0160), the machine set by `bind`, the
@@ -232,7 +256,7 @@ In the hall the app refuses commands at another team's machine (RFC-0164 §15). 
 | **2** | **More about the machine:** the hall writes its machines into the twin, state with history and a simulated energy use, marked as simulated; the board gets a second page for it | `halle`, twin, `chat` |
 | **3** | Sightings (§4.2), first with the machines and places of the hall | `mcp-gateway`, `chat` |
 | **4** | Buttons at the edge | `chat` |
-| **5** | The board in the room, set again at every look | `chat` |
+| **5** | The board in the room, set again at every look; a label on the floor with a 3D object on it (§7.1) | `chat` |
 | **6** | Later, each with its own decision: operating from the picture, Meta Quest, status changes through the twin, pallets with the codes of the trade, wiki page and 3D object | – |
 
 Stage 1 is useful alone. Stages 2 to 5 do not depend on each other except where named; their order is Jörg's. Stage 5 does not start before stage 1 was used at a machine.
@@ -290,6 +314,13 @@ Jörg: D6, D8 and D11 as below, „Sonst wie empfohlen“.
 | **D13** | Who switches names on, and how? | **`tenant_admin`, with purpose, days and readers; notice before the camera; own entries visible** (§4.2) | the operator of the node has to release it per tenant first: a second pair of eyes, one more step |
 | **D14** | Is a sighting recorded by itself or by a tap? | **By itself for places and machines, by a tap *Hier gesehen* for things that move** | always by itself: complete, but every passing glance is a record |
 
+**Open, needed before stage 5:**
+
+| # | Question | Recommended | Alternative |
+|---|---|---|---|
+| **D15** | Where does the 3D object come from? | **From the kind of card**: a small set of simple built-in shapes first, later a model file per kind or asset | only model files: every asset needs one before anything is seen |
+| **D16** | One component for several apps? | **Yes**, one source, copied into each app that uses it, as the decoder is today | build it into the chat only; the figure of I-109 would need a second one |
+
 ## Non-goals
 
 - An Android app or anything else to install.
@@ -333,6 +364,10 @@ eine App oder ein Flow auf das Ereignis antworten.
 
 **Etiketten (D10).** Unsere Etiketten sind viel feiner als die gemessenen Codes, das Tablet liest sie nur bis 52 cm. Darum gibt es
 ein großes mit 80 mm, das bis 182 cm gelesen wird (gemessen am 28.12., das Telefon liegt gleichauf).
+
+**Code am Boden mit 3D-Maschine (§7.1, Jörgs Idee vom 28.12.):** Mit einer Messseite in vier Fassungen ausprobiert. Mit Papier stand die Maschine am 29.12. auf Tablet und S22 ruhig, klein und groß. Dafür braucht es
+einen groben Code mit bekannter Größe, mehrere übereinstimmende Blicke vor jedem Nachrücken und Vorsicht mit dem Boden, den das Gerät erkennt. Größe und Kartenplatz bleiben umschaltbar. Erkennen und Hinstellen wird
+ein gemeinsamer Baustein; was darauf steht, bringt die App mit: Maschine, anderes Asset oder Figur (I-109). Im Chat ist davon noch nichts gebaut.
 
 **Kamera (D7):** Die Bilder bleiben auf dem Gerät, es gibt keine Fotofunktion.
 
