@@ -1,8 +1,8 @@
 # oaap.events.bus — Events Between Apps, in the CloudEvents Envelope
 
 - **ID:** `oaap.events.bus`
-- **Version:** 0.12
-- **Maturity:** draft (0.12: **somebody else's pattern and somebody else's answer hold nobody** -- a limit for checking `pattern` (2.3), a time for the whole of a push and for an instance's share of a pass, an error of one instance ends its turn only (2.10), tests 8, 9; reference 0.1.570. 0.11: **the gates' events** -- `oaap.gate.delivery.accepted.v1` / `oaap.gate.delivery.refused.v1`, published by the node from its count of the gateway's access log, audience `tenant`, no payload, §2.11; RFC-0135 stage 2b, reference 0.1.385. 0.10: **Jörg's D13–D15** — a grant delivers from its moment on for instances too (feed and push), one rule for every receiver; integration clients for events only (`add-client --events`, the portal's box "Nur Ereignisse"); the clients' door `/twin/v1` at the node's external name, with the client's key and for clients only (no key `401`); §2.7, §2.8, §2.17; reference 0.1.373, measured on `oaap-test` and from outside 2026-11-24, RFC-0127 §1.19. 0.9: **the way in** (RFC-0127 D8) — a client's
+- **Version:** 0.13
+- **Maturity:** draft (0.13: **a receiver takes as many events a minute as its client may make calls** (2.16); reference 0.1.574. 0.12: **somebody else's pattern and somebody else's answer hold nobody** -- a limit for checking `pattern` (2.3), a time for the whole of a push and for an instance's share of a pass, an error of one instance ends its turn only (2.10), tests 8, 9; reference 0.1.570. 0.11: **the gates' events** -- `oaap.gate.delivery.accepted.v1` / `oaap.gate.delivery.refused.v1`, published by the node from its count of the gateway's access log, audience `tenant`, no payload, §2.11; RFC-0135 stage 2b, reference 0.1.385. 0.10: **Jörg's D13–D15** — a grant delivers from its moment on for instances too (feed and push), one rule for every receiver; integration clients for events only (`add-client --events`, the portal's box "Nur Ereignisse"); the clients' door `/twin/v1` at the node's external name, with the client's key and for clients only (no key `401`); §2.7, §2.8, §2.17; reference 0.1.373, measured on `oaap-test` and from outside 2026-11-24, RFC-0127 §1.19. 0.9: **the way in** (RFC-0127 D8) — a client's
   receiver declares `ext.` types; a CloudEvent (structured, batched or
   binary, SAP's form) becomes an event of the type its sender's type maps
   to, the original kept as `oaapextsource|type|id`, once per sender's
@@ -548,6 +548,9 @@ The catalogue outward as **AsyncAPI 3.1.0** (the released version since
   `oaapextid`** (Jörg, 2026-11-24: our own type, the original kept). Once per
   (sender's source, id): the same event again is answered `202` with
   `replayed`, not stored again. Answer: `202 {accepted, stored, replayed}`.
+- **As many as the client may call (0.13).** Every event counts against the
+  client's calls a minute, in a budget of its own; above it `429` with
+  `Retry-After` (`oaap.data.twin` §2.26).
 - **Delivered** like any event with audience `tenant`: an instance that
   declares the type and a client receive it after the tenant admin's grant
   (portal, `oaap events grant`); the catalogue, the portal page ("Von außen
@@ -833,3 +836,9 @@ Zustellung an eine App endet nach zehn Sekunden, auch wenn die Antwort nur
 tröpfelt, und eine App bekommt höchstens rund zwanzig Sekunden je Durchgang.
 Geht bei einer App etwas Unerwartetes schief, wartet nur sie eine Minute; alle
 anderen bekommen ihre Ereignisse weiter.
+
+## Deutsche Zusammenfassung (Nachtrag v0.13)
+
+Ein Empfänger nimmt je Minute höchstens so viele Ereignisse an, wie sein
+Integrations-Client Aufrufe machen darf (120, wenn der Betreiber nichts anderes
+festlegt). Danach antwortet er 429 mit der Wartezeit.
