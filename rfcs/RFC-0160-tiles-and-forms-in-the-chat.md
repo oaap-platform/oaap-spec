@@ -1,6 +1,6 @@
 # RFC-0160: Tiles and Forms in the Chat — an MCP Tool as a Button, a Form or a Sentence
 
-- **Status:** **Accepted (2026-12-24), stages 1 and 2 built, on `oaap-test` (§9a)** — Jörg took D1–D10 as recommended (§11: „Ja, D1 bis D10 wie empfohlen“).
+- **Status:** **Accepted (2026-12-24), stages 1 and 2 built, on `oaap-test` (§9a); of stage 3 the choices from a tool built and on `oaap-test` (2026-12-28, chat 0.51.0, mcp-gateway 0.66.0), „Als Formular öffnen“ open** — Jörg took D1–D10 as recommended (§11: „Ja, D1 bis D10 wie empfohlen“).
 - **Date:** 2026-12-24
 - **Authors:**
   - Jörg: the idea (I-98, 2026-12-17). In a training course, people steered a simulated production dashboard by
