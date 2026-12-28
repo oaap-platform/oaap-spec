@@ -1,7 +1,7 @@
 # oaap.data.disks — Disks and Archives as Node Resources
 
 - **ID:** `oaap.data.disks`
-- **Version:** 0.2
+- **Version:** 0.2.1 (0.2.1: **a source lies on the disk itself**, §2.4 rule 14; reference 0.1.581)
 - **Maturity:** draft. 0.1 is RFC-0063 stage 1: the command line, the
   start rule and the boot unit. 0.2 adds stage 2: the portal page
   "Datenträger" over a view without names (§2.6). Grants to a tenant and
@@ -125,6 +125,15 @@ directory. Neither the node archive nor the tenant archive can carry it.
 13. **Audit:** adopt, forget, open, eject, format, source add/remove and
     verify go to the node's default tenant. Grant and revoke go to the
     instance's tenant. Every entry carries the actor.
+14. **A source lies on the disk itself (0.2.1).** What is on a disk was
+    written elsewhere, or by an app with a writable grant on a folder
+    above. So no part of a source's path is a symbolic link: `archive
+    add` and `path add` refuse one, and a source that has become one
+    since counts as not there (rule 8). The folder that is mounted, or
+    given to the app's user, is the one that was opened without following
+    a link, not whatever the path names a moment later. The scan lists
+    regular files only; the index folder on a work disk may not be a link
+    either.
 
 ### 2.5 Boot
 
@@ -229,6 +238,10 @@ The MUSTs of RFC-0063 §9 apply unchanged. In short:
 - rehearsal;
 - redeploy keeps the grants, and `wake` asks the start rule.
 
+`test/test_round22.py` (Linux; the mount itself as root): a link as a
+source, above it, as an archive, as the index folder and one that comes
+after the check.
+
 Stage 2, also in `test/test_disks.py`:
 
 - the view carries no path, no scanned name, no name from a verify list
@@ -282,6 +295,10 @@ Die Regeln aus den Messungen:
 
 - `ro` in **einem** Aufruf, danach im Container nachgeprüft.
 - Der Freigabe-Ordner ist versiegelt.
+- Eine Quelle liegt auf der Platte selbst (0.2.1): Führt ihr Weg über
+  eine Verknüpfung, gilt sie als nicht vorhanden. Sonst könnte eine
+  Platte oder eine App den Knoten dazu bringen, einen eigenen Ordner
+  herauszugeben.
 - Fehlt eine Pflicht-Freigabe, startet die Instanz nicht. Das wird
   entschieden, bevor der alte Container entfernt wird.
 - Eine Generalprobe bekommt nichts.
