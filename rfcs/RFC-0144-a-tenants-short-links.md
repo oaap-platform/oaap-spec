@@ -120,6 +120,7 @@ platform, scoped to one area of the provider reserved for it):
 | `POST links` | create in the platform's area, with campaign (key)/channel/owner as fields |
 | `PATCH links/<id>` | pause, resume, new target |
 | `GET follow`, `PUT follow` | the hosts follow-through goes to (D5, contract 0.2, §17); the platform's key only |
+| `GET owners`, `PUT owners` | which instance stands behind which name today: `{"owners": {name: id}}` (contract 0.4, §20); the platform's key only |
 | `GET links?updated_since=` | the area's links |
 | `GET links/ref/<ref>`, `PUT links/ref/<ref>`, `DELETE links/ref/<ref>`; `GET links?ref=` | the asking instance's link by its own label; `PUT` creates or changes (contract 0.3, §19) |
 | `GET stats?day=` | per link and day, with the link's campaign key: clicks, unique-per-day estimate, referrer host, device class — **counts only**; clicks and visitors without automated fetchers, which count apart as `bots` (W5, §15) |
@@ -924,6 +925,21 @@ person, 409 with the holder, upsert both ways, a third instance sees
 nothing, the page before and after, switched off stays 404, `not_yet` and
 `expired` not counted as calls, `javascript:` refused.
 
+## 20. A link belongs to the instance, not to its name (amendment 2026-12-29, contract 0.4, Wegweiser 0.10.6, reference 0.1.587)
+
+The owner of a link was the **name** of the instance that made it. A name is
+given again after a removal, so the next app under it saw the links of the
+one before and could point them elsewhere; and a renamed app lost its own.
+
+- The door names the instance's id (`X-OAAP-Source-Id`) beside its name. The
+  service keeps it with every new link; the id decides from then on.
+- `PUT owners` tells the service which id each name of the tenant has today.
+  It binds the older links, which carry only a name, once. The platform asks
+  with `GET owners` and writes only on a change; a service on 0.3 or older
+  answers 404 and is left alone.
+- An older link whose app was removed **before** that first `PUT` cannot be
+  told apart: it goes to the instance that has the name at that moment.
+
 ## Deutsche Zusammenfassung
 
 **Worum es geht:** Die Seitenstatistik zeigt, *dass* Besucher kommen, ein
@@ -1177,3 +1193,9 @@ keine Adresse gespeichert. hbvp hat seinen Kurzlinkdienst:
 Die tägliche Prüfung und die Prüfung nach dem Umleiten fragen nur noch öffentliche Adressen (Referenz 0.1.564, CS 1345).
 Vorher konnte ein Verantwortlicher über das Ziel eines Kurzlinks erfragen, was im Netz hinter dem Knoten antwortet. Ein Link
 auf eine interne Adresse funktioniert weiter; die Plattform sagt nur nicht mehr, ob das Ziel lebt.
+
+### Nachtrag §20 — ein Link gehört der Instanz, nicht ihrem Namen (2026-12-29)
+
+Wurde eine App entfernt und eine andere bekam denselben Namen, sah die neue die Kurzlinks der alten und konnte sie umleiten.
+Jetzt zählt die feste Kennung der Instanz (Vertrag 0.4, Wegweiser 0.10.6, Referenz 0.1.587). Eine umbenannte App behält ihre
+Links. Ältere Links ordnet die Plattform einmal zu; war die App vorher schon entfernt, gehen sie an die, die den Namen dann trägt.
