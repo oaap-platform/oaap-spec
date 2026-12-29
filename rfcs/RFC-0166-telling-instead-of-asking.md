@@ -1,6 +1,6 @@
 # RFC-0166: Telling Instead of Asking — Rules, Recommendations, and an Assistant That Waits Without Thinking
 
-- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (§11). Stages 0 and 1 (CS 1385) and stage 2 (CS 1389) built and measured on oaap-test (2026-12-29); stages 3–4 not started. Facts counted on two nodes (§1).
+- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (§11). Stages 0 and 1 (CS 1385) stage 2 (CS 1389) and stages 3 and 4 (CS 1391) built and measured on oaap-test (2026-12-29). Facts counted on two nodes (§1).
 - **Date:** 2026-12-29
 - **Authors:** Jörg (the direction: "Statt Punkt-zu-Punkt und Polling – Echtzeit und Events", a chosen order that makes the
   control room check the material, events "from the roof" that lead to recommendations, cheaper processes without an AI that keeps asking),
@@ -305,3 +305,23 @@ Real chat in a browser, model of the tenant, two people at once; the vehicles st
 
 **Deutsche Zusammenfassung:** Stufe 2 ist gebaut und gemessen. Vier Minuten Warten kosten keinen Modellzug, vorher war es alle 20 Sekunden einer. Schreiben und
 **Abbrechen** wirken sofort. Mit allen vier Regeln läuft ein ganzer Auftrag in einem einzigen Warten.
+
+## Appendix: stages 3 and 4 measured (2026-12-29, CS 1391)
+
+Real chat, real event bus, model of the tenant (`oaap-lab/halle/messung-chat/bescheid.py`). halle 0.25.0, chat 0.55.0, vorgaenge 0.46.0.
+
+- **Stage 3:** a person finished an order in the chat; the sample flow in Node-RED opened **one** case about 2 seconds after the answer, and still only one later.
+  The hall publishes three types: order chosen, order finished, round ended. The flow needs two permissions from the administrator: the right to receive and the grant.
+- **Stage 4:** a case waited for a decision of its lead. The person asked in the chat to be told. No page was open when the lead decided. After 2.5 seconds
+  the conversation carried the mark and the fixed line; messages and token count were unchanged, so no model ran. With the page open the line
+  appears by itself (13 seconds, the page looks every 15).
+- **Changed when built:** the case app had no event a third app may read for every change (`case.statuschanged` is addressed to the reporting app only). It now also publishes
+  `app.vorgaenge.case.progressed.v1` for the tenant: number, kind of change, new status, never a title, a text or a person.
+- **The notice comes with the next change of the case**, not only with a decision. The chat does not choose.
+- **Found while measuring:** the model never sees the notice and took its old request for still open. The tool description now names the cases still waited for.
+- **Limit:** a person can only be told about a case whose number a tool returned in this conversation. A tool that repeats its input without an error would get
+  past that check. The notice says only that there is something new, and only the number the person wrote.
+
+**Deutsche Zusammenfassung:** Stufe 3 und 4 sind gebaut und auf oaap-test gemessen. Ein fertiger Auftrag eröffnet über einen Beispiel-Flow in Node-RED genau einen Vorgang. Wer im
+Chat um Bescheid bittet, findet 2,5 Sekunden nach der Entscheidung eine Markierung und einen festen Satz im Gespräch, auch wenn keine Seite offen war und ohne dass die KI lief. Der
+Bescheid kommt beim nächsten neuen Stand, nicht nur bei einer Entscheidung. Dafür meldet die App Vorgänge jeden neuen Stand an den Mandanten: nur Nummer, Anlass und Status.
