@@ -1,7 +1,7 @@
 # oaap.work.stores — The Store Contract: a Few Verbs, Answered as the Person
 
 - **ID:** `oaap.work.stores`
-- **Version:** 0.4 (a setup door may name `area_fields`, further fields it wants about an
+- **Version:** 0.4.1 (what makes a shelf an area is not its tag, see `area_fields`; `bookstack` 0.4.1). 0.4 (a setup door may name `area_fields`, further fields it wants about an
   area -- `group` and `owner_idp`; the platform sends exactly those and no others; second
   connector that makes areas: BookStack shelves, `bookstack` 0.3.1, RFC-0131 stage 3,
   reference 0.1.456). 0.3 (`about` may declare `create_area` and `area_word`; creating an area
@@ -122,7 +122,11 @@ group (made like „Editor“ when missing) sees and changes it, everyone else
 nothing (rights hang on roles in BookStack, ownership alone grants none --
 measured 2026-12-05); a book made into such a shelf through
 `stores_create_store` gets the shelf's rights (BookStack does not inherit them
-from the shelf), or is removed again.
+from the shelf), or is removed again. Whoever may create shelves can set the
+tag, so the tag proves nothing (0.4.1): `present` is the shelf the door made
+(it keeps the number) or one whose owner and rights are exactly those asked
+for; any other tagged shelf is `conflict` and named, and is not listed as an
+area.
 
 These fields stand at the top level of the answer (Forgejo). A connector may
 also put them into an object `capabilities` (BDT-TEAM 0.903); the gateway
@@ -220,6 +224,11 @@ durch die Ablagetür des Gateways gemessen (27/27).
 `area_word` nennen. Einen Bereich (bei Forgejo eine Organisation) legt nur der
 Mandanten-Admin über die Einrichtungstür des Konnektors an (Art `area`), nicht
 ein Werkzeug im Gespräch.
+
+**Nachtrag 0.4.1 (29.12.2026):** Das Schlagwort allein macht ein Regal nicht zum
+Bereich; es kann jeder setzen, der Regale anlegen darf. Es zählt das Regal, das
+die Einrichtung angelegt hat, oder eines mit genau passendem Besitzer und
+passenden Rechten. Sonst meldet die Tür einen Konflikt.
 
 **Nachtrag 0.4 (05.12.2026, RFC-0131 Stufe 3):** Eine Einrichtungstür kann in
 `area_fields` nennen, was sie über einen Bereich zusätzlich braucht: `group`
