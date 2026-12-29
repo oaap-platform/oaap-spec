@@ -1,7 +1,7 @@
 # oaap.core.authorization — Business Authorization
 
 - **ID:** `oaap.core.authorization`
-- **Version:** 0.6.1 (**a declaration belongs to a tenant and an app**, §2.2: a package installed in one tenant changes no other tenant's roles; a second grant entry without a restriction is never "unchanged"; reference 0.1.584). 0.6 (**teams**, §2.14: identity names the tenant's teams with what
+- **Version:** 0.6.2 (**a value fixed in a template limits a delegate like one filled in the tenant**, §2.12; reference 0.1.588). 0.6.1 (**a declaration belongs to a tenant and an app**, §2.2: a package installed in one tenant changes no other tenant's roles; a second grant entry without a restriction is never "unchanged"; reference 0.1.584). 0.6 (**teams**, §2.14: identity names the tenant's teams with what
   each team's realm group gives -- `GET /internal/authz/teams` and the verb `teams`
   at the admin door; RFC-0131 §12)
 - **Previous versions:** 0.5.3 (the confirmation of §2.10 may also be the tick of a tenant
@@ -429,8 +429,8 @@ declare it (measured: without it the header is empty and the door shut for every
 3. a context-bound holder never hands on a collection without a context, and every
    context field of the collection must be one the holder holds; a holder without
    a context is unrestricted here, like any field absent from a grant;
-4. a value a role fixes (`$value`) is within what the holder's roles fix for that
-   field;
+4. a value a role fixes (`$value`, or written in the template) is within what the
+   holder's roles of this app fix for that field;
 5. `valid_to` is not beyond the holder's end; none given while the holder has an
    end means the holder's end, and the answer says so;
 6. nobody hands on to themselves;
@@ -561,7 +561,9 @@ receives `OAAP_AUTHZ_ADMIN_KEY` as well.
     instance; nothing the app states can name the acting person.
 18. (0.5) A person never hands on a context, a value or a validity beyond their own,
     a collection of another app, or anything to themselves; a context-bound holder
-    never hands on a context-free collection.
+    never hands on a context-free collection. (0.6.2) A value the template itself
+    fixes is such a limit too; only roles of the calling app count, and a holder
+    limited in a field never hands on a role without that limit.
 19. (0.5) A machine principal never delegates and never holds `may_grant`, at any
     door.
 20. (0.5) A delegate cannot create roles, collections, mappings, principals or keys,
@@ -774,3 +776,8 @@ Auch der Aufbau eines Mandanten kann die Zusage geben: Ein Haken im Formular
 „Aufbau starten“ installiert die Rechte-App und ist zugleich die Zusage des
 Server-Admins. Ein Profil kann nicht im Voraus zusagen, und der Antrag eines
 Interessenten gibt sie nie.
+
+## Deutsche Zusammenfassung (0.6.2: feste Werte beim Weitergeben)
+
+Steht ein Wert fest in der Vorlage (etwa Bereich „News“), begrenzt er beim Weitergeben genauso wie ein Wert, den der
+Mandant eingetragen hat. Rollen anderer Apps zählen dabei nicht mit.
