@@ -1,7 +1,7 @@
 # oaap.core.authorization — Business Authorization
 
 - **ID:** `oaap.core.authorization`
-- **Version:** 0.6 (**teams**, §2.14: identity names the tenant's teams with what
+- **Version:** 0.6.1 (**a declaration belongs to a tenant and an app**, §2.2: a package installed in one tenant changes no other tenant's roles; a second grant entry without a restriction is never "unchanged"; reference 0.1.584). 0.6 (**teams**, §2.14: identity names the tenant's teams with what
   each team's realm group gives -- `GET /internal/authz/teams` and the verb `teams`
   at the admin door; RFC-0131 §12)
 - **Previous versions:** 0.5.3 (the confirmation of §2.10 may also be the tick of a tenant
@@ -94,7 +94,8 @@ install (§2.10).
 ### 2.2 Registering a package's declaration
 
 At install the declaration of the package is registered with the identity
-service under `(app id)`, with the package's version. Registration is
+service under `(tenant id, app id)`, with the package's version. The request
+names the tenant; one the node does not know is refused. Registration is
 **all-or-nothing** and compares the new declaration with the registered one,
 exactly as `oaap.data.model` §2.5 compares type definitions:
 
@@ -104,17 +105,29 @@ exactly as `oaap.data.model` §2.5 compares type definitions:
 | anything removed: object, activity, field, value, template, grant entry; a field's source changed (`values` ↔ `context`); `key` renamed (= removed + added) | **destructive** |
 | title changes only | unchanged (presentation) |
 
+A grant entry is compared **whole**: activities and restrictions together. The
+same activity on the same object under other restrictions -- fewer, more, or a
+second entry beside the first -- is never "unchanged".
+
+An app id says nothing about who built a package. So a declaration counts in
+the tenant that installed it and MUST NOT change what a role gives in another
+one. The production and the test instance of one tenant share it; what a test
+package would add to roles people already hold is therefore part of the
+envelope rule (`oaap.apps.runtime` 2.14).
+
 A destructive change is **shown before the install proceeds** and names the
-roles (and the number of assignments) of every tenant that would lose
+roles (and the number of assignments) of the tenant that would lose
 something; the install stops unless the operator confirms. When an app has
 registered nothing before, there is nothing to compare. A package **without**
 the section on a later version, after it had one, is a destructive change of
 everything it had.
 
 State: `authorization.json` in the identity data directory (atomic write, one
-lock, like `users.json`). Declarations are keyed by app id; grants are keyed by
+lock, like `users.json`). Declarations and grants are keyed by
 `(tenant id, app id)` (RFC-0045 A3: a role belongs to the tenant and the app,
-not to an instance).
+not to an instance). Declarations recorded per app id before reference 0.1.584
+stay readable: a tenant that has a role or an instance of the app reads its old
+one until its next install writes its own.
 
 ### 2.3 What the tenant builds
 
@@ -186,7 +199,7 @@ body (`authority(actor)` decides the tenant, never the request):
 
 | verb | path | |
 |---|---|---|
-| POST | `/internal/authz/register` | register a package declaration (host only, §2.2) |
+| POST | `/internal/authz/register` | register a package declaration for `tenant` (host only, §2.2) |
 | GET | `/internal/authz/declarations` | §2.5 |
 | GET/POST | `/internal/authz/roles` | list / create a role |
 | GET/POST | `/internal/authz/collections` | list / create (roles by id) |
@@ -618,6 +631,15 @@ Draft. Stages 1 and 2 of RFC-0045 (declaration; roles, collections, assignments,
 `effective`, client; first consumer `partnerverwaltung`), stage 3 (provider groups, 0.2),
 the administration door and `retire` (0.3, RFC-0045 A7), setup from the
 declaration (0.4), delegation and agents (0.5, RFC-0067). Nothing of §2.8.
+
+## Deutsche Zusammenfassung (0.6.1: Erklärung je Mandant)
+
+Was ein Paket an Fachrollen erklärt, gilt jetzt nur in dem Mandanten, der es
+installiert hat. Vorher gab es je App-Kennung eine Erklärung für den ganzen
+Knoten: Wer in einem Mandanten ein Paket mit derselben Kennung einspielte,
+änderte damit die Rollen aller anderen. Außerdem zählt ein zweiter Eintrag für
+dasselbe Objekt ohne Einschränkung nicht mehr als „unverändert“. Alte
+Erklärungen gelten weiter, bis ein Mandant die App das nächste Mal einspielt.
 
 ## Deutsche Zusammenfassung (0.6: Teams)
 
