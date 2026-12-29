@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397) and measured on `oaap-test` only.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of
@@ -264,7 +264,7 @@ Relations: `HallBatch` **hallMadeFrom** `HallMaterialLot`, with the pieces on th
 | Is a batch ever lost? | The flow repeats a batch until the app confirms it, also over a new round and a restart. Up to 400 wait. |
 | Does the display's code reach the machine? | Yes, on `oaap-test`, for 45 seconds after a report. Read back from a screen picture, also tilted and blurred. Jörg's test on `oaap-test` passed. |
 | Does the assistant understand it? | It names the new number after a report and answers where from and where used with the right numbers. It once added up by itself, wrongly; since then the hall sends the sum. |
-| Do new twin types need a confirmation? | No. Asked read-only in `kix` with the platform's own rule: types a package brings itself and nobody registered yet widen nothing. |
+| Do new twin types need a confirmation? | No. Asked read-only in `kix` with the platform's own rule: types a package brings itself and nobody registered yet widen nothing. The update of the productive hall then went through without one. |
 | How does a case reach exactly one team? | Open, to be clarified before stage 3. |
 
 Lots are kept as the hall uses them: blanks in 120, lubricant in 200 pieces. With one room only, a person without a team may look at the hall; the passport then shows the public view, in the
@@ -351,7 +351,7 @@ Systeme, erst als JSON, später als Verwaltungsschale. Nach jeder Stufe testet J
 
 **Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und läuft auf `oaap-test` und in `kix`: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Jörgs Test ist bestanden. Zwei Fragen aus Stufe 0 blieben: Bestätigung bei neuen Zwillingstypen (nein, nicht nötig) und wie ein Vorgang genau ein Team erreicht (offen, vor Stufe 3).
 
-**Stufe 2** (Halle 0.27.0) ist gebaut und auf `oaap-test` gemessen: Kreuzt die Leitung im Raum „Chargen in den Zwilling“ an, kommt jede neue Charge mit Artikel und Materialchargen in den
+**Stufe 2** (Halle 0.27.0) ist gebaut, auf `oaap-test` von Jörg bestätigt und in `kix`: Kreuzt die Leitung im Raum „Chargen in den Zwilling“ an, kommt jede neue Charge mit Artikel und Materialchargen in den
 Zwilling. Die Herkunft ist dort dieselbe, doppelt geliefert bleibt es ein Objekt. Die Typen heißen „Hall…“, damit ein Spiel echten Apps keinen Namen wegnimmt.
 
 **Entschieden am 29.12.2026 (§11), wie empfohlen:**
