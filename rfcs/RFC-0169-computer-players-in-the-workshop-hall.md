@@ -1,6 +1,6 @@
 # RFC-0169: Computer Players in the Workshop Hall — A Team Writes Down Its Strategy, the Hall Plays It
 
-- **Status:** Draft (2026-12-29). Nothing is built. D1–D10 wait for Jörg.
+- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (Jörg). Stages 0 and 1 are built (halle 0.32.0, flow 1.14.0, CS 1411) and measured on `oaap-test`; Jörg's test is open. Stages 2 and 3 are not built.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: computer players that take over after people have set up their machine, as a kind of simulation; training and comparing strategies.
@@ -109,7 +109,21 @@ It also continues the lesson of RFC-0166: event, rule, calculation, and only the
 
 After each stage Jörg tests.
 
+### What stages 0 and 1 found (2026-12-29)
+
+- **Equal to the euro.** In the test, six different cards played live and simulated give the same profit, pieces, setup, power and waiting time, on two lists with the round clock and on one without.
+  Live means here: the real room code, driven with exact steps of 200 ms. A real room's timer is not that exact, so a live player there may differ slightly; not measured.
+- **Time.** The first build took more than 50 s for 20 rounds on `oaap-test`. The referee was building pictures, messages and save files that nobody reads in a simulation. Without them **20 rounds take 21 s, 10 rounds
+  about half of that**, still equal to the euro. While it calculates, the hall answers another team's commands in 6 ms (median), at most 76 ms; without a simulation in 2 ms.
+- **Cards and results are private.** They are not in the log, other teams do not see them, the lead sees the results. Commands on cards work in the pause and after the round.
+- **A waiting simulation of a list is withdrawn** when the lead starts a new attempt with that list.
+- **The own reaction time** is the machine's waiting time divided by the number of starts and reports by hand. The page uses it, with the rules, as the preset for a new card.
+- **Added to the card's behaviour:** an order that would not be finished before the round ends is not set up; the player does not wait for cheaper power so long that the order would miss the end.
+- **Added to the result:** if two cards are close (less than 8 to 2), the hall says that it is too close to call.
+
 ## 8. Decisions
+
+**Decided 2026-12-29 (Jörg): D1–D10 as recommended.** The alternatives stay as the record of what was not chosen.
 
 | | Question | Recommendation | Alternative and its price |
 |---|---|---|---|
@@ -155,9 +169,12 @@ eine Vereinfachung.
 
 **Stufen (§7).** 0 Portionen messen, 1 Karte und Simulation, 2 Computerspieler live, 3 auf Wunsch Turnier und normale Spiele. Zunächst nur im Training.
 
-**Zu entscheiden (§8):**
+**Stand 29.12.2026:** Stufen 0 und 1 sind gebaut (Halle 0.32.0) und auf `oaap-test` gemessen, Jörgs Test ist offen. Simulation und Spiel stimmen im Test auf den Euro überein. Zwanzig Runden dauern dort
+21 Sekunden, die Halle antwortet nebenbei weiter in Millisekunden. Liegen zwei Karten nah beieinander, sagt die Halle, dass es zu knapp ist.
 
-| | Frage | Empfehlung |
+**Entschieden am 29.12.2026 (§8), wie empfohlen:**
+
+| | Frage | Entscheidung |
 |---|---|---|
 | D1 | Wer entscheidet für den Computerspieler? | ein Programm mit Karte, keine KI |
 | D2 | Was zuerst? | Simulation, dann live |
