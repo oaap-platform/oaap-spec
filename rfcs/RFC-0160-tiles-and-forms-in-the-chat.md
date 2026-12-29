@@ -75,7 +75,8 @@ An optional field `panel` of the assistant (D1):
   without any authored tile can use this alone (D2).
 - Icons and colours come from the lists of the personal launchpad (`chat` 0.26.0). A colour never carries meaning
   alone; the label is always there.
-- Limits: 6 groups, 24 authored tiles, label 40 characters, `say` 200 characters.
+- Limits: 12 groups, 60 authored tiles, label 40 characters, `say` 200 characters. (Until 2026-12-29: 6 and 24, chosen to keep the
+  panel readable. Jörg asked for more; groups can now be folded, and `closed: true` lets one start folded, `oaap.ai.assistants` 0.22.)
 
 The panel is part of the assistant's revision, its exchange file and its templates. Whoever may manage the assistant
 may edit it.
