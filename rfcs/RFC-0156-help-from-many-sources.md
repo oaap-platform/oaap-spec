@@ -193,6 +193,20 @@ function would be the same; it needs the confirmation card (RFC-0154) and a deci
 - For search and AI the alternative text counts.
 - The node already hands over the declared media types of the apps (RFC-0094 §2); stage 0 checks it.
 
+### 6.1 Videos after a click (2026-12-29, `help` 0.17.0)
+
+- `![Title](YouTube address)` **alone in a paragraph** becomes an area "Video abspielen". Inside a sentence, a list or a
+  table it stays a link. In any other reader the same Markdown still shows a link or a missing image, never less.
+- **Nothing foreign is loaded before the click**, not even a preview picture. The area says that playing connects the browser to
+  YouTube (Google) and offers a link instead.
+- Only YouTube, only its address without cookies (`https://www.youtube-nocookie.com/embed/<id>`). The document supplies eleven checked
+  characters, the help's own script builds the address. The frame is sandboxed.
+- `Content-Security-Policy` gains `frame-src https://www.youtube-nocookie.com` **only on a page that has such an area**. Every other
+  page stays as strict as before.
+- YouTube refuses to play without a referrer, so it learns the **host name** of the help (`strict-origin`), not the page.
+- Who may write a document may embed a video in it; there is no switch. A public help names YouTube in its privacy notice.
+- Not in the chat and not in the site builder: there a video stays a link.
+
 ## 7. Footer and appearance
 
 - The administrator keeps up to eight links (label, `https://` address or a page of this help). They
@@ -538,3 +552,6 @@ sitemap, `llms.txt`, canonical, code in the head), AI fetchers shut out (platfor
 - **Angeglichen (22.12., `help` 0.15.0, `webbau` 0.13.1):** Karte „Gefunden werden“ mit denselben Wörtern wie
   die „Sichtbarkeit“ des Webbaukastens: robots.txt mit Sitemap, KI-Wahl, llms.txt, Bestätigungscodes. Die
   Schalter der Instanz im Portal gehen vor. Der Webbaukasten nennt Artikel, die doppelt gefunden werden.
+- **Videos nach Klick (29.12., `help` 0.17.0, §6.1):** Steht `![Titel](YouTube-Adresse)` allein in einem Absatz, zeigt die
+  Hilfe eine Fläche „Video abspielen“. Vor dem Klick erfährt YouTube nichts, danach die IP-Adresse und den Rechnernamen der
+  Hilfe, nicht die Seite. Nur YouTube, nur ohne Cookies, und nur Seiten mit Video dürfen es einbetten.
