@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29. Stage 3 is built (halle 0.28.0, CS 1399), measured on `oaap-test` and in `kix` since 2026-12-29. Stage 4 is built as JSON (halle 0.29.0, node-red 0.9.0, CS 1405) and measured on `oaap-test` only; the administration shell waits for RFC-0125 stage 3.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29. Stage 3 is built (halle 0.28.0, CS 1399), measured on `oaap-test` and in `kix` since 2026-12-29. Stage 4 is built as JSON (halle 0.29.0, node-red 0.9.0, CS 1405) and measured on `oaap-test`; in `kix` the apps are installed, passing on is not set up there; the administration shell waits for RFC-0125 stage 3.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of

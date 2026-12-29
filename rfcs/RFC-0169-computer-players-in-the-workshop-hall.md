@@ -1,6 +1,6 @@
 # RFC-0169: Computer Players in the Workshop Hall — A Team Writes Down Its Strategy, the Hall Plays It
 
-- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (Jörg). Stages 0 and 1 (halle 0.32.0, flow 1.14.0, CS 1411) and stage 2 (halle 0.33.0, flow 1.15.0, CS 1414) are built and measured on `oaap-test`; Jörg's tests are open. Stage 3 is not built.
+- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (Jörg). Stages 0 and 1 (halle 0.32.0, flow 1.14.0, CS 1411) and stage 2 (halle 0.33.0, flow 1.15.0, CS 1414) are built, measured on `oaap-test` and in `kix` since 2026-12-29; Jörg's tests are open. Stage 3 is not built.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: computer players that take over after people have set up their machine, as a kind of simulation; training and comparing strategies.
@@ -181,7 +181,7 @@ eine Vereinfachung.
 
 **Stufen (§7).** 0 Portionen messen, 1 Karte und Simulation, 2 Computerspieler live, 3 auf Wunsch Turnier und normale Spiele. Zunächst nur im Training.
 
-**Stand 29.12.2026:** Stufen 0 bis 2 sind gebaut (Halle 0.33.0) und auf `oaap-test` gemessen, Jörgs Tests sind offen. Simulation und Spiel stimmen im Test auf den Euro überein. Zwanzig Runden dauern dort
+**Stand 29.12.2026:** Stufen 0 bis 2 sind gebaut (Halle 0.33.0), auf `oaap-test` gemessen und in `kix`. Jörgs Tests sind offen. Simulation und Spiel stimmen im Test auf den Euro überein. Zwanzig Runden dauern dort
 21 Sekunden, die Halle antwortet nebenbei weiter in Millisekunden. Liegen zwei Karten nah beieinander, sagt die Halle, dass es zu knapp ist.
 
 **Stufe 2, live:** Die Leitung setzt Computer an alle freien Maschinen, mit den fertigen Karten Einsteiger, Solide, Fuchs oder gemischt. Ein Mensch übernimmt die Maschine beim Beitritt, beim Zuordnen oder mit dem
