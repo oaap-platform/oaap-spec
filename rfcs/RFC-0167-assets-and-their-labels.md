@@ -1,7 +1,7 @@
 # RFC-0167: Assets and Their Labels — One Code per Thing, for the Wall and for the Floor
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), D13 added the same day. Stages 1 and 2 built: `assets` 0.5.0, `chat` 0.57.0, `personas` 0.5.0,
-  `sprache` 0.1.0, in use at the tenant kix. A speaking persona and a spoken question on a real device and an iPhone are not measured yet; §12 says what changed while building.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), D13 added the same day. Stages 1 and 2 built: `assets` 0.6.0, `chat` 0.58.0, `personas` 0.6.0,
+  `sprache` 0.1.0, in use at the tenant kix. The speaking persona was tried on a tablet and an S22; the machine card with values and an iPhone are not measured yet; §12 says what changed while building.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the wish: print codes with context quickly, for walls and floors, first for the personas and the machines of the workshop hall; as generic as
@@ -214,8 +214,10 @@ each label opens the right page on a phone, signed in as a participant.
   this includes the front address of other tenants on the node, because both have the same form.
 - **The kind decides the shape** (stage 2): *Maschine* stands there as a built-in shape, 50 cm high at first; anything with a picture as an upright figure, a
   persona 1.65 m high; without a picture only the board. A slider changes the height from 30 cm to 2 m. The kind is still free text.
-- **The lamps of the shape are dark.** `assets` does not know the state of a machine, and a green lamp would claim one. Live values are at the wall label, in
-  the chat's camera.
+- **The card of a machine shows live values** (`assets` 0.6.0, `chat` 0.58.0). At first the lamps were dark, because `assets` does not know the state of a machine; the
+  first test on devices asked for more. Now the page reads the board of the place from the chat, as the person and without a model, when a target of the
+  asset opens a card there. State, bar, order and age are on the card, and the matching lamp lights up. An unknown word lights none, and after a failed read
+  they go out. `assets` stores nothing of it. Type, year and maintenance are not shown: they belong to the twin (stage 4).
 - **The empty margin of a picture is cut off**, so that the feet stand on the paper and the height is the height of the figure.
 - **The asking page needs a permission of its own:** `connect-src` of the camera page names the apps beside it, taken from the names the platform gives the app,
   never from the request.
@@ -227,6 +229,8 @@ each label opens the right page on a phone, signed in as a participant.
   `connect-src` names that one app. If it does not answer, the picture stands there without a voice, as before.
 - **A recorded sound belongs to its wording.** Sounds are made beforehand and loaded by a host as a file. A changed answer has no sound until a new one is loaded; until
   then a German voice on the device speaks, never one the browser reports as coming from the network. So the figure never says something outdated.
+- **Fixed sentences have a sound too** (`personas` 0.6.0): "I do not know that yet" and the sentence for a missing model. In the test the device's voice broke in there.
+  What a model words freely is still spoken by the device.
 - **A spoken question** (D13, `assets` 0.5.0, `personas` 0.5.0, new app `sprache` 0.1.0). The browser sends the recording to `personas`
   (`POST /c/<code>/raum/hoeren?ja=1`), which passes it to `sprache` over a destination `app:<instance>`. Text comes back, with up to two confirmed questions that sound
   almost the same (*Did you mean …*), because the recogniser mishears single letters. Only the confirmed text is asked (`/raum/frage`), by the same rules as on the web page.
@@ -259,8 +263,8 @@ bleibt, wird die Adresse in Großbuchstaben gedruckt (gerechnet: 29 statt 33 Mod
 An `personas` und `halle` ändert sich nichts, am Chat eine Kleinigkeit: Die Kennungen der Maschinenkarten kennt nur das MCP-Gateway, darum bekommt der Chat den Knopf „Adressen kopieren“.
 Alte Etiketten bleiben gültig. Die Kamera des Chats erkennt beide: Sieht sie ein Etikett aus Assets, fragt sie dort, ob es zu diesem Chat führt. Dann erfährt sie die Adresse und zeigt die Werte. Führt es woandershin (Sascha), zeigt sie Bild, Typenschild und die Ziele als Knöpfe. Ein Browser ohne Raumansicht sagt das am Bodenetikett und bietet Chrome an.
 
-**Im Raum (§5, Stufe 2).** Ein Bodenetikett öffnet die Seite des Assets mit „Im Raum ansehen“. Die Maschine erscheint als einfache Form mit dunklen Lampen, denn ihren Zustand kennt die
-App nicht; Sascha steht als Aufsteller da und spricht seine bestätigten Antworten wörtlich, auf Wunsch als Interview mit einer zweiten Stimme. Fragen wählt man aus der Liste oder spricht sie: Der Gastgeber schaltet das je Persona ein, der Besucher stimmt zu und bestätigt den erkannten Text. Die Aufnahme geht nur an die App Spracherkennung auf dem eigenen Server und wird nicht gespeichert (D13). Gezählt wird je Frage und Weg, ohne Person. Zu jedem Text gibt es einen fertigen Ton; nach einer Änderung spricht die Stimme des Geräts, bis ein neuer geladen ist. Die erprobten Teile der Messseite ziehen um, die Testseiten bleiben stehen. Beim Bodenetikett gilt der Code als Boden.
+**Im Raum (§5, Stufe 2).** Ein Bodenetikett öffnet die Seite des Assets mit „Im Raum ansehen“. Die Maschine erscheint als einfache Form. Ihre Karte zeigt die aktuellen Werte aus der
+Tafel des Chats, und die passende Lampe leuchtet; ohne Verbindung sind die Lampen aus. Sascha steht als Aufsteller da und spricht seine bestätigten Antworten wörtlich, auf Wunsch als Interview mit einer zweiten Stimme. Fragen wählt man aus der Liste oder spricht sie: Der Gastgeber schaltet das je Persona ein, der Besucher stimmt zu und bestätigt den erkannten Text. Die Aufnahme geht nur an die App Spracherkennung auf dem eigenen Server und wird nicht gespeichert (D13). Gezählt wird je Frage und Weg, ohne Person. Zu jedem Text gibt es einen fertigen Ton; nach einer Änderung spricht die Stimme des Geräts, bis ein neuer geladen ist. Die erprobten Teile der Messseite ziehen um, die Testseiten bleiben stehen. Beim Bodenetikett gilt der Code als Boden.
 
 **Typenschild (§6, Stufe 3).** Der Scan holt es als Tafel in den Raum, man schiebt es mit dem Finger. Jeder darf für den Augenblick verschieben, speichern dürfen nur Bearbeiter. Ein echtes
 Typenschild mit der Kamera auszulesen, kommt danach. Nur dabei verlässt ein Bild das Gerät, nach einem eigenen Tipp, und ein Mensch bestätigt jede Zeile.
