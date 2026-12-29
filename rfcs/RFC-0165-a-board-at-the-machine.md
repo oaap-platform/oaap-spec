@@ -314,9 +314,9 @@ Jörg: D6, D8 and D11 as below, „Sonst wie empfohlen“.
 | **D13** | Who switches names on, and how? | **`tenant_admin`, with purpose, days and readers; notice before the camera; own entries visible** (§4.2) | the operator of the node has to release it per tenant first: a second pair of eyes, one more step |
 | **D14** | Is a sighting recorded by itself or by a tap? | **By itself for places and machines, by a tap *Hier gesehen* for things that move** | always by itself: complete, but every passing glance is a record |
 
-**Open, needed before stage 5:**
+**Decided for stage 5 (Jörg, 2026-12-29, both as recommended):**
 
-| # | Question | Recommended | Alternative |
+| # | Question | Decision | Alternative |
 |---|---|---|---|
 | **D15** | Where does the 3D object come from? | **From the kind of card**: a small set of simple built-in shapes first, later a model file per kind or asset | only model files: every asset needs one before anything is seen |
 | **D16** | One component for several apps? | **Yes**, one source, copied into each app that uses it, as the decoder is today | build it into the chat only; the figure of I-109 would need a second one |
