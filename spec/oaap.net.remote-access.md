@@ -1,7 +1,7 @@
 # oaap.net.remote-access — A Person Inside One Instance Network, For a While
 
 - **ID:** `oaap.net.remote-access`
-- **Version:** 0.8 (0.8: an open forward ends when its access is closed or expires, or its holder's key no longer holds — §4, acceptance 10a, reference 0.1.543, 2026-12-23)
+- **Version:** 0.9 (0.9: an access ends with its instance — §3, acceptance 14a, reference 0.1.591, 2026-12-29). 0.8 (0.8: an open forward ends when its access is closed or expires, or its holder's key no longer holds — §4, acceptance 10a, reference 0.1.543, 2026-12-23)
 - **Maturity:** draft (0.1: the access object, its lifecycle, the
   tenant audit trail and the portal card — no traffic yet. 0.2: the
   port forward of §4 — a `forward` access carries real bytes. 0.3
@@ -142,6 +142,14 @@ node (D10, §5.3).
   sweep already uses (`oaap-instance-watch.service`/`.timer`) — one
   more `ExecStart` line, not a new timer. Idempotent, like its
   neighbor: running it with nothing to close changes nothing.
+- **The instance goes.** (0.9) Removing an instance closes every access
+  into it, before its network is taken down: the connect service leaves
+  the network, so the network really goes. A rename closes them too —
+  containers and network are built anew — and says for whom; a longer look
+  is a new access. Before a NEW instance takes a name, whatever access an
+  earlier one left under it is closed, and a failure stops the install.
+  An access names its instance by key, so without this the next instance
+  of that name was open to the earlier holder until `expires`.
 - **No extension.** RFC-0044 D3: never extended in place. A longer
   look is a new access, with its own audit line — the same reasoning
   RFC-0038 D2 gives for its window.
@@ -763,6 +771,9 @@ the home router is the operator's, RFC-0044 §5).
 14. Closing the last `forward` access of an instance makes the connect
     service leave that instance's network; closing one of several does
     not.
+14a. (0.9) After an instance with open accesses is removed or renamed,
+    none of them is left, its old network is gone, and a new instance
+    under the old name is not reachable with the old access id.
 15. Opening a `wireguard` access without node profile `remote-access`
     is refused, and nothing is written (§5.2).
 16. An instance's FIRST `wireguard` access allocates the lowest free
@@ -1012,3 +1023,11 @@ nachdem der Zugang geschlossen wurde oder abgelaufen ist, und nach etwa
 einer Minute, wenn der Schlüssel des Inhabers nicht mehr gilt. Bis 0.7
 wurde nur beim Verbinden geprüft. Antwortet die Anmeldung nicht, bleibt
 die Verbindung bestehen (CS 1285).
+
+## Deutsche Zusammenfassung (0.9 — ein Zugang endet mit seiner Instanz)
+
+Wird eine Instanz entfernt oder umbenannt, enden alle Fernzugänge in sie,
+bevor ihr Netz abgebaut wird. Vor einer Neuinstallation räumt die
+Plattform auf, was unter dem Namen noch offen ist; gelingt das nicht, hält
+die Installation an. Vorher stand die nächste Instanz gleichen Namens dem
+alten Inhaber bis zum Ablauf offen (CS 1408).
