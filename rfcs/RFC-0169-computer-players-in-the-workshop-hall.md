@@ -1,6 +1,6 @@
 # RFC-0169: Computer Players in the Workshop Hall — A Team Writes Down Its Strategy, the Hall Plays It
 
-- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (Jörg). Stages 0 and 1 are built (halle 0.32.0, flow 1.14.0, CS 1411) and measured on `oaap-test`; Jörg's test is open. Stages 2 and 3 are not built.
+- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (Jörg). Stages 0 and 1 (halle 0.32.0, flow 1.14.0, CS 1411) and stage 2 (halle 0.33.0, flow 1.15.0, CS 1414) are built and measured on `oaap-test`; Jörg's tests are open. Stage 3 is not built.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: computer players that take over after people have set up their machine, as a kind of simulation; training and comparing strategies.
@@ -112,7 +112,7 @@ After each stage Jörg tests.
 ### What stages 0 and 1 found (2026-12-29)
 
 - **Equal to the euro.** In the test, six different cards played live and simulated give the same profit, pieces, setup, power and waiting time, on two lists with the round clock and on one without.
-  Live means here: the real room code, driven with exact steps of 200 ms. A real room's timer is not that exact, so a live player there may differ slightly; not measured.
+  Live means here: the real room code, driven with exact steps of 200 ms. A real room's timer is not that exact; stage 2 measured that case (below).
 - **Time.** The first build took more than 50 s for 20 rounds on `oaap-test`. The referee was building pictures, messages and save files that nobody reads in a simulation. Without them **20 rounds take 21 s, 10 rounds
   about half of that**, still equal to the euro. While it calculates, the hall answers another team's commands in 6 ms (median), at most 76 ms; without a simulation in 2 ms.
 - **Cards and results are private.** They are not in the log, other teams do not see them, the lead sees the results. Commands on cards work in the pause and after the round.
@@ -120,6 +120,18 @@ After each stage Jörg tests.
 - **The own reaction time** is the machine's waiting time divided by the number of starts and reports by hand. The page uses it, with the rules, as the preset for a new card.
 - **Added to the card's behaviour:** an order that would not be finished before the round ends is not set up; the player does not wait for cheaper power so long that the order would miss the end.
 - **Added to the result:** if two cards are close (less than 8 to 2), the hall says that it is too close to call.
+
+### What stage 2 found (2026-12-29)
+
+- **A real room matches the simulation.** One short order per team, one person against five computer players on `oaap-test`: profit and waiting time of all five were the same as in the simulation (93 €; waiting 1:01,
+  0:09 and 0:04 minutes for the three cards). This is one order without a round clock; a full round in a real room was not compared. With the exact steps of the test, six live players match the simulation to the euro
+  on two full lists.
+- **Taking over.** A computer player leaves when a person joins the team, when the lead assigns a person, or when a person gives the first command. The machine keeps its order, stock and profit.
+- **Mixed cards.** With the same card and the same list, two computer players play exactly the same round. The lead therefore gets three ready cards (Einsteiger, Solide, Fuchs) and "gemischt", which deals them in turn.
+- **Visible as computer** at the machine, in the ranking, in the log and in the final picture. The lead can take them out of the ranking. A computer never holds the best attempt of a list and creates no cases.
+- **The teams see that a computer plays, and the name of its card, not its fields.**
+- **Load.** 36 players in six rooms: a tick takes 0.7 ms (median), 99 % under 5.9 ms on the development machine.
+- **Old assignments block machines.** A room that was used before still has people in its teams, so no machine is free. The lead's page now has "Alle Zuordnungen lösen".
 
 ## 8. Decisions
 
@@ -169,8 +181,12 @@ eine Vereinfachung.
 
 **Stufen (§7).** 0 Portionen messen, 1 Karte und Simulation, 2 Computerspieler live, 3 auf Wunsch Turnier und normale Spiele. Zunächst nur im Training.
 
-**Stand 29.12.2026:** Stufen 0 und 1 sind gebaut (Halle 0.32.0) und auf `oaap-test` gemessen, Jörgs Test ist offen. Simulation und Spiel stimmen im Test auf den Euro überein. Zwanzig Runden dauern dort
+**Stand 29.12.2026:** Stufen 0 bis 2 sind gebaut (Halle 0.33.0) und auf `oaap-test` gemessen, Jörgs Tests sind offen. Simulation und Spiel stimmen im Test auf den Euro überein. Zwanzig Runden dauern dort
 21 Sekunden, die Halle antwortet nebenbei weiter in Millisekunden. Liegen zwei Karten nah beieinander, sagt die Halle, dass es zu knapp ist.
+
+**Stufe 2, live:** Die Leitung setzt Computer an alle freien Maschinen, mit den fertigen Karten Einsteiger, Solide, Fuchs oder gemischt. Ein Mensch übernimmt die Maschine beim Beitritt, beim Zuordnen oder mit dem
+ersten Befehl, samt Auftrag, Lager und Gewinn. In einem echten Raum auf `oaap-test` stimmten Gewinn und Wartezeit von fünf Computerspielern mit der Simulation überein, gemessen mit einem kurzen Auftrag je Team, nicht mit
+einer ganzen Runde. Neu ist auch „Alle Zuordnungen lösen“, weil Personen vom letzten Mal sonst alle Maschinen belegen.
 
 **Entschieden am 29.12.2026 (§8), wie empfohlen:**
 
