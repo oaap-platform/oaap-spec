@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29. Stage 3 is built (halle 0.28.0, CS 1399) and measured on `oaap-test` only.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29. Stage 3 is built (halle 0.28.0, CS 1399), measured on `oaap-test` and in `kix` since 2026-12-29.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of
@@ -368,7 +368,7 @@ Systeme, erst als JSON, später als Verwaltungsschale. Nach jeder Stufe testet J
 **Stufe 2** (Halle 0.27.0) ist gebaut, auf `oaap-test` von Jörg bestätigt und in `kix`: Kreuzt die Leitung im Raum „Chargen in den Zwilling“ an, kommt jede neue Charge mit Artikel und Materialchargen in den
 Zwilling. Die Herkunft ist dort dieselbe, doppelt geliefert bleibt es ein Objekt. Die Typen heißen „Hall…“, damit ein Spiel echten Apps keinen Namen wegnimmt.
 
-**Stufe 3** (Halle 0.28.0) ist gebaut und auf `oaap-test` gemessen, noch nicht in `kix`. Jedes Team wählt, wie genau es Chargen führt: gar nicht (0 €), je Auftrag (15 €) oder je Meldung (10 €). Die Beträge sind
+**Stufe 3** (Halle 0.28.0) ist gebaut, auf `oaap-test` gemessen und in `kix`. Jedes Team wählt, wie genau es Chargen führt: gar nicht (0 €), je Auftrag (15 €) oder je Meldung (10 €). Die Beträge sind
 mit simulierten Runden abgestimmt: Ohne Rückruf gewinnt „gar nicht“, mit einem verliert es deutlich. Nach zwei Minuten rechnet die Halle ab; Betroffenes, das nicht gesperrt ist, kostet das Dreifache.
 Eine einzige Stelle entscheidet, was ein Team sehen darf, und jeder Weg dorthin hat seinen Test. Je betroffenem Team entsteht auf Wunsch ein Vorgang in dessen eigenem Bereich. Offen: die Antworten der KI im
 Rückruf, weil der Modellrechner nicht erreichbar war.
