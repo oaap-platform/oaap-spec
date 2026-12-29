@@ -1,6 +1,6 @@
 # RFC-0166: Telling Instead of Asking — Rules, Recommendations, and an Assistant That Waits Without Thinking
 
-- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (§11). Nothing built yet. Facts counted on two nodes (§1).
+- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (§11). Stages 0 and 1 built and measured on oaap-test (2026-12-29, CS 1385); stages 2–4 not started. Facts counted on two nodes (§1).
 - **Date:** 2026-12-29
 - **Authors:** Jörg (the direction: "Statt Punkt-zu-Punkt und Polling – Echtzeit und Events", a chosen order that makes the
   control room check the material, events "from the roof" that lead to recommendations, cheaper processes without an AI that keeps asking),
@@ -147,6 +147,8 @@ A new option in the workshop hall. The lead allows it per room; each team switch
 
 - This is Jörg's example: choosing the order makes the control room check the material and send a vehicle.
 - At difficulty 0 and 1 „Nachschub“ and „Abholen“ have no effect: there are no vehicles, or they come by themselves (F10).
+- Clarified while building (2026-12-29): „Nachschub“ normally waits until a full load fits. If the next run cannot start with what is there, it orders anyway;
+  otherwise a nearly full store would block the order forever.
 - If trips cost money, a rule orders **normal** trips at the normal price, never an express trip.
 - **Weitermachen is released separately by the lead** (D6). It only finishes what the team has begun. Which order, when to begin, swapping, rush orders and express
   trips stay with the team, and those are the decisions the game is about. With „Strom und Sonne“ it starts at any price; a team that wants to wait for the sun
@@ -268,3 +270,23 @@ Ereignisdienst.
 - **D8:** Wie wartet der Chat? *Er wiederholt den Aufruf ohne KI; ein echter Datenstrom lohnt noch nicht.*
 - **D9:** Abwesenden Bescheid geben? *Ja, als letzte Stufe, nur als Markierung im Chat.*
 - **D10:** Reihenfolge. *Erst messen und die Halle, dann dein Test, dann der Rest.*
+
+## Appendix: measured (2026-12-29, CS 1385)
+
+Two people, one order each, real chat, trips on demand with a price. Mean of the finished runs; five without rules, four each with rules.
+
+| | Without rules | Three rules | Four rules |
+|---|---|---|---|
+| Calls per order | 19.2 | 14.0 (−27 %) | 9.0 (−53 %) |
+| of these, reading | 9.4 | 10.0 (+6 %) | 7.0 (−26 %) |
+| Input tokens | 129,965 | 101,428 (−22 %) | 63,872 (−51 %) |
+| Seconds | 112 | 90 (−20 %) | 97 (−13 %) |
+
+- The goals of stage 1 (−20 % with three rules, −50 % with four) are met. With three rules the savings come from commands, **not** from asking less: the
+  assistant still waits by asking. That part is left to stage 2.
+- One of six orders without rules was not finished: the model gave an empty answer. It is not in the means. A few runs only, no statistics.
+- The MCP gateway does not pass on tool `_meta` such as `oaap/wait`. Stage 2 therefore needs a change in the gateway.
+- Opening a choice list in a tile counts as one question, measured.
+
+**Deutsche Zusammenfassung:** Stufe 0 und 1 sind auf oaap-test gebaut und gemessen. Je Auftrag sinken die Aufrufe mit drei Regeln um 27 %, mit vier um 53 %.
+Mit drei Regeln fragt die KI aber nicht seltener nach, weil sie weiter durch Nachfragen wartet. Das löst erst Stufe 2, und die braucht eine Änderung am MCP-Gateway.
