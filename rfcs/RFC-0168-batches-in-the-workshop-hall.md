@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Proposed (2026-12-29)** — D1–D12 open (§11). Nothing is built.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and measured on `oaap-test`; Jörg's test is open.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of
@@ -12,7 +12,7 @@
 
 ## Summary
 
-Today a team reports 40 pieces and a number goes up. With this RFC the report leaves something behind: **batch C-1009-2**, 40 pieces, made from two material
+Today a team reports 40 pieces and a number goes up. With this RFC the report leaves something behind: **batch C-26122901-1009-02**, 40 pieces, made from two material
 lots of two suppliers, with 21 kWh in cloudy weather. A scan opens its **batch passport**.
 
 Each of three things gets the job it is good at:
@@ -60,8 +60,9 @@ From outside:
 
 | Word | Meaning |
 |---|---|
-| **batch** (Charge) | the pieces of one report. Number `C-<order>-<n>`, for example `C-1009-2` |
-| **material lot** (Materialcharge) | what a supplier made in one go. Number `M-<n>` |
+| **batch** (Charge) | the pieces of one report. Number `C-<game>-<order>-<n>`, for example `C-26122901-1009-02` (§3.5) |
+| **material lot** (Materialcharge) | what a supplier made in one go. Number `M-<game>-<n>`, for example `M-26122901-07` |
+| **game number** (Spielnummer) | date and running number of a game, for example `26122901` |
 | **where from** (Herkunft) | batch → its material lots → suppliers |
 | **where used** (Verwendung) | material lot → the batches made from it |
 | **run** | one start of the machine. The hall calls it „Vorgang“ |
@@ -117,13 +118,33 @@ gefertigt ──▶ freigegeben ──▶ ausgeliefert
 **The hall owns the state.** A case can record why and by whom, but the case does not switch anything by itself (§6). In stage 1 every batch is released at once; the
 states begin to matter with the recall.
 
+### 3.5 Its number
+
+```
+C - 261229 01 - 1009 - 02
+    date   game  order  report
+```
+
+Jörg's correction: order numbers start again with every new game, and new games are started often. `C-1009-2` would soon exist many times.
+
+- **The game number counts per hall app, not per room.** Order numbers repeat between rooms that play at the same time, too (F7). The first game of a day that
+  makes a batch gets 01, in whichever room it runs.
+- The hall app gives the number and keeps its counter, also when old games are cleared away. A number is never given twice.
+- It is given with the **first batch** of a game. A round that was only rolled and thrown away uses no number.
+- The date is the day the game began, in German time. A game over midnight keeps it. From the hundredth game of a day on the running number has three digits; the date always has six,
+  so it stays readable without doubt.
+- Material lots count within the game: `M-26122901-07`.
+- In speech the short form is enough: „Charge 1009-2“ means the current game of the own room.
+- Two hall apps in one tenant count separately. In the twin (stage 2) the key therefore also names the instance.
+
 ## 4. The batch passport
 
-A page of the hall, and the same content as an answer in the chat: „Woraus besteht Charge C-1009-2?“, „Welche Chargen enthalten Material M-17?“
+A page of the hall, and the same content as an answer in the chat: „Woraus besteht Charge 1009-2?“, „Welche Chargen enthalten Material M-07?“
 
 - **Top:** number, part, quantity, state. Below, the blocks of §3.2 as short tables, and the origin as a small tree that can be tapped in both directions.
 - **Two views, one switch: „Öffentlich“ and „Intern“.** Public shows part, quantity, date, material, origin, resources. Internal adds team, faults and cost. That shows the idea
-  behind the product passport: not everyone sees everything. It is a **demonstration of views, not a protection**: the switch is open to every participant.
+  behind the product passport: not everyone sees everything. It is a **demonstration of views**: the public view
+  opens for everyone signed in to the hall, the internal one for the people of that room and the lead.
 - **How a scan gets there:** the code holds the address of the page with a random identifier, never the batch number itself. Sign-in as everywhere.
 - **Without paper:** the hall's display can show the code of a machine's newest batch. A phone reads it from the screen.
 - **On paper:** „Etikett drucken“ on the passport, one or several per sheet. The hall prints it itself (F13), because batches come by the minute and `assets` knows things that stay.
@@ -133,8 +154,8 @@ A page of the hall, and the same content as an answer in the chat: „Woraus bes
 
 The lead's page *Eingreifen* gets **Rückruf auslösen**: a material lot chosen by the hall (one that has reached at least two teams) or by the lead.
 
-1. The display and the assistants report: „Lieferant Musterguss ruft Material M-17 zurück.“
-2. Each team has two minutes to block **its** affected batches: by hand, or through the chat: „Welche unserer Chargen enthalten M-17? Sperr sie.“
+1. The display and the assistants report: „Lieferant Musterguss ruft Material M-26122901-07 zurück.“
+2. Each team has two minutes to block **its** affected batches: by hand, or through the chat: „Welche unserer Chargen enthalten M-07? Sperr sie.“
 3. Then the hall settles: every blocked piece loses its revenue. Every affected piece **not** blocked costs three times as much, because it reached the customer.
 4. The display shows per team: affected, blocked, blocked for nothing, missed.
 
@@ -229,9 +250,26 @@ Relations: `Batch` **madeFrom** `MaterialLot`, with the quantity on the relation
 | **3** | Choice of keeping batches, recall, settlement, case per team | hall, sample process, help | six teams play both rounds; the settlement agrees with a calculation by hand; no door shows more than was paid for |
 | **4** | Passing on, first as JSON, later as AAS; share with a partner | Node-RED sample, RFC-0125 | another system receives a complete batch record |
 
+### What stages 0 and 1 found (2026-12-29)
+
+| Question | Answer |
+|---|---|
+| Size and time of the state | A simulated round of 30 minutes with six teams on rules made 346 batches. The flow's state stayed at 94 KB, because the batches live in the app's own store and leave the flow once confirmed. |
+| Do the quantities add up? | Yes, to the piece: per lot, store + running + batches = delivered, with and without vehicles. |
+| Is a batch ever lost? | The flow repeats a batch until the app confirms it, also over a new round and a restart. Up to 400 wait. |
+| Does the display's code reach the machine? | Yes, on `oaap-test`, for 45 seconds after a report. Read back from a screen picture, also tilted and blurred. **A real phone is Jörg's test.** |
+| Does the assistant understand it? | It names the new number after a report and answers where from and where used with the right numbers. It once added up by itself, wrongly; since then the hall sends the sum. |
+| Do new twin types need a confirmation? | Open, to be measured before stage 2. |
+| How does a case reach exactly one team? | Open, to be clarified before stage 3. |
+
+Lots are kept as the hall uses them: blanks in 120, lubricant in 200 pieces. With one room only, a person without a team may look at the hall; the passport then shows the public view, in the
+chat too.
+
 Each stage is useful without the next. Stage 1 changes nothing in the platform. After each stage Jörg tests before the next one starts.
 
 ## 11. Decisions
+
+**Decided 2026-12-29 (Jörg): D1–D12 as recommended, D13 added by Jörg.** The alternatives stay as the record of what was not chosen.
 
 | | Question | Recommendation | Alternative and its price |
 |---|---|---|---|
@@ -247,6 +285,7 @@ Each stage is useful without the next. Stage 1 changes nothing in the platform. 
 | **D10** | Which batches go into the twin? | **Only of rooms where the lead ticks it, never demonstrations** | all: more to show, but nobody can clear it out |
 | **D11** | Who switches the state? | **The hall**; the case holds reason and approval | the case: closer to a release workflow, but two places decide |
 | **D12** | What first? | **Stages 0 and 1, then Jörg's test** | everything up to the recall at once: more to show, later to try |
+| **D13** | How is a batch named? | **With date and game number** (Jörg, 2026-12-29) | without: numbers repeat with every new game |
 
 ## 12. Not in this RFC
 
@@ -261,7 +300,7 @@ material, mixing or splitting batches after the report, erasing twin data by an 
 
 ## Deutsche Zusammenfassung
 
-**Worum es geht.** Heute meldet ein Team 40 Stück, und eine Zahl steigt. Künftig bleibt etwas zurück: die **Charge C-1009-2**, 40 Stück, aus zwei Materialchargen von zwei
+**Worum es geht.** Heute meldet ein Team 40 Stück, und eine Zahl steigt. Künftig bleibt etwas zurück: die **Charge C-26122901-1009-02**, 40 Stück, aus zwei Materialchargen von zwei
 Lieferanten, mit 21 kWh bei Wolken gefertigt. Ein Scan öffnet ihren **Chargenpass**.
 
 **Drei Dinge, drei Aufgaben:**
@@ -272,6 +311,9 @@ Lieferanten, mit 21 kWh bei Wolken gefertigt. Ein Scan öffnet ihren **Chargenpa
 **Die Charge (§3).** Sie entsteht mit jeder Rückmeldung. Sie kennt Auftrag, Maschine, Teamnummer, Zeiten, Stückliste, Materialchargen mit Lieferant, Strom, Wetter und eine CO₂-Schätzung.
 Namen von Personen stehen nirgends. Alles Erfundene trägt den Hinweis „Spielwert“. Das Material bleibt eine Menge wie heute und bekommt nur eine Herkunft: Eine Lieferantencharge reicht für drei
 Fahrten und landet deshalb meist bei mehreren Teams.
+
+**Die Nummer (§3.5, Jörgs Vorgabe).** `C-26122901-1009-02`: Datum, laufendes Spiel des Tages, Auftrag, Rückmeldung. Die Spielnummer zählt über alle Räume der Hallen-App, weil sich Auftragsnummern
+auch zwischen gleichzeitig spielenden Räumen wiederholen. Vergeben wird sie mit der ersten Charge eines Spiels und nie ein zweites Mal. Beim Sprechen genügt „Charge 1009-2“.
 
 **Der Chargenpass (§4).** Eine Seite der Halle und dieselbe Auskunft im Chat, in beide Richtungen: „Woraus besteht diese Charge?“ und „Wo steckt dieses Material?“ (in SAP der
 Chargenverwendungsnachweis). Ein Schalter zeigt „Öffentlich“ oder „Intern“, wie beim Produktpass nicht jeder alles sieht. Der Code steht auf der Hallenanzeige und lässt sich mit dem Handy
@@ -292,9 +334,12 @@ Systeme, erst als JSON, später als Verwaltungsschale. Nach jeder Stufe testet J
 
 **Größtes Risiko:** Wer keine Chargen führt, darf das Fehlende auch über keinen anderen Weg erfahren, weder über Seite, Chat, Logbuch, Anzeige noch Ereignis. Dafür gibt es je Weg einen eigenen Test.
 
-**Zu entscheiden (§11):**
+**Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und auf `oaap-test` gemessen: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Offen sind Jörgs Test mit einem
+echten Telefon und zwei Fragen aus Stufe 0: Bestätigung bei neuen Zwillingstypen (vor Stufe 2) und wie ein Vorgang genau ein Team erreicht (vor Stufe 3).
 
-| | Frage | Empfehlung |
+**Entschieden am 29.12.2026 (§11), wie empfohlen:**
+
+| | Frage | Entscheidung |
 |---|---|---|
 | D1 | Wo lebt die Charge? | in der Halle, ab Stufe 2 auch im Zwilling; der Vorgang verweist nur |
 | D2 | Was erzeugt eine Charge? | jede Rückmeldung |
@@ -308,3 +353,4 @@ Systeme, erst als JSON, später als Verwaltungsschale. Nach jeder Stufe testet J
 | D10 | Was kommt in den Zwilling? | nur Räume, für die die Leitung es ankreuzt, nie Vorführungen |
 | D11 | Wer ändert den Zustand einer Charge? | die Halle; der Vorgang hält Begründung und Freigabe |
 | D12 | Womit anfangen? | Stufen 0 und 1, dann Jörgs Test |
+| D13 | Wie heißt eine Charge? | mit Datum und Spielnummer (Jörg) |
