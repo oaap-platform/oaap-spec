@@ -108,11 +108,14 @@ addresses* on the page of a card kind, for those who may manage cards. Fetching 
 
 **Old labels stay valid.** They point to their own apps. **The camera of the chat reads both** (chat 0.56.0, planned for stage 4 at first): when it sees
 `/e/<code>` at a name beside its own, the page asks there, with the sign-in of the person, whether the label leads to this chat
-(`/e/<code>?ziel=1`). Only the app a label leads to gets the address and may read the answer; everybody else hears the same refusal, whether the label
-exists or not. From there on the label counts like one of the chat's own.
+(`/e/<code>?ziel=1`). The app a label leads to gets the address; from there on the label counts like one of the chat's own. Another app of the same tenant gets what every
+signed-in user sees on the page of the asset: title, kind, name plate, picture and targets (assets 0.3.0). The camera of the chat then shows a board with these
+and a button per target, so a persona is no longer "unknown" there (chat 0.57.0). Everybody else, released outside names included, hears the same refusal,
+whether the label exists or not.
 
 **A floor label opens the page of the asset**, also with one action, because *Show in the room* is offered there. Where the browser cannot show a
-room and there is one action, the page goes on by itself.
+room, the page says so, shows the actions, and on Android offers to open itself in Chrome. (Until 0.2.1 it went on by itself with one action. In the first test on
+printed sheets, in Firefox, nobody could tell that there was a room view.)
 
 ## 5. In the room (stage 2)
 
@@ -237,7 +240,7 @@ bleibt, wird die Adresse in Großbuchstaben gedruckt (gerechnet: 29 statt 33 Mod
 
 **Scannen (§4).** Hat ein Asset ein Ziel, öffnet es sich sofort, bei mehreren kommt eine Seite mit Knöpfen. Personas und Hallenmaschinen führen dorthin, wo sie heute schon hinführen.
 An `personas` und `halle` ändert sich nichts, am Chat eine Kleinigkeit: Die Kennungen der Maschinenkarten kennt nur das MCP-Gateway, darum bekommt der Chat den Knopf „Adressen kopieren“.
-Alte Etiketten bleiben gültig. Die Kamera des Chats erkennt beide: Sieht sie ein Etikett aus Assets, fragt sie dort, ob es zu diesem Chat führt. Nur dann erfährt sie die Adresse.
+Alte Etiketten bleiben gültig. Die Kamera des Chats erkennt beide: Sieht sie ein Etikett aus Assets, fragt sie dort, ob es zu diesem Chat führt. Dann erfährt sie die Adresse und zeigt die Werte. Führt es woandershin (Sascha), zeigt sie Bild, Typenschild und die Ziele als Knöpfe. Ein Browser ohne Raumansicht sagt das am Bodenetikett und bietet Chrome an.
 
 **Im Raum (§5, Stufe 2).** Ein Bodenetikett öffnet die Seite des Assets mit „Im Raum ansehen“. Die Maschine erscheint als einfache Form mit dunklen Lampen, denn ihren Zustand kennt die
 App nicht; Sascha steht als Aufsteller aus seinem Bild. Sprechen kann er dort noch nicht (zweite Hälfte von Stufe 2). Die erprobten Teile der Messseite ziehen um, die Testseiten bleiben stehen. Beim Bodenetikett gilt der Code als Boden.
