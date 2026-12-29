@@ -1,6 +1,6 @@
 # RFC-0166: Telling Instead of Asking — Rules, Recommendations, and an Assistant That Waits Without Thinking
 
-- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (§11). Stages 0 and 1 built and measured on oaap-test (2026-12-29, CS 1385); stages 2–4 not started. Facts counted on two nodes (§1).
+- **Status:** **Accepted (2026-12-29)** — D1–D10 as recommended (§11). Stages 0 and 1 (CS 1385) and stage 2 (CS 1389) built and measured on oaap-test (2026-12-29); stages 3–4 not started. Facts counted on two nodes (§1).
 - **Date:** 2026-12-29
 - **Authors:** Jörg (the direction: "Statt Punkt-zu-Punkt und Polling – Echtzeit und Events", a chosen order that makes the
   control room check the material, events "from the roof" that lead to recommendations, cheaper processes without an AI that keeps asking),
@@ -113,7 +113,8 @@ A tool can say that it waits. The chat then repeats the call **by program** unti
 model:  auf_maschine_warten  ─▶  chat: call … still busy … call … done  ─▶  model: one turn
 ```
 
-- The tool declares it: `_meta: {"oaap/wait": {"until": {"noch_beschaeftigt": false}, "max_seconds": 300}}`. Only a **reading** tool may.
+- The tool declares it: `_meta: {"oaap/wait": {"until": {"weiter_warten": false}, "max_seconds": 300}}`. Only a **reading** tool may.
+  (Changed when built: `noch_beschaeftigt` stays true while a person has to act, and is false while the machine waits for a vehicle.)
 - The conversation shows a waiting line with the time and **Abbrechen**. Writing a message ends the wait as well.
 - Each call runs as the person, with the page open, as today (F7). Nothing new about rights.
 - Waiting no longer counts towards the six turns (F8).
@@ -290,3 +291,17 @@ Two people, one order each, real chat, trips on demand with a price. Mean of the
 
 **Deutsche Zusammenfassung:** Stufe 0 und 1 sind auf oaap-test gebaut und gemessen. Je Auftrag sinken die Aufrufe mit drei Regeln um 27 %, mit vier um 53 %.
 Mit drei Regeln fragt die KI aber nicht seltener nach, weil sie weiter durch Nachfragen wartet. Das löst erst Stufe 2, und die braucht eine Änderung am MCP-Gateway.
+
+## Appendix: stage 2 measured (2026-12-29, CS 1389)
+
+Real chat in a browser, model of the tenant, two people at once; the vehicles stood still so that the wait was long enough
+(`oaap-lab/halle/messung-chat/warten.py`). chat 0.54.0, mcp-gateway 0.68.0, halle 0.24.0.
+
+- **One wait of 240 seconds, no model turn** during it, one result in the conversation, input usable all the time.
+- **Writing** ends the wait; the model's answer was there after about 1 second. **Abbrechen** took 0.3 seconds and no model turn.
+- After a reload of the page the wait can be continued. A tile waits without any model turn.
+- With all four rules a whole order ran in a single wait (59 seconds).
+- The sentence in the assistant's instruction that asked for another wait while a delivery was open cost one needless turn; it is replaced.
+
+**Deutsche Zusammenfassung:** Stufe 2 ist gebaut und gemessen. Vier Minuten Warten kosten keinen Modellzug, vorher war es alle 20 Sekunden einer. Schreiben und
+**Abbrechen** wirken sofort. Mit allen vier Regeln läuft ein ganzer Auftrag in einem einzigen Warten.
