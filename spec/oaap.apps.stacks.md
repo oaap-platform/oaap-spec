@@ -1,7 +1,7 @@
 # oaap.apps.stacks — Guest Stacks: Found, Adopted, Exposed
 
 - **ID:** `oaap.apps.stacks`
-- **Version:** 0.6.4 (§11: an app of OAAP is never NPM, NPM's data read within bounds, reference 0.1.569). 0.6.3 (§5: no exposure in a network that carries another network's full name, reference 0.1.556)
+- **Version:** 0.6.5 (§11: one name, one site, reference 0.1.591). 0.6.4 (§11: an app of OAAP is never NPM, NPM's data read within bounds, reference 0.1.569). 0.6.3 (§5: no exposure in a network that carries another network's full name, reference 0.1.556)
 - **Maturity:** draft. 0.6.2 records RFC-0122 §12 line 10 as measured: a
   database stack restored onto a node that never had it starts with its data
   (§13, 2026-12-07). 0.6.1 opens and closes that remote access from the page
@@ -324,7 +324,14 @@ Only an **adopted** stack is watched; a found one gets nothing (RFC-0122
    a name at or below the node's external name, a name at or below
    another tenant's own domain (pending or active), a name under an edge
    route, a name an instance or another exposure holds. An instance
-   cannot take an exposure's own name either (one rule, both doors). The
+   cannot take an exposure's own name either (one rule, both doors).
+   Since 0.6.5 "holds" covers the automatic names too: `<instance>.<own
+   domain>`, the domain itself, a portal name, and the names an exposure
+   gets from its `--name`; an instance cannot be created under or renamed
+   to a name whose address an exposure holds. A name held twice from
+   before (the domain came later) keeps the platform's site, and the
+   exposure's is left out -- two sites for one name make the gateway
+   refuse its whole configuration. The
    gateway answers under each name with the exposure's site body; behind
    an edge, the edge needs a route for it, as for an instance.
 3. **Reading Nginx Proxy Manager.** A container whose image is
