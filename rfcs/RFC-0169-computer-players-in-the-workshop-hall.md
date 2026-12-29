@@ -129,7 +129,7 @@ After each stage Jörg tests.
 - **Taking over.** A computer player leaves when a person joins the team, when the lead assigns a person, or when a person gives the first command. The machine keeps its order, stock and profit.
 - **Mixed cards.** With the same card and the same list, two computer players play exactly the same round. The lead therefore gets three ready cards (Einsteiger, Solide, Fuchs) and "gemischt", which deals them in turn.
 - **Visible as computer** at the machine, in the ranking, in the log and in the final picture. The lead can take them out of the ranking. A computer never holds the best attempt of a list and creates no cases.
-- **The teams see that a computer plays, and the name of its card, not its fields.**
+- **The teams see that a computer plays, not with which card.** Only the lead sees the name of the card.
 - **Load.** 36 players in six rooms: a tick takes 0.7 ms (median), 99 % under 5.9 ms on the development machine.
 - **Old assignments block machines.** A room that was used before still has people in its teams, so no machine is free. The lead's page now has "Alle Zuordnungen lösen".
 
