@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397) and measured on `oaap-test` only.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of
@@ -199,13 +199,18 @@ From stage 2 the batches of real rounds are written into the tenant's twin as we
 
 | Type | Content |
 |---|---|
-| `Batch` | identity, order, production, resources (§3.2); state as declared transitions |
-| `MaterialLot` | supplier, quantity, arrival |
-| `Part` | the article: name, bill of material, energy per piece |
+| `HallBatch` | identity, order, production, resources (§3.2); state as declared transitions |
+| `HallMaterialLot` | supplier, quantity, arrival |
+| `HallPart` | the article: name, bill of material, energy per piece |
 
-Relations: `Batch` **madeFrom** `MaterialLot`, with the quantity on the relation (F9); `Batch` **isOf** `Part`.
+Relations: `HallBatch` **hallMadeFrom** `HallMaterialLot`, with the pieces on the relation (F9); `HallBatch` **hallIsOf** `HallPart`.
 
-- **This explains type and instance.** `Part` is what is true for all, `Batch` what is true for these 40 pieces. A serial number would be a third level; the help shows it with
+- **The names carry „Hall“** (changed while building). Type names hold for the whole node, whoever comes first owns them. A game must not take `Batch` away from a real production.
+- **Two groups on a batch:** `halle.batch` is what a customer may see, `halle.production` what stays inside (team, times, faults, cost). A partner's share (RFC-0145) can name the first only.
+- **The key in the twin is the record's random identifier**, not the number and not the instance (this replaces the last point of §3.5). Two halls never meet, and a renamed
+  instance keeps its objects.
+
+- **This explains type and instance.** `HallPart` is what is true for all, `HallBatch` what is true for these 40 pieces. A serial number would be a third level; the help shows it with
   medicines (F15), the game does not need it.
 - **The hall leads, the twin receives.** Other apps, a flow or a partner read from the twin, not from the hall. If the twin is unavailable, the game goes on and the hall
   delivers later. The same batch delivered twice stays one object.
@@ -259,11 +264,21 @@ Relations: `Batch` **madeFrom** `MaterialLot`, with the quantity on the relation
 | Is a batch ever lost? | The flow repeats a batch until the app confirms it, also over a new round and a restart. Up to 400 wait. |
 | Does the display's code reach the machine? | Yes, on `oaap-test`, for 45 seconds after a report. Read back from a screen picture, also tilted and blurred. Jörg's test on `oaap-test` passed. |
 | Does the assistant understand it? | It names the new number after a report and answers where from and where used with the right numbers. It once added up by itself, wrongly; since then the hall sends the sum. |
-| Do new twin types need a confirmation? | Open, to be measured before stage 2. |
+| Do new twin types need a confirmation? | No. Asked read-only in `kix` with the platform's own rule: types a package brings itself and nobody registered yet widen nothing. |
 | How does a case reach exactly one team? | Open, to be clarified before stage 3. |
 
 Lots are kept as the hall uses them: blanks in 120, lubricant in 200 pieces. With one room only, a person without a team may look at the hall; the passport then shows the public view, in the
 chat too.
+
+### What stage 2 found (2026-12-29)
+
+- Four batches of two teams had the same origin in the twin as in the hall, to the piece. Read from a material lot backwards, the twin names all four. Delivered twice, nothing was written.
+- The delivery is written into the record in the same step as the batch, then sent and repeated until it arrives. It survives a restart and a deleted room. One refused batch does not hold up the others.
+- The flow did not change: a demonstration made no batches before, either.
+- Only batches from the tick onwards are sent. Earlier ones stay in the hall.
+- The event `app.halle.batch.recorded.v1` is built, `app.halle.recall.started.v1` comes with stage 3.
+- **The portal shows an object with raw attribute names and identifiers of its targets**, not with their titles. For explaining the twin that is hard to read. It concerns every type and belongs to
+  the portal, not to the hall.
 
 Each stage is useful without the next. Stage 1 changes nothing in the platform. After each stage Jörg tests before the next one starts.
 
@@ -334,8 +349,10 @@ Systeme, erst als JSON, später als Verwaltungsschale. Nach jeder Stufe testet J
 
 **Größtes Risiko:** Wer keine Chargen führt, darf das Fehlende auch über keinen anderen Weg erfahren, weder über Seite, Chat, Logbuch, Anzeige noch Ereignis. Dafür gibt es je Weg einen eigenen Test.
 
-**Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und läuft auf `oaap-test` und in `kix`: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Jörgs Test ist bestanden. Offen sind
-zwei Fragen aus Stufe 0: Bestätigung bei neuen Zwillingstypen (vor Stufe 2) und wie ein Vorgang genau ein Team erreicht (vor Stufe 3).
+**Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und läuft auf `oaap-test` und in `kix`: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Jörgs Test ist bestanden. Zwei Fragen aus Stufe 0 blieben: Bestätigung bei neuen Zwillingstypen (nein, nicht nötig) und wie ein Vorgang genau ein Team erreicht (offen, vor Stufe 3).
+
+**Stufe 2** (Halle 0.27.0) ist gebaut und auf `oaap-test` gemessen: Kreuzt die Leitung im Raum „Chargen in den Zwilling“ an, kommt jede neue Charge mit Artikel und Materialchargen in den
+Zwilling. Die Herkunft ist dort dieselbe, doppelt geliefert bleibt es ein Objekt. Die Typen heißen „Hall…“, damit ein Spiel echten Apps keinen Namen wegnimmt.
 
 **Entschieden am 29.12.2026 (§11), wie empfohlen:**
 
