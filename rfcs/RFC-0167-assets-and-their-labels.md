@@ -1,7 +1,7 @@
 # RFC-0167: Assets and Their Labels — One Code per Thing, for the Wall and for the Floor
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg). Stages 1 and 2 built: `assets` 0.4.0, `chat` 0.57.0, `personas` 0.3.0, in
-  use at the tenant kix. A speaking persona on a real device and an iPhone are not measured yet; §12 says what changed while building.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), D13 added the same day. Stages 1 and 2 built: `assets` 0.5.0, `chat` 0.57.0, `personas` 0.5.0,
+  `sprache` 0.1.0, in use at the tenant kix. A speaking persona and a spoken question on a real device and an iPhone are not measured yet; §12 says what changed while building.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the wish: print codes with context quickly, for walls and floors, first for the personas and the machines of the workshop hall; as generic as
@@ -149,6 +149,8 @@ The test pages of the probe stay as they are.
 - Looking up codes is limited per person. Scans are counted per label and day, **without the person**. The levels of RFC-0165 §4.2 are not part of this app.
 - Titles, plates and pictures are data: escaped on every page, never shown to a model as an instruction. SVG pictures are checked as in `personas`.
 - Camera pictures stay on the device, with the one exception of §6.
+- **A voice goes to the tenant's own server and no further** (D13): one recording, after consent, on pressing a button. It is turned into text in memory and dropped.
+  Neither sound nor text nor person is stored or logged by the recogniser. The visitor sees the text before anything is asked.
 - At a machine the title is always shown. The app is information, not a safety device.
 
 ## 8. Not a second master record
@@ -197,6 +199,7 @@ each label opens the right page on a phone, signed in as a participant.
 | **D10** | Who saves the place of a board? | **Editors**; everybody moves for the moment | everybody: boards wander |
 | **D11** | Asset known to the twin? | **The twin leads**, from stage 4 | the app leads: two truths |
 | **D12** | Order after stage 1? | **Room before name plate** | name plate first: new ground, while the room only moves over |
+| **D13** | May a visitor ask by voice? | **Yes** (Jörg: allowed, but confirmed): the host switches it on per persona, the visitor consents, then confirms the recognised text; recognised on the tenant's own server by an app of its own | the browser's recogniser: on Android its on-device form seems to be missing, so the voice would go to a foreign service |
 
 ## 12. What building changed
 
@@ -224,8 +227,14 @@ each label opens the right page on a phone, signed in as a participant.
   `connect-src` names that one app. If it does not answer, the picture stands there without a voice, as before.
 - **A recorded sound belongs to its wording.** Sounds are made beforehand and loaded by a host as a file. A changed answer has no sound until a new one is loaded; until
   then a German voice on the device speaks, never one the browser reports as coming from the network. So the figure never says something outdated.
-- **The room takes no spoken question.** The probe only recorded and played back. Understanding speech needs a recogniser and a decision whether a voice may leave
-  the device. Typed free questions stay in the web app of `personas`.
+- **A spoken question** (D13, `assets` 0.5.0, `personas` 0.5.0, new app `sprache` 0.1.0). The browser sends the recording to `personas`
+  (`POST /c/<code>/raum/hoeren?ja=1`), which passes it to `sprache` over a destination `app:<instance>`. Text comes back, with up to two confirmed questions that sound
+  almost the same (*Did you mean …*), because the recogniser mishears single letters. Only the confirmed text is asked (`/raum/frage`), by the same rules as on the web page.
+- **Measured** on oaapx03 with 4 of 6 cores, 18 German questions, two synthetic voices: Whisper *small* 1.9 s per sentence, 2.3 % wrong words (3.9 % with noise), 0.7 GB;
+  *large-v3-turbo* 7.4 s, 1.6 %, 1.3 GB. So *small*. Real voices are not measured.
+- **Requests from the room are `text/plain`.** A browser's preflight carries no sign-in and would not pass the gateway. In its place `personas` checks the `Origin`, which a
+  browser names on every POST.
+- **Questions are counted by way** (`personas` 0.4.0): web page, list in the room, spoken; heard in the interview apart. Per entry, day and place, without the person.
 
 ## Non-goals
 
@@ -251,7 +260,7 @@ An `personas` und `halle` ändert sich nichts, am Chat eine Kleinigkeit: Die Ken
 Alte Etiketten bleiben gültig. Die Kamera des Chats erkennt beide: Sieht sie ein Etikett aus Assets, fragt sie dort, ob es zu diesem Chat führt. Dann erfährt sie die Adresse und zeigt die Werte. Führt es woandershin (Sascha), zeigt sie Bild, Typenschild und die Ziele als Knöpfe. Ein Browser ohne Raumansicht sagt das am Bodenetikett und bietet Chrome an.
 
 **Im Raum (§5, Stufe 2).** Ein Bodenetikett öffnet die Seite des Assets mit „Im Raum ansehen“. Die Maschine erscheint als einfache Form mit dunklen Lampen, denn ihren Zustand kennt die
-App nicht; Sascha steht als Aufsteller da und spricht seine bestätigten Antworten wörtlich, auf Wunsch als Interview mit einer zweiten Stimme. Fragen wählt man aus der Liste, frei sprechen kann man noch nicht. Zu jedem Text gibt es einen fertigen Ton; nach einer Änderung spricht die Stimme des Geräts, bis ein neuer geladen ist. Die erprobten Teile der Messseite ziehen um, die Testseiten bleiben stehen. Beim Bodenetikett gilt der Code als Boden.
+App nicht; Sascha steht als Aufsteller da und spricht seine bestätigten Antworten wörtlich, auf Wunsch als Interview mit einer zweiten Stimme. Fragen wählt man aus der Liste oder spricht sie: Der Gastgeber schaltet das je Persona ein, der Besucher stimmt zu und bestätigt den erkannten Text. Die Aufnahme geht nur an die App Spracherkennung auf dem eigenen Server und wird nicht gespeichert (D13). Gezählt wird je Frage und Weg, ohne Person. Zu jedem Text gibt es einen fertigen Ton; nach einer Änderung spricht die Stimme des Geräts, bis ein neuer geladen ist. Die erprobten Teile der Messseite ziehen um, die Testseiten bleiben stehen. Beim Bodenetikett gilt der Code als Boden.
 
 **Typenschild (§6, Stufe 3).** Der Scan holt es als Tafel in den Raum, man schiebt es mit dem Finger. Jeder darf für den Augenblick verschieben, speichern dürfen nur Bearbeiter. Ein echtes
 Typenschild mit der Kamera auszulesen, kommt danach. Nur dabei verlässt ein Bild das Gerät, nach einem eigenen Tipp, und ein Mensch bestätigt jede Zeile.
@@ -284,3 +293,4 @@ oaap-test wegen der langen Adresse 33.
 | D10 | Wer speichert den Platz einer Tafel? | nur Bearbeiter, verschieben darf jeder |
 | D11 | Asset steht auch im Zwilling? | dann führt der Zwilling |
 | D12 | Was nach Stufe 1? | erst der Raum, dann das Typenschild |
+| D13 | Darf ein Besucher mündlich fragen? | ja, nach Zustimmung und mit Bestätigung des Textes, auf dem eigenen Server |
