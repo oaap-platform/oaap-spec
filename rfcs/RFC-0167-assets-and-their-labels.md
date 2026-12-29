@@ -1,7 +1,7 @@
 # RFC-0167: Assets and Their Labels — One Code per Thing, for the Wall and for the Floor
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg). Stage 1 and the first half of stage 2 built: `assets` 0.2.0, `chat` 0.56.0, in
-  use at the tenant kix. The room on a real device and an iPhone are not measured yet; §12 says what changed while building.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg). Stages 1 and 2 built: `assets` 0.4.0, `chat` 0.57.0, `personas` 0.3.0, in
+  use at the tenant kix. A speaking persona on a real device and an iPhone are not measured yet; §12 says what changed while building.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the wish: print codes with context quickly, for walls and floors, first for the personas and the machines of the workshop hall; as generic as
@@ -127,7 +127,7 @@ Offered as *Show in the room* where the browser can. The part that sees and plac
 - What stands there comes from the kind: a simple built-in shape, or the asset's picture as an upright figure that turns with the person.
 
 The board above it shows title and name plate, and the actions as buttons at the edge of the screen. **Talking stays in the app that can:** a persona's
-questions, its confirmed answers and its voice belong to `personas`. Whether that app hands its confirmed answers to this view, so that Sascha speaks in the room, is D9.
+questions, its confirmed answers and its voice belong to `personas`. That app hands them to this view, so that Sascha speaks in the room (D9, how: §12).
 
 The test pages of the probe stay as they are.
 
@@ -219,6 +219,14 @@ each label opens the right page on a phone, signed in as a participant.
 - **Personas are typed in** (title, kind, code id, with the common beginning of the address once): their list of codes shows no addresses.
 - **Scanning an old label** into the first target uses the browser's own reader, so the button exists only where there is one (Chrome on Android).
 
+- **A persona speaks in the room** (D9, `personas` 0.3.0, `assets` 0.4.0). The browser fetches, with the person's own sign-in, from the visitor code the asset leads to:
+  confirmed answers word for word, the faces, the interview and the defaults (`/c/<code>/raum`). Only apps of the same tenant may read it, and the page's
+  `connect-src` names that one app. If it does not answer, the picture stands there without a voice, as before.
+- **A recorded sound belongs to its wording.** Sounds are made beforehand and loaded by a host as a file. A changed answer has no sound until a new one is loaded; until
+  then a German voice on the device speaks, never one the browser reports as coming from the network. So the figure never says something outdated.
+- **The room takes no spoken question.** The probe only recorded and played back. Understanding speech needs a recogniser and a decision whether a voice may leave
+  the device. Typed free questions stay in the web app of `personas`.
+
 ## Non-goals
 
 - No maintenance planning, no stock list, no replacement for the twin.
@@ -243,7 +251,7 @@ An `personas` und `halle` ändert sich nichts, am Chat eine Kleinigkeit: Die Ken
 Alte Etiketten bleiben gültig. Die Kamera des Chats erkennt beide: Sieht sie ein Etikett aus Assets, fragt sie dort, ob es zu diesem Chat führt. Dann erfährt sie die Adresse und zeigt die Werte. Führt es woandershin (Sascha), zeigt sie Bild, Typenschild und die Ziele als Knöpfe. Ein Browser ohne Raumansicht sagt das am Bodenetikett und bietet Chrome an.
 
 **Im Raum (§5, Stufe 2).** Ein Bodenetikett öffnet die Seite des Assets mit „Im Raum ansehen“. Die Maschine erscheint als einfache Form mit dunklen Lampen, denn ihren Zustand kennt die
-App nicht; Sascha steht als Aufsteller aus seinem Bild. Sprechen kann er dort noch nicht (zweite Hälfte von Stufe 2). Die erprobten Teile der Messseite ziehen um, die Testseiten bleiben stehen. Beim Bodenetikett gilt der Code als Boden.
+App nicht; Sascha steht als Aufsteller da und spricht seine bestätigten Antworten wörtlich, auf Wunsch als Interview mit einer zweiten Stimme. Fragen wählt man aus der Liste, frei sprechen kann man noch nicht. Zu jedem Text gibt es einen fertigen Ton; nach einer Änderung spricht die Stimme des Geräts, bis ein neuer geladen ist. Die erprobten Teile der Messseite ziehen um, die Testseiten bleiben stehen. Beim Bodenetikett gilt der Code als Boden.
 
 **Typenschild (§6, Stufe 3).** Der Scan holt es als Tafel in den Raum, man schiebt es mit dem Finger. Jeder darf für den Augenblick verschieben, speichern dürfen nur Bearbeiter. Ein echtes
 Typenschild mit der Kamera auszulesen, kommt danach. Nur dabei verlässt ein Bild das Gerät, nach einem eigenen Tipp, und ein Mensch bestätigt jede Zeile.
@@ -256,7 +264,7 @@ Scans werden ohne Person gezählt.
 **Stufen (§10):** 0 Messen (Großbuchstaben an S22 und iPhone, Rücksprung nach der Anmeldung, Bild auf kleinen Etiketten), 1 Drucken und Öffnen, 2 Raum, 3 Typenschild und Verschieben,
 4 Zwilling und Gespräch mit dem Asset (eigener RFC).
 
-**Stand (§12):** Angenommen am 29.12.2026, alles wie empfohlen. Stufe 1 und die erste Hälfte von Stufe 2 laufen in kix. Beim Bauen geändert: Der Abschnitt am Bodenblatt hat eine eigene Kennung, weil er anders
+**Stand (§12):** Angenommen am 29.12.2026, alles wie empfohlen. Die Stufen 1 und 2 laufen in kix. Beim Bauen geändert: Der Abschnitt am Bodenblatt hat eine eigene Kennung, weil er anders
 groß ist. Ein eigenes Messblatt entfällt, der erste Ausdruck ist die Messung. Gerechnet liest der Decoder einen Bodencode mit 29 Modulen aus 2,5 m immer, mit 33 nie; kix hat 29,
 oaap-test wegen der langen Adresse 33.
 
