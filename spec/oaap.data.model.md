@@ -1,7 +1,7 @@
 # oaap.data.model — Type Registry for the Digital Twin
 
 - **ID:** `oaap.data.model`
-- **Version:** 0.5.1 (0.5.1: the one additive change of a tenant's own type goes through the function `oaap_model.extend_tenant_type`, never a broad `UPDATE`; §4, oaap-reference 0.1.486, 2026-12-07; 0.5: an object type may declare a **status** -- values, initial value, transitions with who may make each; additive only; §2.11, `oaap.data.twin` 0.15 §2.27, RFC-0120 D7, 2026-11-22; 0.4: 0.4: **types of a tenant made through the twin** -- an object type a tenant (an integration client with `models`) registers is named `t.<tenant label>.<key>` and carries `created_by`; attribute, relation and group keys stay node-wide and are reused when registered with the same meaning; §2.10, `oaap.data.twin` 0.13 §2.23, RFC-0120 D8/D9, 2026-11-22; 0.3: an attribute type may say **`"periodic": true`** and a **`"unit"`** -- values with a period, `oaap.data.twin` 0.12 §2.20; and **`"personal": true`** -- left out of exports, `oaap.data.twin` 0.11 §2.18; RFC-0120, 2026-11-22; 0.2: **semantic IDs** -- the optional `semantic_id` of a type, its three forms and the one setting for the domain of OAAP's own, §2.9, RFC-0085 amendment A2, 2026-11-14)
+- **Version:** 0.6 (**an uploaded package changes no type of an app another tenant runs too; `release` takes back unused types; a rehearsal registers nothing; bindings follow a rename**, §2.3, §2.4; reference 0.1.585). 0.5.1 (0.5.1: the one additive change of a tenant's own type goes through the function `oaap_model.extend_tenant_type`, never a broad `UPDATE`; §4, oaap-reference 0.1.486, 2026-12-07; 0.5: an object type may declare a **status** -- values, initial value, transitions with who may make each; additive only; §2.11, `oaap.data.twin` 0.15 §2.27, RFC-0120 D7, 2026-11-22; 0.4: 0.4: **types of a tenant made through the twin** -- an object type a tenant (an integration client with `models`) registers is named `t.<tenant label>.<key>` and carries `created_by`; attribute, relation and group keys stay node-wide and are reused when registered with the same meaning; §2.10, `oaap.data.twin` 0.13 §2.23, RFC-0120 D8/D9, 2026-11-22; 0.3: an attribute type may say **`"periodic": true`** and a **`"unit"`** -- values with a period, `oaap.data.twin` 0.12 §2.20; and **`"personal": true`** -- left out of exports, `oaap.data.twin` 0.11 §2.18; RFC-0120, 2026-11-22; 0.2: **semantic IDs** -- the optional `semantic_id` of a type, its three forms and the one setting for the domain of OAAP's own, §2.9, RFC-0085 amendment A2, 2026-11-14)
 - **Maturity:** draft
 - **Based on:** RFC-0031 (data model & digital twin — Model is Schritt
   2 of the build order: Store, Model, Twin, reference apps, browser,
@@ -190,6 +190,17 @@ the tenant browser's own key-collision message is enough for now and a
 per-tenant key namespace would touch every `on:`/`from:`/`to:`
 cross-reference inside a definition too).
 
+**Who may change a shared type (0.6).** App types hold for the whole node, and the owner is known only by the app id a package
+states about itself. So the source decides: a package from a configured store or a Git address, or one a
+server_admin installs, may register and extend. A package **uploaded** with a deploy token or a creation permit may use the types as they are; if another
+tenant runs the same app and the package would add or extend a type, the install is refused, without naming that tenant.
+
+**Taking types back.** `oaap data model release <app-id>` lists the types of an app that nothing uses -- no binding, no data in
+any tenant, not named by a type that stays -- and removes them with `--yes`. It is the way out when a package that only claimed
+the app id came first and the real one is refused as destructive.
+
+**A rehearsal** checks its declaration and registers nothing.
+
 ### 2.4 Binding, and activation (D4)
 
 For each `contributes`/`consumes` entry, `type:` is matched against
@@ -218,6 +229,9 @@ the same instance with an unchanged manifest does not ask again.
 this is the instance's own record of "who declared what", the CLI
 stand-in for the instance page RFC-0031 §5 says will show it once
 Schritt 5 exists.
+
+**A binding follows its instance (0.6)**: a rename moves it, a removal deletes it, and a new instance starts without any an
+earlier one of the same name had (oaap.apps.runtime 2.25).
 
 ### 2.10 Types of a tenant made through the twin (0.4, RFC-0120 D8, D9)
 
@@ -579,3 +593,10 @@ Ein Objekttyp kann einen Status erklären: Werte, Anfangswert und erlaubte Über
 auch, wer ihn machen darf (Besitzer, Schreibende, Personen). Das geht im Manifest einer App oder
 über den Zwilling durch einen modellierenden Client. Wie bei allen Typen darf man nur ergänzen.
 Was der Zwilling daraus macht, steht in `oaap.data.twin` §2.27.
+
+## Deutsche Zusammenfassung (0.6 — wer gemeinsame Typen ändern darf)
+
+- Die Typen einer App gelten für den ganzen Knoten. Ein hochgeladenes Paket ändert sie nicht, wenn auch ein anderer Mandant
+  diese App hat. Neue Fassungen kommen aus dem Store, aus Git oder vom server_admin.
+- `oaap data model release <App-Kennung>` gibt Typen frei, die nichts benutzt.
+- Eine Generalprobe trägt nichts ein. Datenrechte ziehen beim Umbenennen mit.
