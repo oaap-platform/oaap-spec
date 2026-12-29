@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29. Stage 3 is built (halle 0.28.0, CS 1399), measured on `oaap-test` and in `kix` since 2026-12-29.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29. Stage 3 is built (halle 0.28.0, CS 1399), measured on `oaap-test` and in `kix` since 2026-12-29. Stage 4 is built as JSON (halle 0.29.0, node-red 0.9.0, CS 1405) and measured on `oaap-test` only; the administration shell waits for RFC-0125 stage 3.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of
@@ -294,6 +294,21 @@ chat too.
 - On `oaap-test`, with the real two minutes: both teams settled to the euro, blocked batches turned `recalled` in the twin, and the case reached the team's area about five seconds after the recall.
 - **Not measured:** the model's own answers in a recall. The computer that runs it did not answer; the tiles, which need no model, worked all the way.
 
+### What stage 4 found (2026-12-29)
+
+- **Another system received complete batch records.** On `oaap-test` four batches of two teams arrived within seconds as `oaap.halle.batch/1`, with the same article, quantity and material lots,
+  to the piece, as in the hall. One had blanks from two suppliers.
+- **The flow reads the twin, not the hall**, and only the group `halle.batch`. Team, room, order, faults and cost are never asked for, so they cannot leave by mistake.
+- **An app cannot choose where data goes.** The platform refuses a destination in an app's own recipe, and that is right. The administration creates the destination and binds it to Node-RED's new
+  need `ziel` (package 0.9.0); neither address nor credentials are in the flow.
+- **A receiver that is down** was measured with the shipped nodes: refused twice, then 503, then accepted, with the same record. The flow tries for about 30 minutes. Waiting records are lost if Node-RED restarts
+  meanwhile; the batch stays in the twin.
+- **The sample receiver** takes records only from an app through a destination. A person cannot post one, because the gateway removes the header that names the calling app.
+- **A partner's share (RFC-0145) works without new code.** Root is one article, relations `^hallIsOf` and `hallMadeFrom`, groups `halle.part`, `halle.batch`, `halle.lot`. Of 12 batches the partner saw the 2
+  of that article, of 10 lots 2, no team and no cost. A foreign batch answers 404, and filtering by team finds nothing. "Only the batches delivered to them" needs a delivery, which the game does not have.
+- **Not built: the administration shell (AAS).** It waits for RFC-0125 stage 3. The JSON is the hall's own format.
+- **A record is a snapshot.** A later recall is not sent after it; a partner reading through a share sees it.
+
 Each stage is useful without the next. Stage 1 changes nothing in the platform. After each stage Jörg tests before the next one starts.
 
 ## 11. Decisions
@@ -390,3 +405,7 @@ Rückruf, weil der Modellrechner nicht erreichbar war.
 | D11 | Wer ändert den Zustand einer Charge? | die Halle; der Vorgang hält Begründung und Freigabe |
 | D12 | Womit anfangen? | Stufen 0 und 1, dann Jörgs Test |
 | D13 | Wie heißt eine Charge? | mit Datum und Spielnummer (Jörg) |
+
+**Stufe 4** (Halle 0.29.0, Node-RED 0.9.0) ist als JSON gebaut und auf `oaap-test` gemessen: Ein Flow liest den öffentlichen Teil jeder Charge aus dem Zwilling und schickt ihn an ein Ziel, das nur die
+Verwaltung festlegt. Ein Beispiel-Empfänger spielt den Kunden. Auch die Freigabe für Partner geht ohne neuen Code: Ein Kunde sieht nur die Chargen seines Artikels. Offen ist die Verwaltungsschale (AAS),
+weil der Zwilling sie noch nicht ausgibt.
