@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29. Stage 2 is built (halle 0.27.0, CS 1397), confirmed by Jörg on `oaap-test` and in `kix` since 2026-12-29. Stage 3 is built (halle 0.28.0, CS 1399) and measured on `oaap-test` only.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of
@@ -167,12 +167,12 @@ keeps batches**:
 | Keeping batches | Costs | What the team can see in a recall |
 |---|---|---|
 | **gar nicht** | nothing | only that it used the lot at some time: it has to block everything it made |
-| **je Auftrag** | 5 € per order | which orders are affected: it blocks whole orders |
-| **je Meldung** | 5 € per report | exactly the affected batches |
+| **je Auftrag** | 15 € per order | which orders are affected: it blocks whole orders |
+| **je Meldung** | 10 € per report | exactly the affected batches |
 
 - The hall always keeps the full truth internally. The choice only decides **what the team is shown**, so the settlement is fair and the lead can uncover everything afterwards.
 - The choice holds for what is made from then on. Nobody can buy the past.
-- The amounts are a first guess. They have to be tuned so that „gar nicht“ wins without a recall and loses with one (stage 3).
+- The amounts are tuned by simulation so that „gar nicht“ wins without a recall and loses with one (§10, stage 3). The first guess was 5 € for both.
 - For lessons without a recall there is only „je Meldung“, free of charge. That is stage 1.
 
 Suggested course: **round 1 without batches and with a recall, round 2 with the choice.** The first round hurts, the second is planned.
@@ -191,7 +191,8 @@ Suggested course: **round 1 without batches and with a recall, round 2 with the 
 - The hall reports the occasion on the bus; a flow in Node-RED or a process opens the case, as with the finished order today (F8). The case names the batch or lot as its object.
 - **Blocking happens in the hall**, through its page or its tool, as the person who is signed in. The case holds the reason and the approval. So there are not two places that
   decide about the same state.
-- This is the use for participants that was missing so far: they see **their team's** cases. How a case reaches exactly one team in `vorgaenge` has to be clarified in stage 0.
+- This is the use for participants that was missing so far: they see **their team's** cases. A case reaches exactly one team through **one area per team** (`halle-team-1` to `-6`); `vorgaenge` needs no change.
+- Built as a sample flow with a free case per team. The process with steps is left for when the course needs it.
 
 ## 7. The twin
 
@@ -265,7 +266,7 @@ Relations: `HallBatch` **hallMadeFrom** `HallMaterialLot`, with the pieces on th
 | Does the display's code reach the machine? | Yes, on `oaap-test`, for 45 seconds after a report. Read back from a screen picture, also tilted and blurred. Jörg's test on `oaap-test` passed. |
 | Does the assistant understand it? | It names the new number after a report and answers where from and where used with the right numbers. It once added up by itself, wrongly; since then the hall sends the sum. |
 | Do new twin types need a confirmation? | No. Asked read-only in `kix` with the platform's own rule: types a package brings itself and nobody registered yet widen nothing. The update of the productive hall then went through without one. |
-| How does a case reach exactly one team? | Open, to be clarified before stage 3. |
+| How does a case reach exactly one team? | One area per team in `vorgaenge`; its members are the team's people. An unknown area falls back to the inbox. |
 
 Lots are kept as the hall uses them: blanks in 120, lubricant in 200 pieces. With one room only, a person without a team may look at the hall; the passport then shows the public view, in the
 chat too.
@@ -279,6 +280,19 @@ chat too.
 - The event `app.halle.batch.recorded.v1` is built, `app.halle.recall.started.v1` comes with stage 3.
 - **The portal shows an object with raw attribute names and identifiers of its targets**, not with their titles. For explaining the twin that is hard to read. It concerns every type and belongs to
   the portal, not to the hall.
+
+### What stage 3 found (2026-12-29)
+
+- **The amounts.** Three simulated rounds of 15 minutes with six teams. Keeping cost a team about 150 € per order and 285 to 313 € per report. With one recall, all in all: not kept 1719 to 1959 €,
+  per order 1234 to 1575 €, per report 856 to 938 €, at an average profit of 7400 to 9200 €.
+- **The settlement agrees with a calculation by hand** for all three ways of keeping, also when pieces were blocked for nothing or missed. It counts once, also over a second recall.
+- **One function decides who may see a batch**, and every door asks it: answer after a report, list, passport, material, labels, code at the machine, twin, event, log book. With that function switched
+  off in a copy, the tests of ten doors failed; so they do check something.
+- **What a team keeps per order or not at all gets no event, no code and no twin object.** The passport of the material would otherwise tell what was not paid for.
+- **A lead who also plays** sees in the chat only what the team sees, on the lead's page everything. After the round the lead uncovers a game for all teams.
+- **Untouched stock is swapped free of charge** when the recall starts. Otherwise a team would go on producing faulty parts it cannot avoid.
+- On `oaap-test`, with the real two minutes: both teams settled to the euro, blocked batches turned `recalled` in the twin, and the case reached the team's area about five seconds after the recall.
+- **Not measured:** the model's own answers in a recall. The computer that runs it did not answer; the tiles, which need no model, worked all the way.
 
 Each stage is useful without the next. Stage 1 changes nothing in the platform. After each stage Jörg tests before the next one starts.
 
@@ -349,10 +363,15 @@ Systeme, erst als JSON, später als Verwaltungsschale. Nach jeder Stufe testet J
 
 **Größtes Risiko:** Wer keine Chargen führt, darf das Fehlende auch über keinen anderen Weg erfahren, weder über Seite, Chat, Logbuch, Anzeige noch Ereignis. Dafür gibt es je Weg einen eigenen Test.
 
-**Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und läuft auf `oaap-test` und in `kix`: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Jörgs Test ist bestanden. Zwei Fragen aus Stufe 0 blieben: Bestätigung bei neuen Zwillingstypen (nein, nicht nötig) und wie ein Vorgang genau ein Team erreicht (offen, vor Stufe 3).
+**Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und läuft auf `oaap-test` und in `kix`: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Jörgs Test ist bestanden. Zwei Fragen aus Stufe 0 blieben: Bestätigung bei neuen Zwillingstypen (nein, nicht nötig) und wie ein Vorgang genau ein Team erreicht (ein Bereich je Team).
 
 **Stufe 2** (Halle 0.27.0) ist gebaut, auf `oaap-test` von Jörg bestätigt und in `kix`: Kreuzt die Leitung im Raum „Chargen in den Zwilling“ an, kommt jede neue Charge mit Artikel und Materialchargen in den
 Zwilling. Die Herkunft ist dort dieselbe, doppelt geliefert bleibt es ein Objekt. Die Typen heißen „Hall…“, damit ein Spiel echten Apps keinen Namen wegnimmt.
+
+**Stufe 3** (Halle 0.28.0) ist gebaut und auf `oaap-test` gemessen, noch nicht in `kix`. Jedes Team wählt, wie genau es Chargen führt: gar nicht (0 €), je Auftrag (15 €) oder je Meldung (10 €). Die Beträge sind
+mit simulierten Runden abgestimmt: Ohne Rückruf gewinnt „gar nicht“, mit einem verliert es deutlich. Nach zwei Minuten rechnet die Halle ab; Betroffenes, das nicht gesperrt ist, kostet das Dreifache.
+Eine einzige Stelle entscheidet, was ein Team sehen darf, und jeder Weg dorthin hat seinen Test. Je betroffenem Team entsteht auf Wunsch ein Vorgang in dessen eigenem Bereich. Offen: die Antworten der KI im
+Rückruf, weil der Modellrechner nicht erreichbar war.
 
 **Entschieden am 29.12.2026 (§11), wie empfohlen:**
 
