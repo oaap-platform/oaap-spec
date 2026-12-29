@@ -1,6 +1,6 @@
 # RFC-0168: Batches in the Workshop Hall — Every Report Makes a Batch, and the Batch Can Tell Its Story
 
-- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and measured on `oaap-test`; Jörg's test is open.
+- **Status:** **Accepted (2026-12-29)** — D1–D12 as recommended (Jörg), with a longer batch number that names the game (§3.5, D13). Stage 1 is built (halle 0.26.0, CS 1395) and runs on `oaap-test` and in the tenant `kix`; Jörg confirmed it on 2026-12-29.
 - **Date:** 2026-12-29
 - **Authors:**
   - Jörg: the idea: every reported quantity makes a new batch; it carries order, production, bill of material, input material, suppliers and use of
@@ -257,7 +257,7 @@ Relations: `Batch` **madeFrom** `MaterialLot`, with the quantity on the relation
 | Size and time of the state | A simulated round of 30 minutes with six teams on rules made 346 batches. The flow's state stayed at 94 KB, because the batches live in the app's own store and leave the flow once confirmed. |
 | Do the quantities add up? | Yes, to the piece: per lot, store + running + batches = delivered, with and without vehicles. |
 | Is a batch ever lost? | The flow repeats a batch until the app confirms it, also over a new round and a restart. Up to 400 wait. |
-| Does the display's code reach the machine? | Yes, on `oaap-test`, for 45 seconds after a report. Read back from a screen picture, also tilted and blurred. **A real phone is Jörg's test.** |
+| Does the display's code reach the machine? | Yes, on `oaap-test`, for 45 seconds after a report. Read back from a screen picture, also tilted and blurred. Jörg's test on `oaap-test` passed. |
 | Does the assistant understand it? | It names the new number after a report and answers where from and where used with the right numbers. It once added up by itself, wrongly; since then the hall sends the sum. |
 | Do new twin types need a confirmation? | Open, to be measured before stage 2. |
 | How does a case reach exactly one team? | Open, to be clarified before stage 3. |
@@ -334,8 +334,8 @@ Systeme, erst als JSON, später als Verwaltungsschale. Nach jeder Stufe testet J
 
 **Größtes Risiko:** Wer keine Chargen führt, darf das Fehlende auch über keinen anderen Weg erfahren, weder über Seite, Chat, Logbuch, Anzeige noch Ereignis. Dafür gibt es je Weg einen eigenen Test.
 
-**Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und auf `oaap-test` gemessen: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Offen sind Jörgs Test mit einem
-echten Telefon und zwei Fragen aus Stufe 0: Bestätigung bei neuen Zwillingstypen (vor Stufe 2) und wie ein Vorgang genau ein Team erreicht (vor Stufe 3).
+**Stand 29.12.2026:** Stufe 1 ist gebaut (Halle 0.26.0) und läuft auf `oaap-test` und in `kix`: 346 Chargen in einer simulierten halben Stunde, die Mengen gehen auf das Stück auf. Jörgs Test ist bestanden. Offen sind
+zwei Fragen aus Stufe 0: Bestätigung bei neuen Zwillingstypen (vor Stufe 2) und wie ein Vorgang genau ein Team erreicht (vor Stufe 3).
 
 **Entschieden am 29.12.2026 (§11), wie empfohlen:**
 
